@@ -1,0 +1,774 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21",
+  "devices": {
+    "tm6": {
+      "label": "Thermomix TM6",
+      "mode": "Manuel uniquement (Wi-Fi coupé, sans Cookidoo)"
+    },
+    "ninja": {
+      "label": "Ninja Foodi MAX SmartLid",
+      "model": "OL750EU (14-en-1, 1 seul couvercle intelligent)"
+    }
+  },
+  "recipes": [
+    {
+      "id": "r1",
+      "title": "Poulet rôti & velouté de potimarron",
+      "activeTimeMin": 20,
+      "totalTimeMin": 25,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison (adapté)",
+      "isFavorite": true,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Si vos blancs de poulet sont congelés (Costco), passez-les du congélateur au frigo ce matin.",
+      "toddlerNote": "Prélever une petite louche de velouté nature avant de saler. Couper le poulet en petits dés moelleux et retirer les parties trop grillées.",
+      "tags": ["Automne", "Sans lactose", "Rapide", "Favori"],
+      "ingredients": [
+        { "name": "Potimarron bio", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 500, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer les légumes et le poulet",
+          "bullets": [
+            "Laver le potimarron bio (inutile de l’éplucher), retirer les graines et couper en gros cubes de 3 à 4 cm.",
+            "Éplucher et couper l’oignon jaune en 2.",
+            "Enrober les blancs de poulet avec 1 c. à s. d’huile d’olive et 1 c. à c. de paprika doux (sans sel pour la part 2 ans)."
+          ],
+          "toddlerTip": "Laisser 1 petit morceau de poulet nature si votre enfant préfère sans paprika."
+        },
+        {
+          "title": "Lancer TM6 et OL750EU en même temps",
+          "bullets": [
+            "Dans le bol du TM6 : mettre 600 g de potimarron, l’oignon coupé en 2, 1 c. à s. d’huile d’olive et 500 ml de bouillon.",
+            "Dans l’OL750EU : poser le panier Crousti 4,7 L dans la cuve 7,5 L, déposer les blancs de poulet en une seule couche sans les empiler."
+          ],
+          "tm6": {
+            "ingredient": "600 g potimarron + 1 oignon + 1 c.à.s huile + 500 ml bouillon",
+            "time": "20 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1200,
+            "checklist": [
+              "Wi-Fi du TM6 coupé (mode manuel)",
+              "Contacts métalliques sous le bol bien secs",
+              "Couvercle fermé + gobelet doseur en place"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L posé à l’intérieur",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "200 °C",
+            "time": "16 min",
+            "releaseOrWait": "Pas de pression : soulever le couvercle directement à la fin (retourner le poulet à mi-cuisson si besoin).",
+            "probeNote": "Thermosonde non utilisée : vérifier que le bouchon est bien remis sur la prise latérale. (Option : piquer la sonde dans le blanc le plus épais pour 75 °C à cœur.)",
+            "timerSec": 960,
+            "checklist": [
+              "Curseur SmartLid poussé tout à DROITE",
+              "Panier Crousti 4,7 L bien en place dans la cuve 7,5 L",
+              "Aucun liquide au fond de la cuve",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          },
+          "toddlerTip": "En profitant de la cuisson, sortir un bol et une cuillère adaptés pour prélever la part enfant avant d’assaisonner."
+        },
+        {
+          "title": "Mixer le velouté et vérifier le poulet",
+          "bullets": [
+            "À la fin du TM6, attendre quelques secondes que la vapeur retombe puis mixer le potimarron en velouté lisse.",
+            "Vérifier que le poulet est bien cuit à cœur (chair blanche, plus rosée) et le laisser reposer 2 min dans la cuve entrouverte."
+          ],
+          "tm6": {
+            "ingredient": "Contenu cuit du bol (potimarron + oignon + bouillon)",
+            "time": "1 min",
+            "temp": "— (sans chauffe)",
+            "speed": "V10 (monter progressivement)",
+            "reverse": false,
+            "timerSec": 60,
+            "checklist": [
+              "Gobelet doseur bien enfoncé (liquide chaud !)",
+              "Maintenir le couvercle avec un torchon au démarrage",
+              "Monter doucement de V5 à V10"
+            ]
+          },
+          "toddlerTip": "Prélever la louche de velouté nature pour l’enfant de 2 ans AVANT d’ajouter sel ou poivre pour les adultes."
+        },
+        {
+          "title": "Couper et servir chaud",
+          "bullets": [
+            "Trancher le poulet doré et verser le velouté fumant dans les bols.",
+            "Saler et poivrer uniquement les assiettes des adultes."
+          ],
+          "toddlerTip": "Couper le poulet en petits dés moelleux (environ 1 cm) et laisser tiédir le velouté en vérifiant la température."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "title": "Saumon doré & purée de brocoli coco",
+      "activeTimeMin": 18,
+      "totalTimeMin": 24,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": true,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Sortir les pavés de saumon Picard du congélateur vers le frigo dès ce matin.",
+      "toddlerNote": "Émietter le saumon avec les doigts pour vérifier l’absence totale d’arêtes. Purée nature au lait de coco, sans sel.",
+      "tags": ["Poisson", "Sans lactose", "Combi-vapeur", "Favori"],
+      "ingredients": [
+        { "name": "Brocoli frais", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 300, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "store": "Picard", "aisle": "Surgelés" },
+        { "name": "Lait de coco", "qty": 150, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer les légumes et le saumon",
+          "bullets": [
+            "Rincer le brocoli et le détailler en petites fleurettes. Éplucher les pommes de terre et les couper en dés de 2 cm.",
+            "Badigeonner légèrement les pavés de saumon d’huile d’olive (sans sel)."
+          ],
+          "toddlerTip": "Séparer 2 ou 3 petites fleurettes de brocoli bien tendres si votre enfant aime manger les morceaux avec les doigts."
+        },
+        {
+          "title": "Vapeur au TM6 + Combi-vapeur OL750EU",
+          "bullets": [
+            "Mettre 500 g d’eau dans le bol du TM6, poser le Varoma rempli des pommes de terre et du brocoli.",
+            "Dans l’OL750EU : verser 150 ml d’eau au fond de la cuve 7,5 L, poser le panier Crousti 4,7 L et y déposer les pavés de saumon."
+          ],
+          "tm6": {
+            "ingredient": "500 g eau (bol) + brocoli & pommes de terre (Varoma)",
+            "time": "18 min",
+            "temp": "Varoma",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1080,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "500 g d’eau froide dans le bol",
+              "Couvercle sans gobelet doseur + Varoma bien calé dessus"
+            ]
+          },
+          "ninja": {
+            "slider": "center",
+            "sliderLabel": "Centre — Combi-vapeur (COMBI-STEAM)",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "150 ml d’eau versés au fond de la cuve (sous le panier)",
+            "program": "Frire & vapeur (Steam Air Fry)",
+            "tempOrPressure": "190 °C",
+            "time": "10 min",
+            "releaseOrWait": "ATTENTION : après la fin de la cuisson Combi-vapeur, ATTENDRE 5 MINUTES avant d’ouvrir le couvercle (la vapeur finit de retomber).",
+            "probeNote": "Thermosonde non utilisée : remettre le bouchon en place sur le côté de l’appareil.",
+            "timerSec": 600,
+            "checklist": [
+              "150 ml d’eau dans la cuve 7,5 L",
+              "Panier Crousti 4,7 L posé avec les pavés de saumon",
+              "Curseur SmartLid exactement au CENTRE",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          },
+          "toddlerTip": "La cuisson Frire & vapeur garde le saumon très moelleux à cœur — idéal pour un enfant de 2 ans."
+        },
+        {
+          "title": "Mixer la purée douce au lait de coco",
+          "bullets": [
+            "Retirer le Varoma avec précaution (attention à la vapeur chaude), vider l’eau du bol TM6.",
+            "Mettre les légumes cuits et 150 ml de lait de coco dans le bol, puis mixer.",
+            "Ouvrir l’OL750EU après les 5 minutes d’attente (vérifier que le saumon se détache facilement en flocons)."
+          ],
+          "tm6": {
+            "ingredient": "Brocoli cuit + pommes de terre cuites + 150 ml lait de coco",
+            "time": "30 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V5",
+            "reverse": false,
+            "timerSec": 30,
+            "checklist": [
+              "Eau de cuisson bien vidée avant de remettre les légumes",
+              "Couvercle et gobelet doseur en place"
+            ]
+          },
+          "toddlerTip": "Prélever la purée avant de saler. Vérifier minutieusement chaque morceau de saumon aux doigts contre les arêtes."
+        },
+        {
+          "title": "Servir avec un trait de citron",
+          "bullets": [
+            "Déposer le saumon doré sur la purée de brocoli coco.",
+            "Ajouter sel, poivre et un filet de citron uniquement dans les assiettes adultes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "title": "Dhal de lentilles corail & riz doux",
+      "activeTimeMin": 15,
+      "totalTimeMin": 25,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6"],
+      "source": "Cookomix (adapté)",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Rien à décongeler — tout est en épicerie et légumes frais.",
+      "toddlerNote": "Épices très douces, prélever une portion nature de dhal + riz avant d’ajouter le sel pour les adultes.",
+      "tags": ["Végé", "Économique", "Sans lactose", "TM6 seul"],
+      "ingredients": [
+        { "name": "Lentilles corail", "qty": 250, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Carottes bio", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Hacher et faire revenir oignon & carottes",
+          "bullets": [
+            "Rincer abondamment les lentilles corail à l’eau froide dans une passoire.",
+            "Mettre l’oignon coupé en 2 et les carottes en rondelles dans le bol du TM6. Hacher 5 sec / V5, racler les parois, puis ajouter 1 c. à s. d’huile d’olive et lancer la cuisson."
+          ],
+          "tm6": {
+            "ingredient": "1 oignon + 2 carottes + 1 c.à.s huile d’olive",
+            "time": "5 min",
+            "temp": "120 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 300,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Bol raclé avec la spatule après le hachage",
+              "Gobelet doseur posé légèrement de biais"
+            ]
+          },
+          "toddlerTip": "En parallèle, cuire le riz basmati à la casserole (12 min) — le dhal reste bien fondant."
+        },
+        {
+          "title": "Mijoter le dhal (SENS INVERSE)",
+          "bullets": [
+            "Ajouter les lentilles corail rincées, 400 g de tomates concassées, 200 ml de lait de coco, 200 ml d’eau et 1 c. à c. de curry doux.",
+            "Activer impérativement le bouton Sens inverse (petite flèche ↺) pour ne pas réduire les lentilles en bouillie."
+          ],
+          "tm6": {
+            "ingredient": "Lentilles + tomates + lait de coco + 200 ml eau + curry doux",
+            "time": "16 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 960,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé (indispensable !)",
+              "Gobelet doseur remplacé par le panier cuisson posé sur le couvercle (évite les éclaboussures)"
+            ]
+          },
+          "toddlerTip": "Le curry très doux parfume sans piquer. Goûter la texture avant de servir."
+        },
+        {
+          "title": "Vérifier et prélever la part 2 ans",
+          "bullets": [
+            "Vérifier que les lentilles sont bien tendres et la sauce crémeuse (ajouter un trait d’eau chaude si trop épais).",
+            "Prélever le bol enfant AVANT d’ajuster sel et poivre."
+          ],
+          "toddlerTip": "Mélanger le dhal tiède avec du riz basmati : facile à manger seul à la cuillère."
+        },
+        {
+          "title": "Servir chaud",
+          "bullets": [
+            "Dresser dans des bols chauds avec le riz et un peu de citron ou de coriandre pour les adultes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "title": "Wok de légumes croquants & aiguillettes de dinde",
+      "activeTimeMin": 18,
+      "totalTimeMin": 24,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Si les aiguillettes de dinde sont congelées, les passer au frigo ce matin.",
+      "toddlerNote": "Prélever les légumes les plus tendres, le riz et la dinde nature SANS sauce soja (trop salée à 2 ans).",
+      "tags": ["Express", "Sans lactose", "Protéiné"],
+      "ingredients": [
+        { "name": "Aiguillettes de dinde", "qty": 400, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Courgettes", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Sauce soja douce (adultes)", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Découper et enrober",
+          "bullets": [
+            "Laver les courgettes et le poivron rouge, puis les couper en bâtonnets réguliers.",
+            "Couper les aiguillettes de dinde en lanières et mélanger le tout avec 1 c. à s. d’huile d’olive dans un saladier."
+          ],
+          "toddlerTip": "Garder quelques morceaux de courgette un peu plus tendres pour votre enfant (faciles à croquer)."
+        },
+        {
+          "title": "Riz au TM6 + Wok sauté OL750EU",
+          "bullets": [
+            "Rincer 200 g de riz basmati, le mettre dans le panier cuisson du TM6 avec 1 L d’eau dans le bol.",
+            "Dans l’OL750EU : verser directement le mélange dinde + légumes dans la cuve 7,5 L (ou le panier Crousti 4,7 L) pour une cuisson dorée rapide."
+          ],
+          "tm6": {
+            "ingredient": "1 L eau (bol) + 200 g riz basmati (panier cuisson)",
+            "time": "18 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1080,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Riz bien rincé dans le panier cuisson",
+              "Gobelet doseur en place"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "200 °C",
+            "time": "15 min",
+            "releaseOrWait": "Pas de pression : ouvrir à mi-cuisson (8 min) pour remuer, puis ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : vérifier que le bouchon en silicone est bien remis sur le côté.",
+            "timerSec": 900,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L posé dans la cuve",
+              "Aucun liquide au fond",
+              "Bouchon thermosonde remis"
+            ]
+          }
+        },
+        {
+          "title": "Vérifier la cuisson & assaisonner",
+          "bullets": [
+            "Sortir le panier cuisson du TM6 avec la spatule (attention c’est très chaud) et égrener le riz.",
+            "Vérifier que la dinde est bien cuite à cœur."
+          ],
+          "toddlerTip": "Servir la part enfant SANS sauce soja. Ajouter le filet de sauce soja uniquement dans les assiettes des adultes."
+        },
+        {
+          "title": "À table !",
+          "bullets": [
+            "Dresser le riz chaud surmonté de la dinde et des légumes dorés."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "title": "Gratin express patate douce & cabillaud",
+      "activeTimeMin": 20,
+      "totalTimeMin": 28,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": true,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Sortir les filets de cabillaud Picard du congélateur vers le frigo ce matin.",
+      "toddlerNote": "Texture purée douce naturellement sucrée, zéro crème lourde, bien vérifier qu’il n’y a aucune arête dans le poisson.",
+      "tags": ["Poisson", "Confort", "Sans lactose", "Favori"],
+      "ingredients": [
+        { "name": "Patates douces", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Filets de cabillaud", "qty": 400, "unit": "g", "store": "Picard", "aisle": "Surgelés" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer la patate douce et le cabillaud",
+          "bullets": [
+            "Éplucher les patates douces et les couper en petits dés de 2 cm pour une cuisson rapide.",
+            "Placer le cabillaud dans le plat multi-usage avec 1 c. à s. d’huile d’olive et les herbes de Provence."
+          ]
+        },
+        {
+          "title": "Vapeur TM6 + Cuisson vapeur douce OL750EU",
+          "bullets": [
+            "Cuire les dés de patate douce dans le Varoma du TM6 (500 g d’eau dans le bol).",
+            "Poser la grille réversible en position BASSE dans la cuve 7,5 L de l’OL750EU, verser 200 ml d’eau au fond, et poser le plat multi-usage avec le cabillaud dessus."
+          ],
+          "tm6": {
+            "ingredient": "500 g eau (bol) + 600 g patate douce en dés (Varoma)",
+            "time": "20 min",
+            "temp": "Varoma",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1200,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "500 g d’eau dans le bol",
+              "Varoma bien emboîté sans le gobelet doseur"
+            ]
+          },
+          "ninja": {
+            "slider": "center",
+            "sliderLabel": "Centre — Combi-vapeur (COMBI-STEAM)",
+            "accessory": "Cuve 7,5 L + grille réversible (position BASSE) + plat multi-usage posé dessus",
+            "liquid": "200 ml d’eau au fond de la cuve (sous la grille)",
+            "program": "Repas vapeur (Steam Meals)",
+            "tempOrPressure": "175 °C",
+            "time": "10 min",
+            "releaseOrWait": "ATTENTION : attendre 5 MINUTES après la fin avant d’ouvrir le couvercle.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 600,
+            "checklist": [
+              "200 ml d’eau au fond de la cuve 7,5 L",
+              "Grille réversible en position BASSE + plat multi-usage posé dessus",
+              "Curseur SmartLid au CENTRE",
+              "Bouchon thermosonde remis"
+            ]
+          }
+        },
+        {
+          "title": "Écraser & dorer 3 minutes au grill",
+          "bullets": [
+            "Vider l’eau du bol TM6, écraser/mixer grossièrement la patate douce avec 1 c. à s. d’huile d’olive.",
+            "Émietter le cabillaud dans le plat multi-usage (sans arêtes !), recouvrir d’écrasé de patate douce et passer 3 min sous le gril."
+          ],
+          "tm6": {
+            "ingredient": "Patates douces cuites + 1 c.à.s huile d’olive",
+            "time": "20 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V4",
+            "reverse": false,
+            "timerSec": 20,
+            "checklist": [
+              "Eau bien vidée du bol",
+              "Couvercle + gobelet doseur en place"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + grille réversible (position HAUTE si possible, sinon basse) + plat multi-usage",
+            "liquid": "Inutile d’ajouter de l’eau",
+            "program": "Griller (Grill)",
+            "tempOrPressure": "200 °C",
+            "time": "3 min",
+            "releaseOrWait": "Pas de pression : surveiller la coloration et ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : bouchon remis.",
+            "timerSec": 180,
+            "checklist": [
+              "Curseur SmartLid poussé tout à DROITE",
+              "Utiliser des maniques pour manipuler le plat chaud !"
+            ]
+          },
+          "toddlerTip": "Vérifier que la purée n’est pas brûlante sur le dessus avant de servir."
+        },
+        {
+          "title": "Servir chaud",
+          "bullets": [
+            "Déguster directement, accompagné d’une salade verte pour les adultes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "title": "Curry doux poulet-lait de coco & épinards (Autocuiseur)",
+      "activeTimeMin": 12,
+      "totalTimeMin": 25,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["OL750EU"],
+      "source": "Maison (OL750EU)",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer les blancs de poulet au frigo ce matin s’ils sont congelés. Les épinards Picard vont directement surgelés.",
+      "toddlerNote": "Sauce onctueuse naturellement douce grâce au lait de coco. Couper les morceaux de poulet en petits dés.",
+      "tags": ["Autocuiseur", "Sans lactose", "OL750EU seul", "Rapide"],
+      "ingredients": [
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Épinards hachés surgelés", "qty": 300, "unit": "g", "store": "Picard", "aisle": "Surgelés" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Faire revenir l’oignon dans la cuve (couvercle ouvert)",
+          "bullets": [
+            "Émincer l’oignon jaune et couper les blancs de poulet en cubes de 2 cm.",
+            "Laisser le couvercle OUVERT, verser 1 c. à s. d’huile d’olive directement dans la cuve 7,5 L nue et faire revenir l’oignon + curry doux."
+          ],
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur (couvercle OUVERT)",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "1 c.à.s d’huile d’olive",
+            "program": "Saisir / faire sauter (Sear/Sauté)",
+            "tempOrPressure": "Niveau MD (moyen)",
+            "time": "4 min",
+            "releaseOrWait": "Couvercle ouvert tout le long — remuer avec une spatule en silicone.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 240,
+            "checklist": [
+              "Curseur SmartLid à DROITE",
+              "Cuve 7,5 L vide (pas de panier Crousti)",
+              "Couvercle laissé OUVERT"
+            ]
+          }
+        },
+        {
+          "title": "Cuisson sous pression (AUTOCUISEUR)",
+          "bullets": [
+            "Ajouter dans la cuve : les cubes de poulet, les épinards surgelés, 200 ml de lait de coco et 100 ml d’eau. Bien mélanger et gratter le fond pour ne rien laisser accrocher.",
+            "Fermer le couvercle intelligent et pousser le curseur SmartLid tout à GAUCHE : le couvercle se verrouille."
+          ],
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur (PRESSURE)",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "200 ml lait de coco + 100 ml d’eau (OBLIGATOIRE sous pression)",
+            "program": "Autocuiseur (Pressure)",
+            "tempOrPressure": "HAUTE pression (HI)",
+            "time": "8 min",
+            "releaseOrWait": "Décompression NATURELLE 5 min (ne touchez à rien !), puis Quick Release au bouton/valve pour libérer le reste de vapeur avant d’ouvrir.",
+            "probeNote": "Thermosonde non utilisée : vérifier que le bouchon en silicone est bien fermé.",
+            "timerSec": 480,
+            "checklist": [
+              "Curseur SmartLid poussé tout à GAUCHE",
+              "Liquide suffisant (300 ml au total) bien présent",
+              "Couvercle verrouillé + joint en silicone propre en place",
+              "Bouchon thermosonde bien remis"
+            ]
+          },
+          "toddlerTip": "La pression attendrit beaucoup le poulet : idéal pour les petites dents !"
+        },
+        {
+          "title": "Décompression & part 2 ans",
+          "bullets": [
+            "Attendre 5 minutes après la sonnerie (décompression naturelle), puis utiliser la décompression rapide (Quick Release) : le voyant s’éteint et le couvercle se déverrouille.",
+            "Ouvrir le couvercle en l’inclinant vers l’arrière pour éloigner la vapeur."
+          ],
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur (attente fin)",
+            "accessory": "Cuve 7,5 L seule",
+            "liquid": "Ne jamais forcer l’ouverture du couvercle",
+            "program": "Repos / Décompression naturelle",
+            "tempOrPressure": "—",
+            "time": "5 min",
+            "releaseOrWait": "À la fin des 5 min : déclencher le Quick Release jusqu’à ce qu’il n’y ait plus de vapeur.",
+            "probeNote": "Garder les mains et le visage éloignés de la sortie de vapeur.",
+            "timerSec": 300,
+            "checklist": [
+              "Attendre les 5 min complètes",
+              "Finir par Quick Release avant d’ouvrir"
+            ]
+          },
+          "toddlerTip": "Prélever le bol enfant AVANT de saler la cuve."
+        },
+        {
+          "title": "Servir chaud",
+          "bullets": [
+            "Servir bien chaud, nature ou avec un reste de riz ou des pâtes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "title": "Boulettes de bœuf maison & sauce tomate",
+      "activeTimeMin": 18,
+      "totalTimeMin": 26,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": true,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Sortir le bœuf haché du congélateur vers le frigo ce matin si nécessaire.",
+      "toddlerNote": "Couper les boulettes cuites en 4 pour sécuriser la mastication (forme non ronde). Sauce tomate sans sel ajouté.",
+      "tags": ["Famille", "Sans lactose", "Favori"],
+      "ingredients": [
+        { "name": "Bœuf haché 5%", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Former les 12 boulettes",
+          "bullets": [
+            "Mélanger le bœuf haché avec la moitié des herbes de Provence (sans sel pour la part enfant).",
+            "Façonner 12 petites boulettes de la taille d’une noix."
+          ]
+        },
+        {
+          "title": "Sauce tomate au TM6 + Boulettes dorées à l’OL750EU",
+          "bullets": [
+            "Dans le TM6 : hacher l’oignon 5 sec / V5, ajouter 1 c. à s. d’huile, les tomates concassées et le reste des herbes.",
+            "Dans l’OL750EU : poser les boulettes espacées dans le panier Crousti 4,7 L."
+          ],
+          "tm6": {
+            "ingredient": "1 oignon haché + 1 c.à.s huile + 400 g tomates + herbes",
+            "time": "14 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 840,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Panier cuisson posé sur le couvercle (au lieu du gobelet) pour éviter les projections"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "195 °C",
+            "time": "12 min",
+            "releaseOrWait": "Pas de pression : secouer le panier à mi-cuisson (6 min) et ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 720,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L bien en place",
+              "Aucun liquide au fond de la cuve",
+              "Bouchon thermosonde remis"
+            ]
+          }
+        },
+        {
+          "title": "Réunir & sécuriser la part 2 ans",
+          "bullets": [
+            "Vérifier que les boulettes sont bien cuites à cœur (plus de rosé).",
+            "Napper de sauce tomate chaude."
+          ],
+          "toddlerTip": "IMPORTANT à 2 ans : couper chaque boulette en 4 morceaux avant de les donner à votre enfant."
+        },
+        {
+          "title": "Servir chaud",
+          "bullets": [
+            "Déguster avec des pâtes complètes, du riz ou une purée maison."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "title": "Courgettes rôties & tagliatelles au pesto doux",
+      "activeTimeMin": 15,
+      "totalTimeMin": 20,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Cookomix (adapté)",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Rien à décongeler — légumes frais et placards.",
+      "toddlerNote": "Pesto maison sans excès de sel (basilic + huile d’olive), courgettes fondantes faciles à saisir.",
+      "tags": ["Express", "Végé", "Sans lactose"],
+      "ingredients": [
+        { "name": "Courgettes", "qty": 3, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Tagliatelles", "qty": 300, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Basilic frais", "qty": 1, "unit": "bouquet", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Couper les courgettes",
+          "bullets": [
+            "Laver les courgettes et les couper en demi-lunes régulières d’environ 1 cm.",
+            "Les mélanger avec 1 c. à s. d’huile d’olive."
+          ]
+        },
+        {
+          "title": "Rôtir à l’OL750EU + Pâtes au TM6",
+          "bullets": [
+            "Déposer les courgettes dans le panier Crousti 4,7 L de l’OL750EU.",
+            "Porter 1,2 L d’eau à ébullition dans le TM6 (10 min / 100 °C / V1), puis cuire les tagliatelles en Sens inverse."
+          ],
+          "tm6": {
+            "ingredient": "1,2 L eau chaude + 300 g tagliatelles",
+            "time": "9 min",
+            "temp": "100 °C",
+            "speed": "V1 (mijotage doux)",
+            "reverse": true,
+            "timerSec": 540,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Bouton SENS INVERSE ↺ activé",
+              "Sans gobelet doseur pour éviter que ça déborde"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "200 °C",
+            "time": "14 min",
+            "releaseOrWait": "Pas de pression : secouer le panier à mi-cuisson (7 min) et ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 840,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L posé dans la cuve",
+              "Bouchon thermosonde remis"
+            ]
+          }
+        },
+        {
+          "title": "Mixer le pesto doux minute",
+          "bullets": [
+            "Garder 3 c. à s. d’eau de cuisson avant d’égoutter les tagliatelles.",
+            "Dans le bol TM6 vide, mixer le bouquet de basilic frais, 2 c. à s. d’huile d’olive et l’eau de cuisson réservée."
+          ],
+          "tm6": {
+            "ingredient": "1 bouquet basilic + 2 c.à.s huile d’olive + 3 c.à.s eau de cuisson",
+            "time": "15 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V7",
+            "reverse": false,
+            "timerSec": 15,
+            "checklist": [
+              "Pâtes égouttées au préalable",
+              "Gobelet doseur bien en place"
+            ]
+          },
+          "toddlerTip": "Prélever la portion de pâtes + courgettes fondantes + pesto avant de saler pour les adultes."
+        },
+        {
+          "title": "Mélanger et servir",
+          "bullets": [
+            "Enrober les tagliatelles chaudes de pesto doux et ajouter les courgettes rôties."
+          ]
+        }
+      ]
+    }
+  ]
+}
