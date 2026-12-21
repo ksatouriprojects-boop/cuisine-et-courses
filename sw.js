@@ -1,5 +1,5 @@
 /* Service Worker — Cuisine & Courses (PWA hors-ligne + notifications push) */
-const CACHE_NAME = 'cuisine-courses-v1';
+const CACHE_NAME = 'cuisine-courses-v3';
 const APP_SHELL = [
   './',
   './index.html',

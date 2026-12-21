@@ -1,6 +1,6 @@
 /* =====================================================================
-   Cuisine & Courses — Édition Famille (PWA)
-   Thermomix TM6 (Manuel, Wi-Fi coupé) + Ninja Foodi MAX SmartLid OL750EU
+   Cuisine & Courses — Édition Magazine Familial
+   Thermomix TM6 (manuel, Wi-Fi coupé) & Ninja Foodi MAX SmartLid OL750EU
    ===================================================================== */
 
 const STORAGE_KEY = 'cuisine_courses_pwa_v1';
@@ -12,38 +12,27 @@ const FRIDGE_CHIPS = [
   'Courgette', 'Cabillaud', 'Patate douce', 'Bœuf', 'Dinde', 'Épinards', 'Riz'
 ];
 
-/* Minimal fallback only if user double-clicks index.html directly (file://) */
 const FALLBACK_RECIPES = [
   {
     id: 'r1',
+    image: 'https://images.unsplash.com/photo-1695459003933-4a1b59009355?auto=format&fit=crop&w=1100&q=82',
     title: 'Poulet rôti & velouté de potimarron',
     activeTimeMin: 20,
     totalTimeMin: 25,
     servings: '2 adultes + 1 enfant (2 ans)',
     devices: ['TM6', 'OL750EU'],
-    source: 'Maison (adapté)',
+    source: 'Maison',
     isFavorite: true,
-    lactoseFree: true,
-    refinedSugarFree: true,
-    defrostTip: 'Si vos blancs de poulet sont congelés, passez-les du congélateur au frigo ce matin.',
+    defrostTip: 'Si vos blancs de poulet sont congelés, passez-les au frigo ce matin.',
     toddlerNote: 'Prélever le velouté nature avant de saler. Couper le poulet en petits dés moelleux.',
-    tags: ['Automne', 'Sans lactose', 'Rapide'],
     ingredients: [
       { name: 'Potimarron bio', qty: 600, unit: 'g', store: 'NaturéO', aisle: 'Fruits & Légumes' },
-      { name: 'Oignon jaune', qty: 1, unit: 'pièce', store: 'NaturéO', aisle: 'Fruits & Légumes' },
-      { name: 'Blancs de poulet', qty: 450, unit: 'g', store: 'Costco', aisle: 'Viandes' },
-      { name: 'Bouillon de légumes bio sans sucre', qty: 500, unit: 'ml', store: 'NaturéO', aisle: 'Épicerie' },
-      { name: 'Huile d’olive douce', qty: 2, unit: 'c.à.s', store: 'Dépannage', aisle: 'Épicerie' },
-      { name: 'Paprika doux', qty: 1, unit: 'c.à.c', store: 'Dépannage', aisle: 'Épices' }
+      { name: 'Blancs de poulet', qty: 450, unit: 'g', store: 'Costco', aisle: 'Viandes' }
     ],
     steps: [
       {
-        title: 'Ouvrir via un serveur web pour charger les 8 recettes',
-        bullets: [
-          'En mode aperçu direct (file://), les navigateurs bloquent la lecture du fichier recipes.json.',
-          'Une fois hébergée gratuitement sur GitHub Pages (Étape 2), toutes vos recettes et notifications fonctionneront automatiquement.'
-        ],
-        toddlerTip: 'Prélever la part enfant avant de saler.'
+        title: 'Ouvrir l’appli en ligne pour afficher vos 8 recettes',
+        bullets: ['Cette vue directe depuis un dossier local ne charge pas encore le fichier de recettes complet.']
       }
     ]
   }
@@ -52,9 +41,10 @@ const FALLBACK_RECIPES = [
 const defaultState = {
   activeTab: 'tonight',
   selectedDayIndex: getDefaultWeekdayIndex(),
-  tonightView: 'step', // 'step' | 'full'
+  tonightView: 'step',
   currentStep: 0,
   ingredientsOpen: false,
+  fridgeOpen: false,
   weeklyPlan: ['r1', 'r2', 'r3', 'r4', 'r5'],
   userRecipes: [],
   favoriteOverrides: {},
@@ -64,31 +54,30 @@ const defaultState = {
   coursesFilterStore: 'all',
   checkedIngredients: {},
   checkedTonightIngs: {},
-  checkedHardware: {}, // key -> true
+  checkedHardware: {},
   extraCourses: [],
   addMode: 'manual',
   brief: {
     enabled: true,
-    time: '07:00',
-    days: [0, 1, 2, 3, 4], // Lun-Ven
-    workerUrl: '' // Sera branché à l'étape 3 (Cloudflare Worker gratuit)
+    time: '09:00',
+    days: [0, 1, 2, 3, 4],
+    workerUrl: ''
   }
 };
 
 let baseRecipes = [];
 let state = loadState();
 let timerIntervals = {};
-let timerState = {}; // key -> { label, remaining, total, running, accent }
+let timerState = {};
 let wakeLockObj = null;
 let wakeLockWanted = false;
 let deferredInstallPrompt = null;
 let swRegistration = null;
-let pickerTargetDay = 0;
 
 function getDefaultWeekdayIndex() {
-  const jsDay = new Date().getDay(); // 0=Dim, 1=Lun ... 6=Sam
+  const jsDay = new Date().getDay();
   if (jsDay >= 1 && jsDay <= 5) return jsDay - 1;
-  return 0; // Week-end -> Lundi
+  return 0;
 }
 
 function loadState() {
@@ -107,18 +96,15 @@ function loadState() {
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    // ignore storage quota errors
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
 function allRecipes() {
   const merged = [...state.userRecipes, ...baseRecipes];
   return merged.map((r) => ({
     ...r,
-    isFavorite: state.favoriteOverrides.hasOwnProperty(r.id)
+    image: r.image || '',
+    isFavorite: Object.prototype.hasOwnProperty.call(state.favoriteOverrides, r.id)
       ? !!state.favoriteOverrides[r.id]
       : !!r.isFavorite
   }));
@@ -127,14 +113,6 @@ function allRecipes() {
 function getRecipeById(id) {
   const list = allRecipes();
   return list.find((r) => r.id === id) || list[0];
-}
-
-function escapeJsAttr(str) {
-  return String(str ?? '')
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/"/g, '&quot;')
-    .replace(/\n/g, ' ');
 }
 
 function escapeHtml(str) {
@@ -146,6 +124,14 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function escapeJsAttr(str) {
+  return String(str ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, ' ');
+}
+
 function formatMMSS(sec) {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -153,7 +139,15 @@ function formatMMSS(sec) {
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
-function showToast(msg, icon = '✓') {
+function renderDishPhoto(recipe, altPrefix = '') {
+  if (!recipe || !recipe.image) {
+    const word = (recipe && recipe.title ? recipe.title.split(' ')[0] : 'Maison');
+    return `<div class="photo-fallback">${escapeHtml(word)}</div>`;
+  }
+  return `<img src="${escapeHtml(recipe.image)}" alt="${escapeHtml((altPrefix ? altPrefix + ' — ' : '') + (recipe.title || 'Plat'))}" loading="lazy" onerror="this.outerHTML='<div class=&quot;photo-fallback&quot;>Maison</div>'" />`;
+}
+
+function showToast(msg, icon = '·') {
   const el = document.getElementById('toast');
   const txt = document.getElementById('toast-text');
   const ic = document.getElementById('toast-icon');
@@ -194,9 +188,7 @@ function fallbackCopy(text, successMsg) {
 /* ================= CHIME & VIBRATION ================= */
 function playChime() {
   try {
-    if ('vibrate' in navigator) {
-      navigator.vibrate([220, 100, 220, 100, 300]);
-    }
+    if ('vibrate' in navigator) navigator.vibrate([220, 100, 220, 100, 280]);
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
@@ -207,19 +199,17 @@ function playChime() {
       osc.type = 'sine';
       osc.frequency.value = freq;
       gain.gain.setValueAtTime(0.001, now + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.48);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now + i * 0.14);
       osc.stop(now + i * 0.14 + 0.52);
     });
-  } catch (e) {
-    // ignore audio block
-  }
+  } catch (e) {}
 }
 
-/* ================= SCREEN WAKE LOCK ================= */
+/* ================= WAKE LOCK ================= */
 function updateWakeLockUI() {
   const btn = document.getElementById('wakelock-btn');
   if (!btn) return;
@@ -248,36 +238,23 @@ async function toggleWakeLock() {
     }
     wakeLockObj = null;
     updateWakeLockUI();
-    showToast('Écran toujours allumé désactivé', '○');
+    showToast('Écran libre de se mettre en veille');
   } else {
     wakeLockWanted = true;
-    const ok = await requestWakeLock();
+    await requestWakeLock();
     updateWakeLockUI();
-    if (ok) {
-      showToast('Écran maintenu allumé pour la cuisine', '☀');
-    } else {
-      showToast('Mode écran allumé activé (selon navigateur)', '☀');
-    }
+    showToast('Écran maintenu allumé pour la cuisine');
   }
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && wakeLockWanted) {
-    requestWakeLock();
-  }
+  if (document.visibilityState === 'visible' && wakeLockWanted) requestWakeLock();
 });
 
-/* ================= PARALLEL CUMULATIVE TIMERS ================= */
+/* ================= PARALLEL TIMERS ================= */
 function getTimerObj(key, defaultSec, label, accent) {
   if (!timerState[key]) {
-    timerState[key] = {
-      key,
-      label: label || 'Minuteur',
-      remaining: defaultSec,
-      total: defaultSec,
-      running: false,
-      accent: accent || 'sage'
-    };
+    timerState[key] = { key, label: label || 'Minuteur', remaining: defaultSec, total: defaultSec, running: false, accent: accent || 'sage' };
   }
   return timerState[key];
 }
@@ -298,7 +275,7 @@ function toggleTimer(key, defaultSec, label, accent) {
         t.running = false;
         clearInterval(timerIntervals[key]);
         playChime();
-        showToast(`${t.label} terminé !`, '⏰');
+        showToast(`${t.label} terminé`);
         updateTimerDOM(key);
         renderFloatingTimers();
       }
@@ -310,14 +287,7 @@ function toggleTimer(key, defaultSec, label, accent) {
 
 function resetTimer(key, defaultSec, label, accent) {
   clearInterval(timerIntervals[key]);
-  timerState[key] = {
-    key,
-    label: label || 'Minuteur',
-    remaining: defaultSec,
-    total: defaultSec,
-    running: false,
-    accent: accent || 'sage'
-  };
+  timerState[key] = { key, label: label || 'Minuteur', remaining: defaultSec, total: defaultSec, running: false, accent: accent || 'sage' };
   updateTimerDOM(key);
   renderFloatingTimers();
 }
@@ -355,11 +325,11 @@ function renderFloatingTimers() {
   }
   wrap.classList.remove('hidden');
   wrap.innerHTML = active.map((t) => `
-    <div class="floating-timer-pill">
+    <div class="floating-timer-item">
       <span>${escapeHtml(t.label)}</span>
       <span class="ft-time">${formatMMSS(t.remaining)}</span>
-      <button type="button" onclick="toggleTimer('${t.key}', ${t.total}, '${escapeHtml(t.label)}', '${t.accent}')">
-        ${t.running ? 'Pause' : 'Play'}
+      <button type="button" onclick="toggleTimer('${escapeJsAttr(t.key)}', ${t.total}, '${escapeJsAttr(t.label)}', '${t.accent}')">
+        ${t.running ? 'Pause' : 'Reprendre'}
       </button>
     </div>
   `).join('');
@@ -375,7 +345,7 @@ function switchTab(tabId) {
 }
 
 function renderNavigation() {
-  document.querySelectorAll('.nav-pill').forEach((btn) => {
+  document.querySelectorAll('.nav-link').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
   });
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
@@ -385,7 +355,7 @@ function renderNavigation() {
   const consolidated = getConsolidatedGroceries();
   const uncheckedCount = consolidated.filter((i) => !state.checkedIngredients[i.key]).length;
   const badge = document.getElementById('nav-courses-badge');
-  if (badge) badge.textContent = uncheckedCount;
+  if (badge) badge.textContent = uncheckedCount > 0 ? uncheckedCount : '';
 }
 
 function openModal(id) {
@@ -398,7 +368,7 @@ function closeModal(id) {
   if (m) m.classList.add('hidden');
 }
 
-/* ================= TAB 1: CE SOIR ================= */
+/* ================= TAB 1 : CE SOIR ================= */
 function selectTonightDay(idx) {
   state.selectedDayIndex = idx;
   state.currentStep = 0;
@@ -419,7 +389,8 @@ function stepChange(delta) {
     state.currentStep = next;
     saveState();
     renderTonight();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const stepEl = document.getElementById('active-step-anchor');
+    if (stepEl) stepEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -437,32 +408,30 @@ function toggleHardwareCheck(key) {
 
 function finishMeal() {
   playChime();
-  showToast('Bon appétit en famille ! Repas terminé ♥', '♥');
+  showToast('Bon appétit en famille');
 }
 
 function renderTimerWidget(key, sec, label, accent) {
   const t = getTimerObj(key, sec, label, accent);
   const pct = t.total > 0 ? ((t.total - t.remaining) / t.total) * 100 : 0;
-  const btnCls = accent === 'terra' ? 'btn-terra' : 'btn-sage';
-  const barCls = accent === 'terra' ? 'timer-bar-terra' : 'timer-bar-sage';
-  const safeLabel = escapeHtml(label);
+  const safeLabel = escapeJsAttr(label);
   return `
     <div class="timer-box">
       <div class="timer-top">
         <span id="timer-disp-${key}" class="timer-digits">${formatMMSS(t.remaining)}</span>
-        <div class="wrap-row" style="gap:6px">
-          <button type="button" id="timer-btn-${key}" class="btn btn-sm ${btnCls}"
-            onclick="toggleTimer('${key}', ${sec}, '${safeLabel}', '${accent}')">
+        <div class="timer-actions">
+          <button type="button" id="timer-btn-${key}" class="timer-btn-main ${accent}"
+            onclick="toggleTimer('${escapeJsAttr(key)}', ${sec}, '${safeLabel}', '${accent}')">
             ${t.running ? 'Pause' : (t.remaining === 0 ? 'Relancer' : 'Démarrer')}
           </button>
-          <button type="button" class="btn-icon" title="+1 minute"
-            onclick="addTimerMinute('${key}', 60, ${sec}, '${safeLabel}', '${accent}')">+1m</button>
-          <button type="button" class="btn-icon" title="Réinitialiser"
-            onclick="resetTimer('${key}', ${sec}, '${safeLabel}', '${accent}')">↺</button>
+          <button type="button" class="timer-btn-text" title="+1 minute"
+            onclick="addTimerMinute('${escapeJsAttr(key)}', 60, ${sec}, '${safeLabel}', '${accent}')">+1m</button>
+          <button type="button" class="timer-btn-text" title="Réinitialiser"
+            onclick="resetTimer('${escapeJsAttr(key)}', ${sec}, '${safeLabel}', '${accent}')">↺</button>
         </div>
       </div>
-      <div class="timer-bar-bg">
-        <div id="timer-bar-${key}" class="timer-bar-fill ${barCls}" style="width:${pct}%"></div>
+      <div class="timer-track">
+        <div id="timer-bar-${key}" class="timer-fill ${accent}" style="width:${pct}%"></div>
       </div>
     </div>
   `;
@@ -478,7 +447,7 @@ function renderChecklist(prefixKey, title, items) {
         const checked = !!state.checkedHardware[key];
         return `
           <label class="check-row ${checked ? 'checked' : ''}">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHardwareCheck('${key}')" />
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHardwareCheck('${escapeJsAttr(key)}')" />
             <span>${escapeHtml(text)}</span>
           </label>
         `;
@@ -490,19 +459,19 @@ function renderChecklist(prefixKey, title, items) {
 function renderSmartLidSlider(pos) {
   const active = (pos || 'right').toLowerCase();
   return `
-    <div class="smartlid-box">
-      <p class="smartlid-title">Position du curseur SmartLid (OL750EU)</p>
-      <div class="smartlid-track">
-        <div class="smartlid-pos ${active === 'left' ? 'active pos-left' : ''}">
-          <span class="pos-dir">← Gauche</span>
+    <div class="slider-diagram">
+      <p class="slider-caption">Curseur SmartLid</p>
+      <div class="slider-rail">
+        <div class="slider-stop ${active === 'left' ? 'active stop-left' : ''}">
+          <span>Gauche</span>
           Autocuiseur
         </div>
-        <div class="smartlid-pos ${active === 'center' ? 'active pos-center' : ''}">
-          <span class="pos-dir">● Centre</span>
+        <div class="slider-stop ${active === 'center' ? 'active stop-center' : ''}">
+          <span>Centre</span>
           Combi-vapeur
         </div>
-        <div class="smartlid-pos ${active === 'right' ? 'active pos-right' : ''}">
-          <span class="pos-dir">Droite →</span>
+        <div class="slider-stop ${active === 'right' ? 'active stop-right' : ''}">
+          <span>Droite</span>
           Friteuse / Cuiseur
         </div>
       </div>
@@ -510,108 +479,104 @@ function renderSmartLidSlider(pos) {
   `;
 }
 
-function renderTm6Card(tm6, keyPrefix) {
+function renderTm6Sheet(tm6, keyPrefix) {
   if (!tm6) return '';
   return `
-    <div class="device-card device-tm6">
-      <div class="row-between">
-        <span class="badge badge-sage-solid">Thermomix TM6 • Manuel</span>
-        <span class="badge badge-white">Wi-Fi coupé</span>
+    <div class="device-sheet device-tm6">
+      <div class="device-head">
+        <h4 class="device-name">Thermomix TM6</h4>
+        <span class="device-mode">Manuel · Wi-Fi coupé</span>
       </div>
 
       ${tm6.ingredient ? `
-        <div class="device-info-row">
-          <strong>À mettre dans le bol</strong>
+        <div class="spec-note">
+          <strong>Dans le bol</strong>
           ${escapeHtml(tm6.ingredient)}
         </div>
       ` : ''}
 
-      <div class="device-params">
-        <div class="param-box">
-          <p class="param-label">Temps</p>
-          <p class="param-value">${escapeHtml(tm6.time || '—')}</p>
+      <div class="specs-row">
+        <div>
+          <span class="spec-label">Temps</span>
+          <span class="spec-val">${escapeHtml(tm6.time || '—')}</span>
         </div>
-        <div class="param-box">
-          <p class="param-label">Temp.</p>
-          <p class="param-value">${escapeHtml(tm6.temp || '—')}</p>
+        <div>
+          <span class="spec-label">Temp.</span>
+          <span class="spec-val">${escapeHtml(tm6.temp || '—')}</span>
         </div>
-        <div class="param-box">
-          <p class="param-label">Vitesse</p>
-          <p class="param-value">${escapeHtml(tm6.speed || '—')}</p>
+        <div>
+          <span class="spec-label">Vitesse</span>
+          <span class="spec-val">${escapeHtml(tm6.speed || '—')}</span>
         </div>
       </div>
 
-      <div>
-        ${tm6.reverse
-          ? '<span class="reverse-pill">↺ Sens inverse : OUI (à activer !)</span>'
-          : '<span class="badge badge-white">Sens normal (sans sens inverse)</span>'}
-      </div>
+      ${tm6.reverse
+        ? '<div class="reverse-callout">↺ Activer le sens inverse</div>'
+        : '<div class="muted-text" style="font-size:0.82rem;">Sens normal (couteaux standards)</div>'}
 
-      ${renderChecklist(`${keyPrefix}_tm6chk`, 'Checklist physique TM6', tm6.checklist)}
+      ${renderChecklist(`${keyPrefix}_tm6chk`, 'Avant de lancer', tm6.checklist)}
       ${tm6.timerSec ? renderTimerWidget(`${keyPrefix}_tm6`, tm6.timerSec, 'TM6', 'sage') : ''}
     </div>
   `;
 }
 
-function renderNinjaCard(ninja, keyPrefix) {
+function renderNinjaSheet(ninja, keyPrefix) {
   if (!ninja) return '';
   const waitHighlight = ninja.slider === 'center' || ninja.slider === 'left';
   return `
-    <div class="device-card device-ninja">
-      <div class="row-between">
-        <span class="badge badge-terra-solid">Ninja OL750EU • SmartLid</span>
-        <span class="badge badge-white">1 couvercle</span>
+    <div class="device-sheet device-ninja">
+      <div class="device-head">
+        <h4 class="device-name">Ninja OL750EU</h4>
+        <span class="device-mode">SmartLid</span>
       </div>
 
       ${renderSmartLidSlider(ninja.slider)}
 
-      <div class="device-info-list">
-        ${ninja.accessory ? `
-          <div class="device-info-row">
-            <strong>Accessoire exact</strong>
-            ${escapeHtml(ninja.accessory)}
-          </div>
-        ` : ''}
-        ${ninja.liquid ? `
-          <div class="device-info-row">
-            <strong>Liquide dans la cuve</strong>
-            ${escapeHtml(ninja.liquid)}
-          </div>
-        ` : ''}
-        ${ninja.program ? `
-          <div class="device-info-row">
-            <strong>Programme exact</strong>
-            ${escapeHtml(ninja.program)}
-          </div>
-        ` : ''}
-      </div>
-
-      <div class="device-params cols-2">
-        <div class="param-box">
-          <p class="param-label">Temp. / Pression</p>
-          <p class="param-value">${escapeHtml(ninja.tempOrPressure || '—')}</p>
+      ${ninja.accessory ? `
+        <div class="spec-note">
+          <strong>Accessoire</strong>
+          ${escapeHtml(ninja.accessory)}
         </div>
-        <div class="param-box">
-          <p class="param-label">Temps</p>
-          <p class="param-value">${escapeHtml(ninja.time || '—')}</p>
+      ` : ''}
+      ${ninja.liquid ? `
+        <div class="spec-note">
+          <strong>Liquide dans la cuve</strong>
+          ${escapeHtml(ninja.liquid)}
+        </div>
+      ` : ''}
+      ${ninja.program ? `
+        <div class="spec-note">
+          <strong>Programme</strong>
+          ${escapeHtml(ninja.program)}
+        </div>
+      ` : ''}
+
+      <div class="specs-row cols-2">
+        <div>
+          <span class="spec-label">Temp. / Pression</span>
+          <span class="spec-val">${escapeHtml(ninja.tempOrPressure || '—')}</span>
+        </div>
+        <div>
+          <span class="spec-label">Temps</span>
+          <span class="spec-val">${escapeHtml(ninja.time || '—')}</span>
         </div>
       </div>
 
       ${ninja.releaseOrWait ? `
-        <div class="${waitHighlight ? 'device-alert' : 'device-info-row'}">
-          ${waitHighlight ? '' : '<strong>Ouverture / Décompression</strong>'}
-          ${waitHighlight ? '⚠ ' : ''}${escapeHtml(ninja.releaseOrWait)}
+        <div class="${waitHighlight ? 'spec-alert' : 'spec-note'}">
+          ${waitHighlight ? '' : '<strong>Ouverture</strong>'}
+          ${escapeHtml(ninja.releaseOrWait)}
         </div>
       ` : ''}
 
       ${ninja.probeNote ? `
-        <div class="device-info-row">
-          <strong>Thermosonde numérique</strong>
+        <div class="spec-note">
+          <strong>Thermosonde</strong>
           ${escapeHtml(ninja.probeNote)}
         </div>
       ` : ''}
 
-      ${renderChecklist(`${keyPrefix}_ninjachk`, 'Checklist physique OL750EU', ninja.checklist)}
+      ${renderChecklist(`${keyPrefix}_ninjachk`, 'Avant de lancer', ninja.checklist)}
       ${ninja.timerSec ? renderTimerWidget(`${keyPrefix}_ninja`, ninja.timerSec, 'OL750EU', 'terra') : ''}
     </div>
   `;
@@ -621,16 +586,18 @@ function renderTonight() {
   const el = document.getElementById('tab-tonight');
   const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex] || 'r1');
   if (!recipe) {
-    el.innerHTML = '<div class="card">Chargement des recettes…</div>';
+    el.innerHTML = '<p class="muted-text">Chargement du carnet…</p>';
     return;
   }
+
   const safeStepIdx = Math.min(state.currentStep, recipe.steps.length - 1);
   state.currentStep = safeStepIdx;
   const step = recipe.steps[safeStepIdx];
   const totalSteps = recipe.steps.length;
+  const progressPct = Math.round(((safeStepIdx + 1) / totalSteps) * 100);
 
-  const dayChips = DAYS_SHORT.map((d, i) => `
-    <button type="button" class="btn-chip ${i === state.selectedDayIndex ? 'active' : ''}"
+  const dayTabs = DAYS_SHORT.map((d, i) => `
+    <button type="button" class="underline-tab ${i === state.selectedDayIndex ? 'active' : ''}"
       onclick="selectTonightDay(${i})">${d}</button>
   `).join('');
 
@@ -638,7 +605,7 @@ function renderTonight() {
     const k = `${recipe.id}_${ing.name.toLowerCase()}`;
     const checked = !!state.checkedTonightIngs[k];
     return `
-          <label class="ing-row">
+      <label class="ing-row">
         <span class="ing-left">
           <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeJsAttr(k)}')" />
           <span class="ing-name ${checked ? 'checked' : ''}">${escapeHtml(ing.name)}</span>
@@ -648,37 +615,35 @@ function renderTonight() {
     `;
   }).join('');
 
-  let mainHtml = '';
+  let bodyHtml = '';
   if (state.tonightView === 'step') {
-    const dots = recipe.steps.map((_, i) => `
-      <button type="button"
-        class="step-dot ${i === safeStepIdx ? 'current' : (i < safeStepIdx ? 'done' : '')}"
-        onclick="state.currentStep=${i};saveState();renderTonight();"
-        aria-label="Étape ${i + 1}"></button>
-    `).join('');
-
     const hasBoth = step.tm6 && step.ninja;
     const keyPrefix = `${recipe.id}_s${safeStepIdx}`;
     const devicesHtml = (step.tm6 || step.ninja) ? `
       <div class="devices-grid ${hasBoth ? 'two-col' : ''}">
-        ${renderTm6Card(step.tm6, keyPrefix)}
-        ${renderNinjaCard(step.ninja, keyPrefix)}
+        ${renderTm6Sheet(step.tm6, keyPrefix)}
+        ${renderNinjaSheet(step.ninja, keyPrefix)}
       </div>
     ` : '';
 
-    mainHtml = `
-      <div class="card card-lg">
-        <div class="row-between" style="margin-bottom:16px">
-          <span class="step-kicker">Étape ${safeStepIdx + 1} sur ${totalSteps}</span>
-          <div class="step-dots">${dots}</div>
+    bodyHtml = `
+      <div id="active-step-anchor" class="step-section">
+        <div>
+          <div class="step-header" style="margin-bottom:10px;">
+            <span class="step-number">Étape ${String(safeStepIdx + 1).padStart(2, '0')} <span>/ ${String(totalSteps).padStart(2, '0')}</span></span>
+            <span class="muted-text" style="font-size:0.8rem;">${escapeHtml(recipe.title)}</span>
+          </div>
+          <div class="step-progress-line">
+            <div class="step-progress-fill" style="width:${progressPct}%"></div>
+          </div>
         </div>
 
         <h3 class="step-headline">${escapeHtml(step.title)}</h3>
 
         <ul class="step-bullets">
-          ${(step.bullets || []).map((b) => `
+          ${(step.bullets || []).map((b, i) => `
             <li>
-              <span class="bullet-dot"></span>
+              <span class="step-bullet-mark">${i + 1}.</span>
               <span>${escapeHtml(b)}</span>
             </li>
           `).join('')}
@@ -686,21 +651,21 @@ function renderTonight() {
 
         ${devicesHtml}
 
-        <div class="toddler-box">
-          <span class="badge badge-sage-solid" style="padding:6px 11px;font-size:0.82rem;">Adaptation 2 ans</span>
+        <div class="toddler-margin">
+          <span class="toddler-margin-label">Pour notre 2 ans</span>
           <p>${escapeHtml(step.toddlerTip || recipe.toddlerNote)}</p>
         </div>
 
-        <div class="step-nav-grid">
-          <button type="button" class="btn btn-cream btn-lg" onclick="stepChange(-1)" ${safeStepIdx === 0 ? 'disabled' : ''}>
+        <div class="step-footer">
+          <button type="button" class="btn-outline btn-lg" onclick="stepChange(-1)" ${safeStepIdx === 0 ? 'disabled' : ''}>
             ← Précédent
           </button>
           ${safeStepIdx === totalSteps - 1 ? `
-            <button type="button" class="btn btn-sage btn-lg" onclick="finishMeal()">
-              Terminer ♥
+            <button type="button" class="btn-solid btn-sage btn-lg" onclick="finishMeal()">
+              Bon appétit
             </button>
           ` : `
-            <button type="button" class="btn btn-terra btn-lg" onclick="stepChange(1)">
+            <button type="button" class="btn-solid btn-lg" onclick="stepChange(1)">
               Suivant →
             </button>
           `}
@@ -708,77 +673,80 @@ function renderTonight() {
       </div>
     `;
   } else {
-    mainHtml = `
-      <div class="card card-lg" style="display:flex;flex-direction:column;gap:20px;">
-        <div>
-          <h3 style="margin:0 0 10px;font-size:1.05rem;">Ingrédients sur le plan de travail</h3>
-          <div style="background:var(--cream);border-radius:16px;padding:6px 14px;border:1px solid var(--border);">${ingHtml}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <h3 style="margin:0;font-size:1.05rem;">Toutes les étapes</h3>
-          ${recipe.steps.map((s, idx) => `
-            <div class="overview-step">
-              <div class="wrap-row mb-1">
-                <span class="step-num-badge">${idx + 1}</span>
-                <strong style="font-size:1.04rem">${escapeHtml(s.title)}</strong>
-              </div>
-              <ul style="margin:6px 0 0 22px;padding:0;font-size:0.95rem;line-height:1.45;">
-                ${(s.bullets || []).map((b) => `<li style="margin-bottom:4px">${escapeHtml(b)}</li>`).join('')}
-              </ul>
-              ${(s.tm6 || s.ninja) ? `
-                <div class="wrap-row mt-1">
-                  ${s.tm6 ? `<span class="badge badge-sage">TM6 : ${escapeHtml(s.tm6.time)} • ${escapeHtml(s.tm6.temp)} • ${escapeHtml(s.tm6.speed)}${s.tm6.reverse ? ' ↺' : ''}</span>` : ''}
-                  ${s.ninja ? `<span class="badge badge-terra">OL750EU (${escapeHtml(s.ninja.sliderLabel || s.ninja.slider)}) : ${escapeHtml(s.ninja.program)} • ${escapeHtml(s.ninja.time)}</span>` : ''}
-                </div>
-              ` : ''}
-            </div>
-          `).join('')}
-        </div>
-        <div class="toddler-box" style="margin-top:0">
-          <span class="badge badge-sage-solid">Adaptation 2 ans</span>
-          <p>${escapeHtml(recipe.toddlerNote)}</p>
-        </div>
+    bodyHtml = `
+      <div class="ingredients-drawer">
+        <h3 class="drawer-heading">Sur le plan de travail</h3>
+        <div class="ing-grid">${ingHtml}</div>
+      </div>
+
+      <div>
+        ${recipe.steps.map((s, idx) => `
+          <div class="overview-step">
+            <h4 class="overview-step-title"><span>${String(idx + 1).padStart(2, '0')}</span>${escapeHtml(s.title)}</h4>
+            <ul class="step-bullets" style="font-size:1rem;gap:8px;">
+              ${(s.bullets || []).map((b) => `<li><span class="step-bullet-mark">·</span><span>${escapeHtml(b)}</span></li>`).join('')}
+            </ul>
+            ${(s.tm6 || s.ninja) ? `
+              <p class="muted-text" style="margin-top:10px;font-size:0.84rem;">
+                ${s.tm6 ? `<strong>TM6</strong> ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}${s.tm6.reverse ? ' ↺' : ''}` : ''}
+                ${s.tm6 && s.ninja ? ' &nbsp;|&nbsp; ' : ''}
+                ${s.ninja ? `<strong>OL750EU</strong> ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.time)}` : ''}
+              </p>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="toddler-margin">
+        <span class="toddler-margin-label">Pour notre 2 ans</span>
+        <p>${escapeHtml(recipe.toddlerNote)}</p>
       </div>
     `;
   }
 
   el.innerHTML = `
-    <div class="row-between">
-      <div class="scroll-row">${dayChips}</div>
-      <div class="segment">
-        <button type="button" class="segment-btn ${state.tonightView === 'step' ? 'active' : ''}" onclick="setTonightView('step')">Pas-à-pas</button>
-        <button type="button" class="segment-btn ${state.tonightView === 'full' ? 'active' : ''}" onclick="setTonightView('full')">Vue complète</button>
+    <div class="tonight-topbar">
+      <div class="day-tabs">${dayTabs}</div>
+      <div class="wrap-row" style="gap:16px;">
+        <button type="button" class="filter-tag ${state.tonightView === 'step' ? 'active' : ''}" onclick="setTonightView('step')">Pas-à-pas</button>
+        <button type="button" class="filter-tag ${state.tonightView === 'full' ? 'active' : ''}" onclick="setTonightView('full')">Recette entière</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="row-between">
-        <div>
-          <div class="wrap-row">
-            <span class="badge badge-cream">${DAYS[state.selectedDayIndex]}</span>
-            <span class="badge badge-terra">${recipe.activeTimeMin || recipe.totalTimeMin} min actif • ${recipe.totalTimeMin || recipe.activeTimeMin} min total</span>
-            ${recipe.devices.map((d) => `<span class="badge ${d === 'TM6' ? 'badge-sage' : 'badge-terra'}">${escapeHtml(d)}</span>`).join('')}
-          </div>
-          <h2 class="h-dish">${escapeHtml(recipe.title)}</h2>
-          ${recipe.defrostTip ? `<p class="defrost-line">❄ Anticipation : ${escapeHtml(recipe.defrostTip)}</p>` : ''}
+    <div class="tonight-hero">
+      <div class="hero-photo-frame">
+        ${renderDishPhoto(recipe, DAYS[state.selectedDayIndex])}
+      </div>
+      <div class="hero-copy">
+        <span class="eyebrow">${DAYS[state.selectedDayIndex]} · ${recipe.activeTimeMin || recipe.totalTimeMin} min actif</span>
+        <h2 class="hero-title">${escapeHtml(recipe.title)}</h2>
+        <p class="hero-meta">${recipe.devices.join(' & ')} · ${escapeHtml(recipe.servings || '2 adultes + 1 enfant')}</p>
+        ${recipe.defrostTip ? `<p class="hero-defrost">${escapeHtml(recipe.defrostTip)}</p>` : ''}
+        <div class="hero-actions">
+          ${state.tonightView === 'step' ? `
+            <button type="button" class="btn-text" onclick="state.ingredientsOpen=!state.ingredientsOpen;saveState();renderTonight();">
+              ${state.ingredientsOpen ? 'Masquer les ingrédients' : `Ingrédients (${recipe.ingredients.length})`}
+            </button>
+          ` : ''}
+          <button type="button" class="btn-text" onclick="openMealPicker(${state.selectedDayIndex})">
+            Changer de plat
+          </button>
         </div>
-
-        <button type="button" class="btn btn-cream btn-sm"
-          onclick="state.ingredientsOpen=!state.ingredientsOpen;saveState();renderTonight();">
-          Ingrédients (${recipe.ingredients.length}) ${state.ingredientsOpen ? '▲' : '▼'}
-        </button>
       </div>
     </div>
 
     ${state.ingredientsOpen && state.tonightView === 'step' ? `
-      <div class="card" style="padding:10px 18px;">${ingHtml}</div>
+      <div class="ingredients-drawer">
+        <h3 class="drawer-heading">Sur le plan de travail</h3>
+        <div class="ing-grid">${ingHtml}</div>
+      </div>
     ` : ''}
 
-    ${mainHtml}
+    ${bodyHtml}
   `;
 }
 
-/* ================= TAB 2: SEMAINE ================= */
+/* ================= TAB 2 : SEMAINE ================= */
 function toggleFridgeChip(chip) {
   const idx = state.fridgeSelected.indexOf(chip);
   if (idx >= 0) state.fridgeSelected.splice(idx, 1);
@@ -789,41 +757,35 @@ function toggleFridgeChip(chip) {
 
 function autoProposeWeek() {
   const pool = allRecipes();
-  if (pool.length === 0) return;
+  if (!pool.length) return;
   const scored = pool.map((r) => {
     const hay = `${r.title} ${(r.ingredients || []).map((i) => i.name).join(' ')}`.toLowerCase();
     const matches = state.fridgeSelected.filter((c) => hay.includes(c.toLowerCase())).length;
     return { id: r.id, score: matches + (r.isFavorite ? 0.5 : 0) + Math.random() * 0.25 };
   });
   scored.sort((a, b) => b.score - a.score);
-  const nextPlan = [];
-  for (let i = 0; i < 5; i++) {
-    nextPlan.push(scored[i % scored.length].id);
-  }
-  state.weeklyPlan = nextPlan;
+  state.weeklyPlan = Array.from({ length: 5 }, (_, i) => scored[i % scored.length].id);
   state.selectedDayIndex = getDefaultWeekdayIndex();
   state.currentStep = 0;
   saveState();
   renderWeek();
   renderNavigation();
-  syncPlanToWorkerSilent();
-  showToast('5 dîners proposés selon votre frigo et congélo !', '✨');
+  showToast('Nouveau menu de la semaine composé');
 }
 
 function openMealPicker(dayIdx) {
-  pickerTargetDay = dayIdx;
   document.getElementById('picker-day-name').textContent = DAYS[dayIdx];
   const list = document.getElementById('picker-list');
   list.innerHTML = allRecipes().map((r) => `
-    <button type="button" class="picker-item ${state.weeklyPlan[dayIdx] === r.id ? 'selected' : ''}"
-      onclick="setDayRecipe(${dayIdx}, '${escapeHtml(r.id)}')">
+    <button type="button" class="picker-row" onclick="setDayRecipe(${dayIdx}, '${escapeJsAttr(r.id)}')">
+      <div class="picker-thumb">${renderDishPhoto(r)}</div>
       <div>
-        <div style="font-weight:800;font-size:0.98rem;">${escapeHtml(r.title)}</div>
-        <div class="muted-text" style="margin-top:3px;">
-          ${r.activeTimeMin || r.totalTimeMin} min actif • ${r.devices.join(' + ')} • ${escapeHtml(r.source)}
-        </div>
+        <span class="picker-title">${escapeHtml(r.title)}</span>
+        <span class="muted-text" style="font-size:0.78rem;">${r.activeTimeMin || r.totalTimeMin} min · ${r.devices.join(' & ')}</span>
       </div>
-      <span class="badge badge-white" style="color:var(--terra)">Choisir</span>
+      <span class="eyebrow" style="color:${state.weeklyPlan[dayIdx] === r.id ? 'var(--sage-dark)' : 'var(--terra)'};">
+        ${state.weeklyPlan[dayIdx] === r.id ? 'Choisi' : 'Choisir'}
+      </span>
     </button>
   `).join('');
   openModal('modal-picker');
@@ -833,86 +795,73 @@ function setDayRecipe(dayIdx, recipeId) {
   state.weeklyPlan[dayIdx] = recipeId;
   saveState();
   closeModal('modal-picker');
-  renderWeek();
-  renderNavigation();
-  syncPlanToWorkerSilent();
-  showToast(`${DAYS[dayIdx]} mis à jour !`);
+  renderAll();
+  showToast(`${DAYS[dayIdx]} mis à jour`);
 }
 
 function renderWeek() {
   const el = document.getElementById('tab-week');
-  const chipsHtml = FRIDGE_CHIPS.map((chip) => {
-    const active = state.fridgeSelected.includes(chip);
-    return `
-          <button type="button" class="btn-chip ${active ? 'active-sage' : ''}"
-        onclick="toggleFridgeChip('${escapeJsAttr(chip)}')">
-        ${active ? '✓ ' : '+ '}${escapeHtml(chip)}
-      </button>
-    `;
-  }).join('');
-
   const rowsHtml = DAYS.map((day, idx) => {
     const r = getRecipeById(state.weeklyPlan[idx]);
     if (!r) return '';
     return `
-      <div class="card week-row">
-        <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;">
-          <div class="day-tile">
-            <span class="dt-day">${DAYS_SHORT[idx]}</span>
-            <span class="dt-min">${r.totalTimeMin || r.activeTimeMin}m</span>
-          </div>
-          <div style="min-width:0;">
-            <div style="font-size:1.05rem;font-weight:800;line-height:1.25;">${escapeHtml(r.title)}</div>
-            <div class="wrap-row mt-1">
-              ${r.devices.map((d) => `<span class="badge ${d === 'TM6' ? 'badge-sage' : 'badge-terra'}">${escapeHtml(d)}</span>`).join('')}
-              <span class="badge badge-cream">2 ans ✓</span>
-              <span class="badge badge-white">${r.activeTimeMin || r.totalTimeMin} min actif</span>
-            </div>
-            ${r.defrostTip ? `<p class="defrost-line">❄ Matin : ${escapeHtml(r.defrostTip)}</p>` : ''}
-          </div>
+      <div class="week-item">
+        <div class="week-thumb">${renderDishPhoto(r, day)}</div>
+        <div style="min-width:0;">
+          <span class="week-day">${day}</span>
+          <h3 class="week-dish-title">${escapeHtml(r.title)}</h3>
+          <p class="week-meta">${r.activeTimeMin || r.totalTimeMin} min actif · ${r.devices.join(' & ')}</p>
+          ${r.defrostTip ? `<p class="week-defrost">${escapeHtml(r.defrostTip)}</p>` : ''}
         </div>
-        <div class="wrap-row" style="flex-shrink:0;">
-          <button type="button" class="btn btn-cream btn-sm" onclick="openMealPicker(${idx})">Changer</button>
-          <button type="button" class="btn btn-terra btn-sm" onclick="state.selectedDayIndex=${idx};state.currentStep=0;switchTab('tonight');">Cuisiner →</button>
+        <div class="week-actions">
+          <button type="button" class="btn-text" onclick="openMealPicker(${idx})">Changer</button>
+          <button type="button" class="btn-outline btn-sm" onclick="state.selectedDayIndex=${idx};state.currentStep=0;switchTab('tonight');">Cuisiner →</button>
         </div>
       </div>
     `;
   }).join('');
 
   el.innerHTML = `
-    <div class="card">
-      <span class="badge badge-terra mb-1">Dimanche • Planifier en 2 minutes</span>
-      <h2 class="h-page">Qu’avez-vous au frigo et au congélo ?</h2>
-      <p class="muted-text mt-1" style="margin-bottom:14px;">Touchez les ingrédients disponibles pour proposer automatiquement 5 dîners adaptés :</p>
-      <div class="wrap-row" style="margin-bottom:16px;">${chipsHtml}</div>
-      <button type="button" class="btn btn-sage" onclick="autoProposeWeek()">
-        ✨ Proposer 5 dîners adaptés
-      </button>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      ${rowsHtml}
-    </div>
-
-    <div class="card card-ink row-between">
+    <div class="row-between" style="align-items:flex-end;">
       <div>
-        <div style="font-weight:800;font-size:1.05rem;">Le menu est validé ?</div>
-        <p style="margin:3px 0 0;font-size:0.84rem;color:rgba(255,255,255,0.78);">Vos ingrédients sont déjà fusionnés et classés par magasin Bring!.</p>
+        <span class="eyebrow">Lundi à vendredi</span>
+        <h2 class="page-title">La table de la semaine</h2>
       </div>
-      <button type="button" class="btn btn-terra" onclick="switchTab('courses')">
-        Voir les courses →
+      <button type="button" class="btn-text" onclick="state.fridgeOpen=!state.fridgeOpen;saveState();renderWeek();">
+        ${state.fridgeOpen ? 'Fermer le frigo' : 'Selon ce que j’ai au frigo +'}
       </button>
+    </div>
+
+    ${state.fridgeOpen ? `
+      <div class="fridge-drawer">
+        <p class="muted-text">Cochez les ingrédients que vous avez déjà sous la main :</p>
+        <div class="wrap-row" style="gap:16px;">
+          ${FRIDGE_CHIPS.map((chip) => {
+            const active = state.fridgeSelected.includes(chip);
+            return `<button type="button" class="filter-tag ${active ? 'active-sage' : ''}" onclick="toggleFridgeChip('${escapeJsAttr(chip)}')">${active ? '✓ ' : ''}${escapeHtml(chip)}</button>`;
+          }).join('')}
+        </div>
+        <div>
+          <button type="button" class="btn-solid btn-sage btn-sm" onclick="autoProposeWeek()">Composer les 5 dîners</button>
+        </div>
+      </div>
+    ` : '<hr class="hairline" />'}
+
+    <div class="week-list">${rowsHtml}</div>
+
+    <div class="row-between" style="padding-top:8px;">
+      <p class="muted-text">Les ingrédients de vos cinq dîners sont déjà regroupés par magasin.</p>
+      <button type="button" class="btn-solid" onclick="switchTab('courses')">Voir la liste de courses →</button>
     </div>
   `;
 }
 
-/* ================= TAB 3: RECETTES ================= */
+/* ================= TAB 3 : RECETTES (GALERIE MAGAZINE) ================= */
 function toggleFavorite(id) {
   const r = getRecipeById(id);
   state.favoriteOverrides[id] = !r.isFavorite;
   saveState();
   renderRecipes();
-  showToast(state.favoriteOverrides[id] ? 'Ajoutée aux favoris ♥' : 'Retirée des favoris', state.favoriteOverrides[id] ? '♥' : '○');
 }
 
 function deleteUserRecipe(id) {
@@ -922,7 +871,7 @@ function deleteUserRecipe(id) {
   saveState();
   renderRecipes();
   renderNavigation();
-  showToast('Recette ajoutée supprimée');
+  showToast('Recette retirée du carnet');
 }
 
 function downloadRecipesJson() {
@@ -930,8 +879,8 @@ function downloadRecipesJson() {
     version: 1,
     updatedAt: new Date().toISOString().slice(0, 10),
     devices: {
-      tm6: { label: 'Thermomix TM6', mode: 'Manuel uniquement (Wi-Fi coupé, sans Cookidoo)' },
-      ninja: { label: 'Ninja Foodi MAX SmartLid', model: 'OL750EU (14-en-1, 1 seul couvercle intelligent)' }
+      tm6: { label: 'Thermomix TM6', mode: 'Manuel uniquement (Wi-Fi coupé)' },
+      ninja: { label: 'Ninja Foodi MAX SmartLid', model: 'OL750EU' }
     },
     recipes: allRecipes()
   };
@@ -944,7 +893,7 @@ function downloadRecipesJson() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Fichier recipes.json téléchargé !');
+  showToast('Fichier recipes.json téléchargé');
 }
 
 function renderRecipes() {
@@ -953,10 +902,10 @@ function renderRecipes() {
   const filters = [
     { k: 'all', label: 'Toutes' },
     { k: 'fast', label: '≤ 25 min' },
-    { k: 'both', label: 'TM6 + OL750EU' },
-    { k: 'tm6', label: 'TM6 seul' },
-    { k: 'ninja', label: 'OL750EU seul' },
-    { k: 'fav', label: 'Favoris ♥' }
+    { k: 'both', label: 'TM6 & OL750EU' },
+    { k: 'tm6', label: 'TM6' },
+    { k: 'ninja', label: 'OL750EU' },
+    { k: 'fav', label: 'Favoris' }
   ];
 
   const q = state.recipeSearch.trim().toLowerCase();
@@ -971,65 +920,63 @@ function renderRecipes() {
   });
 
   const cards = filtered.map((r) => `
-    <div class="card recipe-card">
-      <div>
-        <div class="row-between" style="align-items:flex-start;">
-          <div class="wrap-row">
-            ${r.devices.map((d) => `<span class="badge ${d === 'TM6' ? 'badge-sage' : 'badge-terra'}">${escapeHtml(d)}</span>`).join('')}
-            <span class="badge badge-cream">${r.activeTimeMin || r.totalTimeMin}m actif</span>
-          </div>
-          <button type="button" class="fav-btn ${r.isFavorite ? 'is-fav' : ''}" onclick="toggleFavorite('${escapeHtml(r.id)}')" aria-label="Favori">
-            ${r.isFavorite ? '♥' : '♡'}
-          </button>
-        </div>
-        <h3>${escapeHtml(r.title)}</h3>
-        <p><strong>2 ans :</strong> ${escapeHtml(r.toddlerNote)}</p>
+    <article class="recipe-tile">
+      <button type="button" class="recipe-tile-img" onclick="state.weeklyPlan[state.selectedDayIndex]='${escapeJsAttr(r.id)}';state.currentStep=0;switchTab('tonight');">
+        ${renderDishPhoto(r)}
+      </button>
+      <div class="recipe-tile-head">
+        <button type="button" class="recipe-tile-title" onclick="state.weeklyPlan[state.selectedDayIndex]='${escapeJsAttr(r.id)}';state.currentStep=0;switchTab('tonight');">
+          ${escapeHtml(r.title)}
+        </button>
+        <button type="button" class="fav-icon ${r.isFavorite ? 'is-fav' : ''}" onclick="toggleFavorite('${escapeJsAttr(r.id)}')" aria-label="Favori">
+          ${r.isFavorite ? '♥' : '♡'}
+        </button>
       </div>
-      <div class="recipe-card-foot">
-        <span class="muted-text" style="font-size:0.74rem;font-weight:700;">${escapeHtml(r.source)}</span>
-        <div class="wrap-row">
-          ${String(r.id).startsWith('u_') ? `<button type="button" class="btn btn-cream btn-sm" onclick="deleteUserRecipe('${escapeHtml(r.id)}')" title="Supprimer">✕</button>` : ''}
-          <button type="button" class="btn btn-terra btn-sm" onclick="state.weeklyPlan[state.selectedDayIndex]='${escapeHtml(r.id)}';state.currentStep=0;switchTab('tonight');">
-            Cuisiner
-          </button>
-        </div>
+      <div class="row-between" style="gap:8px;">
+        <p class="recipe-tile-meta">${r.activeTimeMin || r.totalTimeMin} min actif · ${r.devices.join(' & ')}</p>
+        ${String(r.id).startsWith('u_') ? `<button type="button" class="btn-text" style="font-size:0.76rem;" onclick="deleteUserRecipe('${escapeJsAttr(r.id)}')">Retirer</button>` : ''}
       </div>
-    </div>
+    </article>
   `).join('');
 
   el.innerHTML = `
-    <div class="card row-between">
+    <div class="row-between" style="align-items:flex-end;">
       <div>
-        <h2 class="h-page">Mes recettes (${pool.length})</h2>
-        <p class="muted-text mt-1">Stockées dans <code>recipes.json</code> pour en ajouter à l’infini sans jamais casser l’appli.</p>
+        <span class="eyebrow">${pool.length} recettes de famille</span>
+        <h2 class="page-title">Le carnet de recettes</h2>
       </div>
-      <div class="wrap-row">
-        <button type="button" class="btn btn-cream btn-sm" onclick="downloadRecipesJson()">Télécharger recipes.json</button>
-        <button type="button" class="btn btn-terra" onclick="setAddMode('manual');openModal('modal-add-recipe');">+ Ajouter une recette</button>
-      </div>
+      <button type="button" class="btn-solid" onclick="setAddMode('manual');openModal('modal-add-recipe');">+ Ajouter</button>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <input type="text" class="input" value="${escapeHtml(state.recipeSearch)}"
-        oninput="state.recipeSearch=this.value;renderRecipes();"
-        placeholder="Rechercher un plat ou un ingrédient (ex : saumon, brocoli)..." />
-      <div class="scroll-row">
-        ${filters.map((f) => `
-          <button type="button" class="btn-chip ${state.recipeFilter === f.k ? 'active' : ''}"
-            onclick="state.recipeFilter='${f.k}';renderRecipes();">${f.label}</button>
-        `).join('')}
+    <div class="recipes-toolbar">
+      <div class="recipes-toolbar-row">
+        <div style="flex:1;max-width:360px;">
+          <input type="text" class="input" value="${escapeHtml(state.recipeSearch)}"
+            oninput="state.recipeSearch=this.value;renderRecipes();"
+            placeholder="Rechercher un plat, un ingrédient…" />
+        </div>
+        <div class="scroll-row">
+          ${filters.map((f) => `
+            <button type="button" class="filter-tag ${state.recipeFilter === f.k ? 'active' : ''}"
+              onclick="state.recipeFilter='${f.k}';renderRecipes();">${f.label}</button>
+          `).join('')}
+        </div>
       </div>
     </div>
 
     <div class="recipes-grid">
-      ${cards || '<div class="card muted-text" style="grid-column:1/-1;text-align:center;">Aucune recette trouvée.</div>'}
+      ${cards || '<p class="muted-text" style="grid-column:1/-1;">Aucune recette ne correspond à cette recherche.</p>'}
+    </div>
+
+    <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;justify-content:flex-end;">
+      <button type="button" class="btn-text" onclick="downloadRecipesJson()">Sauvegarder le fichier de recettes</button>
     </div>
   `;
 }
 
 function setAddMode(mode) {
   state.addMode = mode;
-  document.querySelectorAll('#modal-add-recipe .segment-btn').forEach((b) => {
+  document.querySelectorAll('#modal-add-recipe .underline-tab').forEach((b) => {
     b.classList.toggle('active', b.dataset.addmode === mode);
   });
   renderAddModalBody();
@@ -1051,7 +998,7 @@ function renderAddModalBody() {
         <div>
           <label class="field-label">Appareil(s)</label>
           <select id="man-dev" class="select">
-            <option value="both">TM6 + OL750EU</option>
+            <option value="both">TM6 &amp; OL750EU</option>
             <option value="tm6">TM6 seul</option>
             <option value="ninja">OL750EU seul</option>
           </select>
@@ -1059,11 +1006,11 @@ function renderAddModalBody() {
       </div>
       <div class="form-grid-2">
         <div>
-          <label class="field-label">Position curseur OL750EU</label>
+          <label class="field-label">Curseur SmartLid</label>
           <select id="man-slider" class="select">
             <option value="right">Droite — Friteuse / Cuiseur</option>
-            <option value="center">Centre — Combi-vapeur (attente 5 min)</option>
-            <option value="left">Gauche — Autocuiseur (PRESSURE)</option>
+            <option value="center">Centre — Combi-vapeur (5 min d’attente)</option>
+            <option value="left">Gauche — Autocuiseur</option>
           </select>
         </div>
         <div>
@@ -1071,114 +1018,89 @@ function renderAddModalBody() {
           <select id="man-acc" class="select">
             <option>Cuve 7,5 L + panier Crousti 4,7 L</option>
             <option>Cuve 7,5 L seule</option>
-            <option>Cuve 7,5 L + grille réversible (basse) + plat multi-usage</option>
-            <option>Cuve 7,5 L + grille réversible (haute)</option>
+            <option>Cuve 7,5 L + grille basse + plat multi-usage</option>
+            <option>Cuve 7,5 L + grille haute</option>
           </select>
         </div>
       </div>
       <div>
         <label class="field-label">Ingrédients (1 par ligne : Nom | Qté | Unité | Magasin)</label>
         <textarea id="man-ings" class="textarea" placeholder="Carottes bio | 500 | g | NaturéO&#10;Blancs de poulet | 400 | g | Costco"></textarea>
-        <p class="field-hint">Magasins reconnus : NaturéO, Costco, Picard, Dépannage</p>
+        <p class="field-hint">Magasins : NaturéO, Costco, Picard, Dépannage</p>
       </div>
       <div>
         <label class="field-label">Adaptation 2 ans</label>
         <input id="man-toddler" class="input" type="text" placeholder="Ex : Prélever avant de saler, couper en petits dés." />
       </div>
       <div>
-        <label class="field-label">Rappel décongélation (pour le brief de 7 h)</label>
-        <input id="man-defrost" class="input" type="text" placeholder="Ex : Sortir le poulet du congélateur ce matin (ou : Rien à décongeler)." />
+        <label class="field-label">À anticiper le matin</label>
+        <input id="man-defrost" class="input" type="text" placeholder="Ex : Sortir le poulet du congélateur ce matin." />
       </div>
-      <button type="button" class="btn btn-terra btn-full" onclick="saveManualRecipe()">Enregistrer dans mes recettes</button>
+      <button type="button" class="btn-solid btn-full" onclick="saveManualRecipe()">Ajouter au carnet</button>
     `;
   } else if (state.addMode === 'cookomix') {
     body.innerHTML = `
-      <div class="card card-sage-soft" style="padding:14px;">
-        <strong style="font-size:0.9rem;">Comment ajouter une recette Cookomix en 10 secondes :</strong>
-        <p class="muted-text mt-1">Collez le lien ci-dessous puis cliquez sur « Copier la demande ». Envoyez-moi ce texte dans notre conversation : je créerai la vraie fiche TM6 manuel + OL750EU + Adaptation 2 ans directement dans votre fichier <code>recipes.json</code> !</p>
-      </div>
+      <p class="muted-text" style="color:var(--ink-soft);">Collez un lien Cookomix ci-dessous pour préparer la demande à m’envoyer : je rédigerai la fiche complète adaptée au TM6 manuel, à l’OL750EU et à votre enfant de 2 ans.</p>
       <div>
         <label class="field-label">Lien Cookomix</label>
         <input id="cookomix-url" class="input" type="url" placeholder="https://www.cookomix.com/recettes/..." />
       </div>
-      <button type="button" class="btn btn-sage btn-full" onclick="copyCookomixPrompt()">Copier la demande pour l’assistant</button>
+      <button type="button" class="btn-solid btn-sage btn-full" onclick="copyCookomixPrompt()">Copier la demande</button>
     `;
   } else {
     body.innerHTML = `
-      <div class="card card-sage-soft" style="padding:14px;">
-        <strong style="font-size:0.9rem;">Depuis une photo ou une envie :</strong>
-        <p class="muted-text mt-1">Décrivez ce que vous voulez cuisiner (ou préparez une photo de votre frigo / livre), copiez la demande et envoyez-la-moi : je l’ajouterai proprement à <code>recipes.json</code>.</p>
-      </div>
+      <p class="muted-text" style="color:var(--ink-soft);">Décrivez une envie ou une photo de plat : je vous écrirai la recette complète prête à cuisiner.</p>
       <div>
-        <label class="field-label">Votre envie ou liste d’ingrédients</label>
-        <textarea id="idea-text" class="textarea" placeholder="Ex : J’ai envie d’un parmentier de poisson sans crème avec des poireaux."></textarea>
+        <label class="field-label">Votre envie</label>
+        <textarea id="idea-text" class="textarea" placeholder="Ex : Un parmentier de poisson doux avec des poireaux, sans crème."></textarea>
       </div>
-      <button type="button" class="btn btn-sage btn-full" onclick="copyIdeaPrompt()">Copier la demande pour l’assistant</button>
+      <button type="button" class="btn-solid btn-sage btn-full" onclick="copyIdeaPrompt()">Copier la demande</button>
     `;
   }
 }
 
 function copyCookomixPrompt() {
   const url = (document.getElementById('cookomix-url')?.value || '').trim();
-  if (!url) {
-    showToast('Collez d’abord un lien Cookomix', '!');
-    return;
-  }
-  const msg = `Ajoute cette recette Cookomix dans recipes.json (TM6 manuel sans Wi-Fi, Ninja OL750EU guidé physiquement, sans lactose lourd, sans sucre raffiné, Adaptation 2 ans, ingrédients classés dans NaturéO/Costco/Picard/Dépannage, et rappel décongélation pour le brief de 7 h) : ${url}`;
-  copyText(msg, 'Demande copiée ! Collez-la dans le chat.');
+  if (!url) return showToast('Collez d’abord un lien Cookomix', '!');
+  copyText(`Ajoute cette recette Cookomix dans recipes.json (TM6 manuel sans Wi-Fi, Ninja OL750EU guidé physiquement, sans lactose lourd, sans sucre raffiné, Adaptation 2 ans, ingrédients NaturéO/Costco/Picard/Dépannage, rappel décongélation 9 h) : ${url}`, 'Demande copiée');
 }
 
 function copyIdeaPrompt() {
   const idea = (document.getElementById('idea-text')?.value || '').trim();
-  if (!idea) {
-    showToast('Écrivez votre envie de plat', '!');
-    return;
-  }
-  const msg = `Crée cette nouvelle recette dans recipes.json (TM6 manuel sans Wi-Fi, Ninja OL750EU guidé physiquement, 25-30 min actif max, sans lactose lourd, sans sucre raffiné, Adaptation 2 ans, ingrédients classés dans NaturéO/Costco/Picard/Dépannage, et rappel décongélation pour le brief de 7 h) : ${idea}`;
-  copyText(msg, 'Demande copiée ! Collez-la dans le chat.');
+  if (!idea) return showToast('Écrivez votre envie', '!');
+  copyText(`Crée cette nouvelle recette dans recipes.json (TM6 manuel sans Wi-Fi, Ninja OL750EU guidé physiquement, 25-30 min actif max, sans lactose lourd, sans sucre raffiné, Adaptation 2 ans, ingrédients NaturéO/Costco/Picard/Dépannage, rappel décongélation 9 h) : ${idea}`, 'Demande copiée');
 }
 
 function saveManualRecipe() {
   const title = (document.getElementById('man-title')?.value || '').trim();
-  if (!title) {
-    showToast('Ajoutez un nom de plat', '!');
-    return;
-  }
+  if (!title) return showToast('Ajoutez un nom de plat', '!');
   const activeTimeMin = parseInt(document.getElementById('man-time')?.value || '25', 10);
   const devVal = document.getElementById('man-dev')?.value || 'both';
   const devices = devVal === 'both' ? ['TM6', 'OL750EU'] : (devVal === 'tm6' ? ['TM6'] : ['OL750EU']);
   const slider = document.getElementById('man-slider')?.value || 'right';
   const accessory = document.getElementById('man-acc')?.value || 'Cuve 7,5 L + panier Crousti 4,7 L';
-  const toddlerNote = (document.getElementById('man-toddler')?.value || '').trim() || 'Prélever avant d’ajouter le sel.';
+  const toddlerNote = (document.getElementById('man-toddler')?.value || '').trim() || 'Prélever avant de saler.';
   const defrostTip = (document.getElementById('man-defrost')?.value || '').trim() || 'Rien à décongeler.';
   const rawIngs = (document.getElementById('man-ings')?.value || '').trim();
 
   const ingredients = rawIngs
-    ? rawIngs.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+    ? rawIngs.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
         const parts = line.split('|').map((p) => p.trim());
-        const store = STORES.includes(parts[3]) ? parts[3] : 'NaturéO';
         return {
           name: parts[0] || 'Ingrédient',
           qty: parseFloat(parts[1]) || 1,
           unit: parts[2] || 'u',
-          store,
+          store: STORES.includes(parts[3]) ? parts[3] : 'NaturéO',
           aisle: 'Famille'
         };
       })
     : [{ name: 'Légumes de saison', qty: 400, unit: 'g', store: 'NaturéO', aisle: 'Fruits & Légumes' }];
-
-  const sliderLabel = slider === 'left'
-    ? 'Gauche — Autocuiseur (PRESSURE)'
-    : slider === 'center'
-      ? 'Centre — Combi-vapeur (COMBI-STEAM)'
-      : 'Droite — Friteuse/Cuiseur';
 
   const cookingStep = {
     title: 'Cuisson',
     bullets: [`Lancer la cuisson avec ${devices.join(' et ')}.`],
     toddlerTip: toddlerNote
   };
-
   if (devices.includes('TM6')) {
     cookingStep.tm6 = {
       ingredient: 'Ingrédients de la recette',
@@ -1193,7 +1115,6 @@ function saveManualRecipe() {
   if (devices.includes('OL750EU')) {
     cookingStep.ninja = {
       slider,
-      sliderLabel,
       accessory,
       liquid: slider === 'right' ? 'Aucun liquide' : '150–200 ml d’eau au fond de la cuve',
       program: slider === 'left' ? 'Autocuiseur (Pressure)' : (slider === 'center' ? 'Frire & vapeur' : 'Frire sans huile'),
@@ -1204,7 +1125,7 @@ function saveManualRecipe() {
         : (slider === 'left' ? 'Décompression naturelle 5 min puis Quick Release.' : 'Ouvrir directement à la fin.'),
       probeNote: 'Thermosonde non utilisée : vérifier que le bouchon est bien remis.',
       timerSec: Math.max(5, activeTimeMin - 7) * 60,
-      checklist: ['Position du curseur vérifiée', 'Accessoire exact en place', 'Bouchon thermosonde remis']
+      checklist: ['Position du curseur vérifiée', 'Accessoire en place', 'Bouchon thermosonde remis']
     };
   }
 
@@ -1217,16 +1138,13 @@ function saveManualRecipe() {
     devices,
     source: 'Ajout maison',
     isFavorite: false,
-    lactoseFree: true,
-    refinedSugarFree: true,
     defrostTip,
     toddlerNote,
-    tags: ['Maison'],
     ingredients,
     steps: [
       { title: 'Préparation', bullets: ['Laver et couper les ingrédients.'], toddlerTip: toddlerNote },
       cookingStep,
-      { title: 'Service & part 2 ans', bullets: ['Servir chaud.'], toddlerTip: toddlerNote }
+      { title: 'Service', bullets: ['Servir chaud.'], toddlerTip: toddlerNote }
     ]
   });
 
@@ -1234,10 +1152,10 @@ function saveManualRecipe() {
   closeModal('modal-add-recipe');
   renderRecipes();
   renderNavigation();
-  showToast('Recette ajoutée ! Pensez à télécharger recipes.json pour la garder pour toujours.');
+  showToast('Recette ajoutée au carnet');
 }
 
-/* ================= TAB 4: COURSES (4 LISTES BRING!) ================= */
+/* ================= TAB 4 : COURSES ================= */
 function getConsolidatedGroceries() {
   const map = new Map();
   state.weeklyPlan.forEach((rid, dayIdx) => {
@@ -1284,7 +1202,7 @@ function clearCheckedCourses() {
   saveState();
   renderCourses();
   renderNavigation();
-  showToast('Liste remise à zéro !');
+  showToast('Liste remise à zéro');
 }
 
 function addExtraCourse() {
@@ -1303,26 +1221,21 @@ function addExtraCourse() {
 function copyBringList(onlyStore = null) {
   const items = getConsolidatedGroceries().filter((i) => !state.checkedIngredients[i.key]);
   const stores = onlyStore ? [onlyStore] : STORES;
-  let text = onlyStore ? `🛒 ${onlyStore.toUpperCase()} (Bring!)\n` : '🛒 LISTE DE COURSES FAMILLE (Bring!)\n';
+  let text = onlyStore ? `${onlyStore.toUpperCase()}\n` : 'LISTE DE COURSES\n';
   let count = 0;
-
   stores.forEach((st) => {
     const stItems = items.filter((i) => i.store === st);
     if (stItems.length) {
-      if (!onlyStore) text += `\n【 ${st} 】\n`;
+      if (!onlyStore) text += `\n— ${st} —\n`;
       stItems.forEach((i) => {
         count++;
         const qtyStr = i.unit ? ` (${i.qty} ${i.unit})` : '';
-        text += `- ${i.name}${qtyStr}\n`;
+        text += `· ${i.name}${qtyStr}\n`;
       });
     }
   });
-
-  if (count === 0) {
-    showToast('Aucun article restant à copier !', '○');
-    return;
-  }
-  copyText(text.trim(), onlyStore ? `Liste ${onlyStore} copiée !` : 'Liste complète copiée pour Bring! ✓');
+  if (!count) return showToast('Tout est déjà coché');
+  copyText(text.trim(), onlyStore ? `Liste ${onlyStore} copiée` : 'Liste copiée pour Bring!');
 }
 
 function showJsonLdModal() {
@@ -1332,23 +1245,16 @@ function showJsonLdModal() {
     '@context': 'https://schema.org/',
     '@type': 'Recipe',
     name: r.title,
-    prepTime: `PT${r.activeTimeMin || r.totalTimeMin}M`,
     totalTime: `PT${r.totalTimeMin || r.activeTimeMin}M`,
-    recipeYield: r.servings || '3 portions',
-    recipeCategory: 'Dîner Famille',
     recipeIngredient: (r.ingredients || []).map((i) => `${i.qty} ${i.unit} ${i.name}`.trim()),
-    recipeInstructions: (r.steps || []).map((s) => ({
-      '@type': 'HowToStep',
-      name: s.title,
-      text: (s.bullets || []).join(' ')
-    }))
+    recipeInstructions: (r.steps || []).map((s) => ({ '@type': 'HowToStep', name: s.title, text: (s.bullets || []).join(' ') }))
   };
   document.getElementById('jsonld-content').textContent = JSON.stringify(obj, null, 2);
   openModal('modal-jsonld');
 }
 
 function copyJsonLd() {
-  copyText(document.getElementById('jsonld-content').textContent, 'JSON-LD copié !');
+  copyText(document.getElementById('jsonld-content').textContent, 'Format JSON-LD copié');
 }
 
 function renderCourses() {
@@ -1360,9 +1266,8 @@ function renderCourses() {
 
   const storeTabs = ['all', ...STORES].map((st) => {
     const count = st === 'all' ? items.length : items.filter((i) => i.store === st).length;
-    const active = state.coursesFilterStore === st;
     return `
-      <button type="button" class="btn-chip ${active ? 'active' : ''}"
+      <button type="button" class="filter-tag ${state.coursesFilterStore === st ? 'active' : ''}"
         onclick="state.coursesFilterStore='${st}';renderCourses();">
         ${st === 'all' ? 'Tous' : st} (${count})
       </button>
@@ -1370,17 +1275,14 @@ function renderCourses() {
   }).join('');
 
   const storesToShow = state.coursesFilterStore === 'all' ? STORES : [state.coursesFilterStore];
-  const storeCards = storesToShow.map((st) => {
+  const storeSections = storesToShow.map((st) => {
     const stItems = items.filter((i) => i.store === st);
     if (!stItems.length) return '';
     return `
-      <div class="card">
-        <div class="row-between" style="margin-bottom:8px;">
-          <div class="wrap-row">
-            <h3 style="margin:0;font-size:1.1rem;font-weight:800;">${st}</h3>
-            <span class="badge badge-cream">${stItems.length} article${stItems.length > 1 ? 's' : ''}</span>
-          </div>
-          <button type="button" class="btn btn-cream btn-sm" onclick="copyBringList('${st}')">Copier ${st}</button>
+      <div>
+        <div class="row-between" style="padding-bottom:8px;border-bottom:1.5px solid var(--ink);">
+          <h3 class="store-title" style="margin:0;">${st}</h3>
+          <button type="button" class="btn-text" style="font-size:0.78rem;" onclick="copyBringList('${st}')">Copier</button>
         </div>
         <div>
           ${stItems.map((item) => {
@@ -1389,9 +1291,9 @@ function renderCourses() {
               <label class="ing-row">
                 <div class="ing-left">
                   <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseCheck('${escapeJsAttr(item.key)}')" />
-                  <div style="min-width:0;">
+                  <div>
                     <div class="ing-name ${checked ? 'checked' : ''}">${escapeHtml(item.name)}</div>
-                    <p class="ing-meta">${escapeHtml(item.aisle)} • ${item.days.join(' · ')}</p>
+                    <p class="ing-meta">${item.days.join(' · ')}</p>
                   </div>
                 </div>
                 <span class="ing-qty">${escapeHtml(item.qty)} ${escapeHtml(item.unit)}</span>
@@ -1404,48 +1306,52 @@ function renderCourses() {
   }).join('');
 
   el.innerHTML = `
-    <div class="card card-terra-soft" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="row-between">
-        <div>
-          <span class="badge badge-terra-solid mb-1">4 listes Bring!</span>
-          <h2 class="h-page">Liste consolidée (${done}/${total} cochés)</h2>
-        </div>
-        <div class="wrap-row">
-          <button type="button" class="btn btn-terra" onclick="copyBringList()">Copier la liste</button>
-          <button type="button" class="btn btn-white btn-sm" onclick="showJsonLdModal()">Export JSON-LD</button>
-        </div>
+    <div class="courses-head">
+      <div>
+        <span class="eyebrow">Bring! · ${done} sur ${total} cochés</span>
+        <h2 class="page-title">La liste du marché</h2>
       </div>
-      <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <div class="row-between">
-        <p class="muted-text" style="color:var(--ink);">
-          <strong>En magasin, on garde Bring! :</strong> vos 5 dîners fusionnent leurs doublons ici, classés dans NaturéO, Costco, Picard et Dépannage.
-        </p>
-        ${done > 0 || state.extraCourses.length > 0 ? `<button type="button" class="btn btn-cream btn-sm" onclick="clearCheckedCourses()">Tout décocher</button>` : ''}
+      <div class="wrap-row">
+        <button type="button" class="btn-solid" onclick="copyBringList()">Copier la liste</button>
       </div>
     </div>
 
-    <div class="card" style="padding:14px;">
-      <div class="grid-add-bar">
-        <input id="extra-course-name" class="input" type="text" placeholder="Ajouter un produit manquant..."
+    <div class="progress-line"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+    <div class="quick-add-row">
+      <div>
+        <label class="field-label">Ajouter un produit</label>
+        <input id="extra-course-name" class="input" type="text" placeholder="Ex : Bananes bio, pain au levain…"
           onkeydown="if(event.key==='Enter') addExtraCourse();" />
-        <select id="extra-course-store" class="select" style="max-width:170px;">
+      </div>
+      <div>
+        <label class="field-label">Magasin</label>
+        <select id="extra-course-store" class="select">
           ${STORES.map((s) => `<option value="${s}">${s}</option>`).join('')}
         </select>
-        <button type="button" class="btn btn-ink" onclick="addExtraCourse()">Ajouter</button>
       </div>
+      <button type="button" class="btn-outline" onclick="addExtraCourse()">Ajouter</button>
     </div>
 
-    <div class="scroll-row">${storeTabs}</div>
-    <div style="display:flex;flex-direction:column;gap:14px;">${storeCards}</div>
+    <div class="row-between" style="padding-bottom:8px;border-bottom:1px solid var(--rule);">
+      <div class="scroll-row">${storeTabs}</div>
+      ${done > 0 || state.extraCourses.length > 0 ? '<button type="button" class="btn-text" onclick="clearCheckedCourses()">Tout décocher</button>' : ''}
+    </div>
+
+    <div class="stores-grid">${storeSections}</div>
+
+    <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+      <p class="muted-text" style="font-size:0.82rem;">En magasin, gardez simplement Bring! : la liste fusionne les doublons de vos cinq dîners.</p>
+      <button type="button" class="btn-text" style="font-size:0.8rem;" onclick="showJsonLdModal()">Export Schema.org</button>
+    </div>
   `;
 }
 
-/* ================= TAB 5: BRIEF 7 H (NOTIFICATIONS DIRECTES PWA) ================= */
+/* ================= TAB 5 : BRIEF 9 H ================= */
 function updateBriefSetting(field, value) {
   state.brief[field] = value;
   saveState();
   renderBrief();
-  syncPlanToWorkerSilent();
 }
 
 function toggleBriefDay(dayIdx) {
@@ -1455,169 +1361,119 @@ function toggleBriefDay(dayIdx) {
   state.brief.days = Array.from(days).sort((a, b) => a - b);
   saveState();
   renderBrief();
-  syncPlanToWorkerSilent();
 }
 
 async function promptInstallPwa() {
   if (!deferredInstallPrompt) {
-    showToast('Sur Android Chrome : menu ⋮ → « Installer l’application »', 'i');
+    showToast('Sur Chrome Android : ⋮ → Installer l’application');
     return;
   }
   deferredInstallPrompt.prompt();
-  const res = await deferredInstallPrompt.userChoice;
+  await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
-  if (res && res.outcome === 'accepted') {
-    showToast('Application installée sur votre écran !');
-  }
   renderBrief();
 }
 
 async function testLocalNotification() {
   if (!('Notification' in window)) {
-    showToast('Ce navigateur ne gère pas les notifications (utilisez Chrome sur Android).', '!');
-    return;
+    return showToast('Notifications indisponibles sur ce navigateur');
   }
   const perm = await Notification.requestPermission();
-  if (perm !== 'granted') {
-    showToast('Notification refusée — autorisez-la dans les réglages du navigateur.', '!');
-    return;
-  }
+  if (perm !== 'granted') return showToast('Autorisez les notifications dans le navigateur');
+
   const todayIdx = getDefaultWeekdayIndex();
   const r = getRecipeById(state.weeklyPlan[todayIdx]);
   const title = `Ce soir : ${r.title}`;
-  const body = `${r.activeTimeMin || r.totalTimeMin} min actif • ${r.defrostTip || 'Rien à décongeler.'}`;
+  const body = `${r.activeTimeMin || r.totalTimeMin} min actif · ${r.defrostTip || 'Rien à décongeler.'}`;
   const opts = {
     body,
     icon: './icons/icon-192.png',
     badge: './icons/icon-192.png',
-    tag: 'morning-brief-test',
     data: { url: `./index.html?tab=tonight&day=${todayIdx}` }
   };
 
   if (swRegistration && swRegistration.showNotification) {
     await swRegistration.showNotification(title, opts);
-    showToast('Notification de test envoyée !');
   } else {
     new Notification(title, opts);
-    showToast('Notification de test envoyée !');
   }
+  showToast('Notification envoyée');
   renderBrief();
 }
 
-function syncPlanToWorkerSilent() {
-  const url = (state.brief.workerUrl || '').trim();
-  if (!url) return;
-  const planSummary = DAYS.map((day, idx) => {
-    const r = getRecipeById(state.weeklyPlan[idx]);
-    return { day, idx, title: r?.title || '', timeMin: r?.activeTimeMin || 25, defrostTip: r?.defrostTip || '' };
-  });
-  fetch(`${url.replace(/\/$/, '')}/api/plan`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brief: state.brief, plan: planSummary })
-  }).catch(() => {});
-}
-
 function resetAllLocalData() {
-  if (!confirm('Réinitialiser vos choix locaux (menu, courses cochées, réglages) ? Les recettes de recipes.json resteront intactes.')) {
-    return;
-  }
+  if (!confirm('Réinitialiser vos choix locaux (menu, cases cochées, préférences) ?')) return;
   Object.values(timerIntervals).forEach(clearInterval);
   timerIntervals = {};
   timerState = {};
   state = structuredClone(defaultState);
   saveState();
   renderAll();
-  showToast('Réglages locaux réinitialisés !');
+  showToast('Préférences remises à neuf');
 }
 
 function renderBrief() {
   const el = document.getElementById('tab-brief');
   const todayIdx = getDefaultWeekdayIndex();
   const todayRecipe = getRecipeById(state.weeklyPlan[todayIdx]);
-  const notifPerm = ('Notification' in window) ? Notification.permission : 'unsupported';
-  const permLabel = notifPerm === 'granted'
-    ? 'Autorisées ✓'
-    : (notifPerm === 'denied' ? 'Bloquées (à réactiver)' : (notifPerm === 'unsupported' ? 'Indisponibles ici' : 'Pas encore activées'));
-  const workerReady = !!(state.brief.workerUrl || '').trim();
 
   el.innerHTML = `
-    <div class="split-2">
-      <div class="card" style="display:flex;flex-direction:column;gap:16px;">
-        <div>
-          <span class="badge badge-sage mb-1">Notification directe PWA • 0 €</span>
-          <h2 class="h-page">Brief du matin (${escapeHtml(state.brief.time)})</h2>
-          <p class="muted-text mt-1">Un clic sur la notification ouvre directement l’écran <strong>« Ce soir »</strong> sur le bon dîner.</p>
-        </div>
+    <div>
+      <span class="eyebrow">Chaque matin</span>
+      <h2 class="page-title">Le petit mot de ${escapeHtml(state.brief.time)}</h2>
+      <p class="page-lead">Pour savoir dès le café ce qu’on mange ce soir — et penser à sortir ce qui est au congélateur.</p>
+    </div>
 
-        <label class="switch-row">
+    <div class="brief-layout">
+      <div>
+        <label class="setting-row">
           <div>
-            <strong style="display:block;font-size:0.95rem;">Activer le rappel du matin</strong>
-            <span class="muted-text">Plat du soir + rappel décongélation</span>
+            <strong style="display:block;font-size:0.96rem;">Rappel du matin</strong>
+            <span class="muted-text">Plat du soir et décongélation</span>
           </div>
           <input type="checkbox" ${state.brief.enabled ? 'checked' : ''} onchange="updateBriefSetting('enabled', this.checked)" />
         </label>
 
-        <div class="form-grid-2">
-          <div>
-            <label class="field-label">Heure du brief</label>
-            <input type="time" class="input" value="${escapeHtml(state.brief.time)}"
-              onchange="updateBriefSetting('time', this.value || '07:00')" />
-          </div>
-          <div>
-            <label class="field-label">Autorisation Android / Navigateur</label>
-            <div class="input" style="display:flex;align-items:center;font-weight:700;background:var(--cream);">${permLabel}</div>
-          </div>
+        <div class="setting-row">
+          <label class="field-label" style="margin:0;">Heure souhaitée</label>
+          <input type="time" class="input" style="max-width:130px;text-align:right;border-bottom:none;"
+            value="${escapeHtml(state.brief.time)}"
+            onchange="updateBriefSetting('time', this.value || '09:00')" />
         </div>
 
-        <div>
-          <label class="field-label">Jours d’envoi</label>
-          <div class="wrap-row">
+        <div class="setting-row" style="flex-wrap:wrap;">
+          <span class="field-label" style="margin:0;">Jours</span>
+          <div class="wrap-row" style="gap:16px;">
             ${DAYS_SHORT.map((d, i) => `
-              <button type="button" class="btn-chip ${(state.brief.days || []).includes(i) ? 'active-sage' : ''}"
+              <button type="button" class="filter-tag ${(state.brief.days || []).includes(i) ? 'active-sage' : ''}"
                 onclick="toggleBriefDay(${i})">${d}</button>
             `).join('')}
           </div>
         </div>
 
-        <div class="wrap-row">
-          <button type="button" class="btn btn-terra" onclick="testLocalNotification()">
-            Tester la notification maintenant
-          </button>
-          <button type="button" class="btn btn-cream" onclick="promptInstallPwa()">
-            ${deferredInstallPrompt ? 'Installer sur l’écran d’accueil' : 'Aide pour installer'}
+        <div class="wrap-row" style="padding-top:24px;">
+          <button type="button" class="btn-solid" onclick="testLocalNotification()">Tester la notification</button>
+          <button type="button" class="btn-outline" onclick="promptInstallPwa()">
+            ${deferredInstallPrompt ? 'Installer sur l’écran d’accueil' : 'Installer sur Android'}
           </button>
         </div>
 
-        <div class="card card-amber-soft" style="padding:14px;">
-          <strong style="font-size:0.9rem;">Envoi automatique appli fermée (Étape 3)</strong>
-          <p class="muted-text mt-1" style="color:#6B3F08;">
-            Statut actuel : <strong>${workerReady ? 'Serveur gratuit connecté ✓' : 'En attente de l’étape 3 (Cloudflare gratuit)'}</strong>.
-            Une fois l’étape 3 faite, votre téléphone recevra la notification tous les matins à ${escapeHtml(state.brief.time)} même si l’application est complètement fermée.
-          </p>
-        </div>
+        <p class="muted-text" style="margin-top:20px;font-size:0.82rem;line-height:1.55;">
+          L’envoi automatique quand l’application est complètement fermée est prévu pour la prochaine version (V2), lorsque vous aurez envie de l’activer.
+        </p>
       </div>
 
       <div>
-        <div class="phone-frame">
-          <div class="phone-screen">
-            <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:800;color:var(--ink);">
-              <span>${escapeHtml(state.brief.time)}</span>
-              <span>Android • Aperçu</span>
-            </div>
-            <div class="phone-notif">
-              <div class="notif-head">
-                <span class="notif-app">● Cuisine &amp; Courses</span>
-                <span>maintenant</span>
-              </div>
-              <div style="font-size:0.98rem;font-weight:800;line-height:1.25;">
-                Ce soir : ${escapeHtml(todayRecipe?.title || 'Dîner de la semaine')}
-              </div>
-              <div style="font-size:0.84rem;color:var(--muted);line-height:1.35;">
-                ${todayRecipe?.activeTimeMin || 25} min actif • ${escapeHtml(todayRecipe?.defrostTip || 'Rien à décongeler.')}
-              </div>
-              <button type="button" class="btn btn-terra btn-sm btn-full mt-1"
-                onclick="state.selectedDayIndex=${todayIdx};state.currentStep=0;switchTab('tonight');">
+        <div class="notif-preview-card">
+          ${todayRecipe && todayRecipe.image ? `<img class="notif-preview-img" src="${escapeHtml(todayRecipe.image)}" alt="${escapeHtml(todayRecipe.title)}" />` : ''}
+          <div class="notif-preview-body">
+            <span class="eyebrow">${escapeHtml(state.brief.time)} · Aujourd’hui</span>
+            <strong style="font-family:var(--serif);font-size:1.3rem;font-weight:500;line-height:1.2;">${escapeHtml(todayRecipe?.title || 'Dîner de ce soir')}</strong>
+            <p class="muted-text" style="font-size:0.88rem;line-height:1.45;">
+              ${todayRecipe?.activeTimeMin || 25} min actif · ${escapeHtml(todayRecipe?.defrostTip || 'Rien à décongeler.')}
+            </p>
+            <div style="padding-top:6px;">
+              <button type="button" class="btn-text" onclick="state.selectedDayIndex=${todayIdx};state.currentStep=0;switchTab('tonight');">
                 Ouvrir « Ce soir » →
               </button>
             </div>
@@ -1626,14 +1482,13 @@ function renderBrief() {
       </div>
     </div>
 
-    <div class="card row-between">
-      <p class="muted-text">Votre fichier de recettes <code>recipes.json</code> reste séparé de vos réglages de téléphone.</p>
-      <button type="button" class="btn btn-cream btn-sm" onclick="resetAllLocalData()">Réinitialiser mes réglages locaux</button>
+    <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;justify-content:flex-end;">
+      <button type="button" class="btn-text" style="font-size:0.8rem;" onclick="resetAllLocalData()">Réinitialiser mes préférences</button>
     </div>
   `;
 }
 
-/* ================= BOOTSTRAP & PWA HOOKS ================= */
+/* ================= BOOTSTRAP ================= */
 function renderActiveTab() {
   if (state.activeTab === 'tonight') renderTonight();
   else if (state.activeTab === 'week') renderWeek();
@@ -1660,8 +1515,7 @@ function applyUrlParams() {
     state.selectedDayIndex = getDefaultWeekdayIndex();
     state.currentStep = 0;
   } else if (day !== null && !Number.isNaN(Number(day))) {
-    const idx = Math.max(0, Math.min(4, Number(day)));
-    state.selectedDayIndex = idx;
+    state.selectedDayIndex = Math.max(0, Math.min(4, Number(day)));
     state.currentStep = 0;
   }
 }
@@ -1678,7 +1532,7 @@ async function loadRecipesJson() {
     baseRecipes = FALLBACK_RECIPES;
     if (notice) {
       notice.classList.remove('hidden');
-      notice.innerHTML = '⚠ <span><strong>Aperçu direct détecté :</strong> le navigateur bloque la lecture directe de <code>recipes.json</code> depuis un double-clic. À l’<strong>étape 2</strong> (mise en ligne gratuite sur GitHub Pages), vos 8 recettes complètes, l’installation Android et les notifications fonctionneront parfaitement.</span>';
+      notice.textContent = 'Aperçu local détecté : ouvrez l’adresse en ligne pour charger vos 8 recettes complètes.';
     }
   }
 }
@@ -1697,8 +1551,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     try {
       swRegistration = await navigator.serviceWorker.register('./sw.js');
-    } catch (e) {
-      // ignore registration error in preview
-    }
+    } catch (e) {}
   }
 });
