@@ -1,14 +1,14 @@
 {
-  "name": "Cuisine & Courses — Édition Famille",
+  "name": "Cuisine — TM6 & OL750EU",
   "short_name": "Cuisine",
-  "description": "Assistant cuisine familial pas-à-pas pour Thermomix TM6 manuel et Ninja Foodi MAX SmartLid OL750EU, avec liste de courses Bring! et brief du matin.",
+  "description": "Assistant cuisine pratique pour Thermomix TM6 manuel et Ninja Foodi MAX SmartLid OL750EU, avec menu semaine et liste de courses.",
   "lang": "fr",
   "start_url": "./index.html?tab=tonight",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FBF6EE",
-  "theme_color": "#D4724E",
+  "background_color": "#F5F6F7",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -31,13 +31,13 @@
   ],
   "shortcuts": [
     {
-      "name": "Cuisiner ce soir",
+      "name": "Ce soir",
       "short_name": "Ce soir",
       "url": "./index.html?tab=tonight",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Liste de courses",
+      "name": "Courses",
       "short_name": "Courses",
       "url": "./index.html?tab=courses",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]

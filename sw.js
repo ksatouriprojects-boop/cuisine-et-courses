@@ -1,5 +1,6 @@
-/* Service Worker — Cuisine & Courses (PWA hors-ligne + notifications push) */
-const CACHE_NAME = 'cuisine-courses-v3';
+/* Service Worker — Cuisine (PWA hors-ligne + cache images) */
+const CACHE_NAME = 'cuisine-courses-v4';
+const IMAGE_CACHE = 'cuisine-images-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -24,7 +25,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME && key !== IMAGE_CACHE)
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -36,9 +37,28 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
 
-  // Network-first for recipes.json so newly added recipes appear immediately when online
+  // Cache-first for external recipe images (Unsplash, etc.) so dishes stay visible offline
+  if (url.origin !== self.location.origin) {
+    if (req.destination === 'image') {
+      event.respondWith(
+        caches.open(IMAGE_CACHE).then((cache) =>
+          cache.match(req).then((cached) => {
+            if (cached) return cached;
+            return fetch(req).then((res) => {
+              if (res && (res.status === 200 || res.type === 'opaque')) {
+                cache.put(req, res.clone());
+              }
+              return res;
+            }).catch(() => cached);
+          })
+        )
+      );
+    }
+    return;
+  }
+
+  // Network-first for recipes.json
   if (url.pathname.endsWith('/recipes.json') || url.pathname.endsWith('recipes.json')) {
     event.respondWith(
       fetch(req)
@@ -52,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation, cache-first for static assets
+  // Network-first for HTML navigation
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -66,6 +86,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache-first for static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
@@ -80,40 +101,35 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-/* Web Push notification reception (from Cloudflare Worker in Step 3) */
+/* Web Push notification reception */
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'Cuisine & Courses — Brief du matin',
-    body: 'Ouvrez pour découvrir le dîner de ce soir et ce qu’il faut décongeler.',
+    title: 'Cuisine',
+    body: 'Voir le dîner de ce soir.',
     url: './index.html?tab=tonight&day=today'
   };
 
   if (event.data) {
     try {
-      const data = event.data.json();
-      payload = { ...payload, ...data };
+      payload = { ...payload, ...event.data.json() };
     } catch (e) {
       payload.body = event.data.text() || payload.body;
     }
   }
 
-  const options = {
-    body: payload.body,
-    icon: './icons/icon-192.png',
-    badge: './icons/icon-192.png',
-    vibrate: [150, 80, 150],
-    tag: 'morning-brief',
-    renotify: true,
-    data: { url: payload.url || './index.html?tab=tonight&day=today' },
-    actions: [
-      { action: 'open', title: 'Ouvrir Ce soir' }
-    ]
-  };
-
-  event.waitUntil(self.registration.showNotification(payload.title, options));
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      vibrate: [150, 80, 150],
+      tag: 'morning-brief',
+      renotify: true,
+      data: { url: payload.url || './index.html?tab=tonight&day=today' }
+    })
+  );
 });
 
-/* Clicking notification opens directly on "Ce soir" */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || './index.html?tab=tonight&day=today';
@@ -127,9 +143,7 @@ self.addEventListener('notificationclick', (event) => {
           return client.focus();
         }
       }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(absoluteTarget);
-      }
+      if (self.clients.openWindow) return self.clients.openWindow(absoluteTarget);
     })
   );
 });

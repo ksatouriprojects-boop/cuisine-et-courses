@@ -1,16 +1,17 @@
 /* =====================================================================
-   Cuisine & Courses — Édition Magazine Familial
-   Thermomix TM6 (manuel, Wi-Fi coupé) & Ninja Foodi MAX SmartLid OL750EU
+   Cuisine — Assistant pratique TM6 (manuel) & Ninja Foodi OL750EU
    ===================================================================== */
 
-const STORAGE_KEY = 'cuisine_courses_pwa_v1';
-const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
-const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
+const STORAGE_KEY = 'cuisine_courses_pwa_v2';
+const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STORES = ['NaturéO', 'Costco', 'Picard', 'Dépannage'];
+const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'u'];
 const FRIDGE_CHIPS = [
   'Potimarron', 'Poulet', 'Saumon', 'Brocoli', 'Lentilles corail',
   'Courgette', 'Cabillaud', 'Patate douce', 'Bœuf', 'Dinde', 'Épinards', 'Riz'
 ];
+const REST_ID = '__rest__';
 
 const FALLBACK_RECIPES = [
   {
@@ -23,30 +24,36 @@ const FALLBACK_RECIPES = [
     devices: ['TM6', 'OL750EU'],
     source: 'Maison',
     isFavorite: true,
-    defrostTip: 'Si vos blancs de poulet sont congelés, passez-les au frigo ce matin.',
-    toddlerNote: 'Prélever le velouté nature avant de saler. Couper le poulet en petits dés moelleux.',
+    defrostTip: 'Si les blancs de poulet sont congelés, passez-les au frigo ce matin.',
+    toddlerNote: 'Prélever le velouté nature avant de saler. Couper le poulet en petits dés.',
     ingredients: [
-      { name: 'Potimarron bio', qty: 600, unit: 'g', store: 'NaturéO', aisle: 'Fruits & Légumes' },
-      { name: 'Blancs de poulet', qty: 450, unit: 'g', store: 'Costco', aisle: 'Viandes' }
+      { name: 'Potimarron bio', qty: 600, unit: 'g', store: 'NaturéO' },
+      { name: 'Blancs de poulet', qty: 450, unit: 'g', store: 'Costco' }
     ],
     steps: [
       {
-        title: 'Ouvrir l’appli en ligne pour afficher vos 8 recettes',
-        bullets: ['Cette vue directe depuis un dossier local ne charge pas encore le fichier de recettes complet.']
+        title: 'Ouvrir en ligne pour charger vos 8 recettes',
+        bullets: ['Le fichier recipes.json complet n’est pas accessible depuis un dossier local (file://).']
       }
     ]
   }
 ];
 
+function getTodayIndex() {
+  const d = new Date().getDay(); // 0=Dim .. 6=Sam
+  return d === 0 ? 6 : d - 1;
+}
+
 const defaultState = {
   activeTab: 'tonight',
-  selectedDayIndex: getDefaultWeekdayIndex(),
+  selectedDayIndex: getTodayIndex(),
   tonightView: 'step',
   currentStep: 0,
-  ingredientsOpen: false,
+  servingsScale: 1,
   fridgeOpen: false,
-  weeklyPlan: ['r1', 'r2', 'r3', 'r4', 'r5'],
+  weeklyPlan: ['r1', 'r2', 'r3', 'r4', 'r5', REST_ID, REST_ID],
   userRecipes: [],
+  recipeOverrides: {}, // edits to base recipes keyed by id
   favoriteOverrides: {},
   fridgeSelected: ['Potimarron', 'Poulet', 'Saumon', 'Brocoli'],
   recipeSearch: '',
@@ -55,43 +62,50 @@ const defaultState = {
   checkedIngredients: {},
   checkedTonightIngs: {},
   checkedHardware: {},
-  extraCourses: [],
-  addMode: 'manual',
-  brief: {
-    enabled: true,
-    time: '09:00',
-    days: [0, 1, 2, 3, 4],
-    workerUrl: ''
+  extraCourses: [], // { id, name, qty, unit, store }
+  timers: {}, // persisted Date.now()-based timers
+  settings: {
+    compactDevices: true, // Mode habitué : checklists repliées
+    autoWakeLock: true,
+    briefTime: '09:00',
+    briefEnabled: true
   }
 };
 
 let baseRecipes = [];
 let state = loadState();
-let timerIntervals = {};
-let timerState = {};
+let timerTickHandle = null;
 let wakeLockObj = null;
 let wakeLockWanted = false;
 let deferredInstallPrompt = null;
 let swRegistration = null;
+let editorDraft = null;
+let editorEditingId = null;
 
-function getDefaultWeekdayIndex() {
-  const jsDay = new Date().getDay();
-  if (jsDay >= 1 && jsDay <= 5) return jsDay - 1;
-  return 0;
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(defaultState);
+    if (!raw) return deepClone(defaultState);
     const parsed = JSON.parse(raw);
-    return {
-      ...structuredClone(defaultState),
+    const merged = {
+      ...deepClone(defaultState),
       ...parsed,
-      brief: { ...defaultState.brief, ...(parsed.brief || {}) }
+      settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+      timers: parsed.timers && typeof parsed.timers === 'object' ? parsed.timers : {}
     };
+    // Ensure weeklyPlan always has 7 entries
+    if (!Array.isArray(merged.weeklyPlan) || merged.weeklyPlan.length < 7) {
+      const wp = Array.isArray(merged.weeklyPlan) ? merged.weeklyPlan.slice(0, 7) : [];
+      while (wp.length < 7) wp.push(wp.length < 5 ? (defaultState.weeklyPlan[wp.length] || 'r1') : REST_ID);
+      merged.weeklyPlan = wp;
+    }
+    return merged;
   } catch (e) {
-    return structuredClone(defaultState);
+    return deepClone(defaultState);
   }
 }
 
@@ -99,11 +113,20 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
+/* ================= RECIPES DATA ================= */
 function allRecipes() {
-  const merged = [...state.userRecipes, ...baseRecipes];
+  const baseWithOverrides = baseRecipes.map((r) => {
+    const ov = state.recipeOverrides[r.id];
+    const src = ov ? { ...r, ...ov, id: r.id } : r;
+    return src;
+  });
+  const merged = [...state.userRecipes, ...baseWithOverrides];
   return merged.map((r) => ({
     ...r,
     image: r.image || '',
+    devices: Array.isArray(r.devices) ? r.devices : [],
+    ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+    steps: Array.isArray(r.steps) ? r.steps : [],
     isFavorite: Object.prototype.hasOwnProperty.call(state.favoriteOverrides, r.id)
       ? !!state.favoriteOverrides[r.id]
       : !!r.isFavorite
@@ -111,10 +134,15 @@ function allRecipes() {
 }
 
 function getRecipeById(id) {
-  const list = allRecipes();
-  return list.find((r) => r.id === id) || list[0];
+  if (!id || id === REST_ID) return null;
+  return allRecipes().find((r) => r.id === id) || null;
 }
 
+function isUserRecipe(id) {
+  return String(id || '').startsWith('u_');
+}
+
+/* ================= HELPERS ================= */
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -124,7 +152,7 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function escapeJsAttr(str) {
+function escapeAttr(str) {
   return String(str ?? '')
     .replace(/\\/g, '\\\\')
     .replace(/'/g, "\\'")
@@ -132,44 +160,65 @@ function escapeJsAttr(str) {
     .replace(/\n/g, ' ');
 }
 
+function formatQty(num) {
+  const n = Number(num);
+  if (!Number.isFinite(n)) return '';
+  if (Math.abs(n - Math.round(n)) < 0.01) return String(Math.round(n));
+  return String(Math.round(n * 10) / 10).replace('.', ',');
+}
+
+function scaledQtyText(qty, unit, scale = state.servingsScale) {
+  if (qty === '' || qty === null || qty === undefined) return escapeHtml(unit || '');
+  const n = Number(qty);
+  if (!Number.isFinite(n)) return `${escapeHtml(qty)} ${escapeHtml(unit || '')}`.trim();
+  const scaled = n * scale;
+  const u = (unit || '').trim();
+  if (u === 'g' && scaled >= 1000) return `${formatQty(scaled / 1000)} kg`;
+  if (u === 'ml' && scaled >= 1000) return `${formatQty(scaled / 1000)} L`;
+  return `${formatQty(scaled)}${u ? ' ' + u : ''}`;
+}
+
 function formatMMSS(sec) {
-  const s = Math.max(0, Math.floor(sec));
+  const s = Math.max(0, Math.ceil(sec));
   const m = Math.floor(s / 60);
   const rem = s % 60;
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
-function renderDishPhoto(recipe, altPrefix = '') {
+function renderPhoto(recipe, alt = '') {
   if (!recipe || !recipe.image) {
-    const word = (recipe && recipe.title ? recipe.title.split(' ')[0] : 'Maison');
-    return `<div class="photo-fallback">${escapeHtml(word)}</div>`;
+    const initials = (recipe && recipe.title ? recipe.title.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : 'CC').toUpperCase();
+    return `<div class="dish-fallback">${escapeHtml(initials)}</div>`;
   }
-  return `<img src="${escapeHtml(recipe.image)}" alt="${escapeHtml((altPrefix ? altPrefix + ' — ' : '') + (recipe.title || 'Plat'))}" loading="lazy" onerror="this.outerHTML='<div class=&quot;photo-fallback&quot;>Maison</div>'" />`;
+  return `<img class="dish-photo" src="${escapeHtml(recipe.image)}" alt="${escapeHtml(alt || recipe.title || 'Plat')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;dish-fallback&quot;>Plat</div>'" />`;
 }
 
-function showToast(msg, icon = '·') {
+function showToast(msg) {
   const el = document.getElementById('toast');
   const txt = document.getElementById('toast-text');
-  const ic = document.getElementById('toast-icon');
-  if (!el || !txt || !ic) return;
+  if (!el || !txt) return;
   txt.textContent = msg;
-  ic.textContent = icon;
   el.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-function copyText(text, successMsg) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(() => showToast(successMsg))
-      .catch(() => fallbackCopy(text, successMsg));
-  } else {
-    fallbackCopy(text, successMsg);
+async function shareOrCopy(text, title = 'Cuisine', copyMsg = 'Copié') {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
   }
-}
-
-function fallbackCopy(text, successMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(copyMsg);
+      return;
+    } catch (e) {}
+  }
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.style.position = 'fixed';
@@ -178,17 +227,17 @@ function fallbackCopy(text, successMsg) {
   ta.select();
   try {
     document.execCommand('copy');
-    showToast(successMsg);
+    showToast(copyMsg);
   } catch (e) {
-    showToast('Copie manuelle nécessaire', '!');
+    showToast('Copie manuelle nécessaire');
   }
   document.body.removeChild(ta);
 }
 
-/* ================= CHIME & VIBRATION ================= */
+/* ================= CHIME ================= */
 function playChime() {
   try {
-    if ('vibrate' in navigator) navigator.vibrate([220, 100, 220, 100, 280]);
+    if ('vibrate' in navigator) navigator.vibrate([220, 100, 220, 100, 300]);
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
@@ -198,13 +247,13 @@ function playChime() {
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.001, now + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.48);
+      gain.gain.setValueAtTime(0.001, now + i * 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.13 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.44);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + i * 0.14);
-      osc.stop(now + i * 0.14 + 0.52);
+      osc.start(now + i * 0.13);
+      osc.stop(now + i * 0.13 + 0.48);
     });
   } catch (e) {}
 }
@@ -217,11 +266,13 @@ function updateWakeLockUI() {
   btn.setAttribute('aria-pressed', String(wakeLockWanted));
 }
 
-async function requestWakeLock() {
+async function acquireWakeLock() {
   if (!('wakeLock' in navigator)) return false;
   try {
+    if (wakeLockObj) return true;
     wakeLockObj = await navigator.wakeLock.request('screen');
     wakeLockObj.addEventListener('release', () => {
+      wakeLockObj = null;
       if (!wakeLockWanted) updateWakeLockUI();
     });
     return true;
@@ -230,86 +281,168 @@ async function requestWakeLock() {
   }
 }
 
+async function releaseWakeLock() {
+  if (wakeLockObj && wakeLockObj.release) {
+    try { await wakeLockObj.release(); } catch (e) {}
+  }
+  wakeLockObj = null;
+}
+
 async function toggleWakeLock() {
   if (wakeLockWanted) {
     wakeLockWanted = false;
-    if (wakeLockObj && wakeLockObj.release) {
-      try { await wakeLockObj.release(); } catch (e) {}
-    }
-    wakeLockObj = null;
+    await releaseWakeLock();
     updateWakeLockUI();
-    showToast('Écran libre de se mettre en veille');
+    showToast('Veille autorisée');
   } else {
     wakeLockWanted = true;
-    await requestWakeLock();
+    await acquireWakeLock();
     updateWakeLockUI();
-    showToast('Écran maintenu allumé pour la cuisine');
+    showToast('Écran maintenu allumé');
   }
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && wakeLockWanted) requestWakeLock();
+  if (document.visibilityState === 'visible') {
+    if (wakeLockWanted) acquireWakeLock();
+    syncRunningTimers();
+  }
 });
 
-/* ================= PARALLEL TIMERS ================= */
-function getTimerObj(key, defaultSec, label, accent) {
-  if (!timerState[key]) {
-    timerState[key] = { key, label: label || 'Minuteur', remaining: defaultSec, total: defaultSec, running: false, accent: accent || 'sage' };
+/* ================= PERSISTENT TIMERS (Date.now()) ================= */
+function getTimerRemaining(t) {
+  if (!t) return 0;
+  if (t.running && t.endAt) {
+    return Math.max(0, (t.endAt - Date.now()) / 1000);
   }
-  return timerState[key];
+  return Math.max(0, Number(t.remainingSec) || 0);
+}
+
+function ensureTimer(key, defaultSec, label, accent) {
+  if (!state.timers[key]) {
+    state.timers[key] = {
+      key,
+      label: label || 'Minuteur',
+      totalSec: defaultSec,
+      remainingSec: defaultSec,
+      endAt: null,
+      running: false,
+      done: false,
+      accent: accent || 'tm6'
+    };
+  }
+  return state.timers[key];
+}
+
+function startTimerTicker() {
+  const hasRunning = Object.values(state.timers).some((t) => t.running);
+  if (hasRunning && !timerTickHandle) {
+    timerTickHandle = setInterval(syncRunningTimers, 500);
+  } else if (!hasRunning && timerTickHandle) {
+    clearInterval(timerTickHandle);
+    timerTickHandle = null;
+  }
+}
+
+function syncRunningTimers() {
+  let changed = false;
+  Object.values(state.timers).forEach((t) => {
+    if (t.running) {
+      const rem = getTimerRemaining(t);
+      if (rem <= 0) {
+        t.running = false;
+        t.remainingSec = 0;
+        t.endAt = null;
+        t.done = true;
+        changed = true;
+        playChime();
+        showToast(`${t.label} terminé`);
+      }
+      updateTimerDOM(t.key);
+    }
+  });
+  if (changed) {
+    saveState();
+    startTimerTicker();
+  }
+  renderFloatingTimers();
 }
 
 function toggleTimer(key, defaultSec, label, accent) {
-  const t = getTimerObj(key, defaultSec, label, accent);
+  const t = ensureTimer(key, defaultSec, label, accent);
   if (t.running) {
+    t.remainingSec = getTimerRemaining(t);
+    t.endAt = null;
     t.running = false;
-    clearInterval(timerIntervals[key]);
   } else {
-    if (t.remaining <= 0) t.remaining = t.total;
+    if (t.done || getTimerRemaining(t) <= 0) {
+      t.remainingSec = t.totalSec;
+      t.done = false;
+    }
+    t.endAt = Date.now() + t.remainingSec * 1000;
     t.running = true;
-    timerIntervals[key] = setInterval(() => {
-      t.remaining = Math.max(0, t.remaining - 1);
-      updateTimerDOM(key);
-      renderFloatingTimers();
-      if (t.remaining === 0) {
-        t.running = false;
-        clearInterval(timerIntervals[key]);
-        playChime();
-        showToast(`${t.label} terminé`);
-        updateTimerDOM(key);
-        renderFloatingTimers();
-      }
-    }, 1000);
   }
+  saveState();
   updateTimerDOM(key);
   renderFloatingTimers();
+  startTimerTicker();
 }
 
 function resetTimer(key, defaultSec, label, accent) {
-  clearInterval(timerIntervals[key]);
-  timerState[key] = { key, label: label || 'Minuteur', remaining: defaultSec, total: defaultSec, running: false, accent: accent || 'sage' };
+  state.timers[key] = {
+    key,
+    label: label || 'Minuteur',
+    totalSec: defaultSec,
+    remainingSec: defaultSec,
+    endAt: null,
+    running: false,
+    done: false,
+    accent: accent || 'tm6'
+  };
+  saveState();
   updateTimerDOM(key);
   renderFloatingTimers();
+  startTimerTicker();
 }
 
-function addTimerMinute(key, secDelta, defaultSec, label, accent) {
-  const t = getTimerObj(key, defaultSec, label, accent);
-  t.remaining = Math.max(0, t.remaining + secDelta);
-  t.total = Math.max(t.total, t.remaining);
+function dismissTimer(key) {
+  delete state.timers[key];
+  saveState();
+  renderFloatingTimers();
+  startTimerTicker();
+}
+
+function addTimerMinute(key, deltaSec, defaultSec, label, accent) {
+  const t = ensureTimer(key, defaultSec, label, accent);
+  const current = getTimerRemaining(t);
+  const next = Math.max(0, current + deltaSec);
+  t.totalSec = Math.max(t.totalSec, next);
+  t.remainingSec = next;
+  t.done = false;
+  if (t.running) {
+    t.endAt = Date.now() + next * 1000;
+  }
+  saveState();
   updateTimerDOM(key);
   renderFloatingTimers();
 }
 
 function updateTimerDOM(key) {
-  const t = timerState[key];
+  const t = state.timers[key];
   if (!t) return;
+  const rem = getTimerRemaining(t);
   const disp = document.getElementById(`timer-disp-${key}`);
   const btn = document.getElementById(`timer-btn-${key}`);
   const bar = document.getElementById(`timer-bar-${key}`);
-  if (disp) disp.textContent = formatMMSS(t.remaining);
-  if (btn) btn.textContent = t.running ? 'Pause' : (t.remaining === 0 ? 'Relancer' : 'Démarrer');
+  if (disp) {
+    disp.textContent = formatMMSS(rem);
+    disp.classList.toggle('done', t.done);
+  }
+  if (btn) {
+    btn.textContent = t.running ? 'Pause' : (t.done || rem <= 0 ? 'Relancer' : 'Démarrer');
+  }
   if (bar) {
-    const pct = t.total > 0 ? ((t.total - t.remaining) / t.total) * 100 : 0;
+    const pct = t.totalSec > 0 ? Math.min(100, ((t.totalSec - rem) / t.totalSec) * 100) : 0;
     bar.style.width = `${pct}%`;
   }
 }
@@ -317,22 +450,29 @@ function updateTimerDOM(key) {
 function renderFloatingTimers() {
   const wrap = document.getElementById('floating-timers');
   if (!wrap) return;
-  const active = Object.values(timerState).filter((t) => t.running || (t.remaining > 0 && t.remaining < t.total));
+  const active = Object.values(state.timers).filter((t) => {
+    const rem = getTimerRemaining(t);
+    return t.running || t.done || (rem > 0 && rem < t.totalSec);
+  });
   if (!active.length) {
     wrap.classList.add('hidden');
     wrap.innerHTML = '';
     return;
   }
   wrap.classList.remove('hidden');
-  wrap.innerHTML = active.map((t) => `
-    <div class="floating-timer-item">
-      <span>${escapeHtml(t.label)}</span>
-      <span class="ft-time">${formatMMSS(t.remaining)}</span>
-      <button type="button" onclick="toggleTimer('${escapeJsAttr(t.key)}', ${t.total}, '${escapeJsAttr(t.label)}', '${t.accent}')">
-        ${t.running ? 'Pause' : 'Reprendre'}
-      </button>
-    </div>
-  `).join('');
+  wrap.innerHTML = active.map((t) => {
+    const rem = getTimerRemaining(t);
+    return `
+      <div class="float-timer ${t.done ? 'done' : ''}">
+        <span>${escapeHtml(t.label)}</span>
+        <span class="ft-clock">${t.done ? '00:00' : formatMMSS(rem)}</span>
+        ${t.done
+          ? `<button type="button" onclick="dismissTimer('${escapeAttr(t.key)}')">OK</button>`
+          : `<button type="button" onclick="toggleTimer('${escapeAttr(t.key)}', ${t.totalSec}, '${escapeAttr(t.label)}', '${t.accent}')">${t.running ? 'Pause' : 'Reprendre'}</button>`
+        }
+      </div>
+    `;
+  }).join('');
 }
 
 /* ================= NAVIGATION & MODALS ================= */
@@ -341,21 +481,42 @@ function switchTab(tabId) {
   saveState();
   renderNavigation();
   renderActiveTab();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tabId === 'tonight' && state.settings.autoWakeLock) {
+    wakeLockWanted = true;
+    acquireWakeLock();
+    updateWakeLockUI();
+  }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function updateCoursesBadges() {
+  const count = getConsolidatedGroceries().filter((i) => !state.checkedIngredients[i.key]).length;
+  const desktop = document.getElementById('nav-courses-badge-desktop');
+  const mobile = document.getElementById('nav-courses-badge-mobile');
+  if (desktop) {
+    desktop.textContent = String(count);
+    desktop.classList.toggle('hidden', count === 0);
+  }
+  if (mobile) {
+    mobile.textContent = String(count);
+    mobile.classList.toggle('hidden', count === 0);
+  }
 }
 
 function renderNavigation() {
-  document.querySelectorAll('.nav-link').forEach((btn) => {
+  document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
   });
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
   const activePanel = document.getElementById(`tab-${state.activeTab}`);
   if (activePanel) activePanel.classList.remove('hidden');
 
-  const consolidated = getConsolidatedGroceries();
-  const uncheckedCount = consolidated.filter((i) => !state.checkedIngredients[i.key]).length;
-  const badge = document.getElementById('nav-courses-badge');
-  if (badge) badge.textContent = uncheckedCount > 0 ? uncheckedCount : '';
+  const showStepBar = state.activeTab === 'tonight'
+    && state.tonightView === 'step'
+    && !!getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+  document.body.classList.toggle('has-step-bar', showStepBar);
+
+  updateCoursesBadges();
 }
 
 function openModal(id) {
@@ -374,373 +535,389 @@ function selectTonightDay(idx) {
   state.currentStep = 0;
   saveState();
   renderTonight();
+  renderNavigation();
 }
 
 function setTonightView(mode) {
   state.tonightView = mode;
   saveState();
   renderTonight();
+  renderNavigation();
+}
+
+function setServingsScale(scale) {
+  state.servingsScale = scale;
+  saveState();
+  renderTonight();
 }
 
 function stepChange(delta) {
   const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+  if (!recipe || !recipe.steps.length) return;
   const next = state.currentStep + delta;
   if (next >= 0 && next < recipe.steps.length) {
     state.currentStep = next;
     saveState();
     renderTonight();
-    const stepEl = document.getElementById('active-step-anchor');
-    if (stepEl) stepEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+}
+
+function finishMeal() {
+  playChime();
+  showToast('Plat terminé');
 }
 
 function toggleTonightIng(key) {
   state.checkedTonightIngs[key] = !state.checkedTonightIngs[key];
   saveState();
-  renderTonight();
+  const modalBody = document.getElementById('ing-modal-body');
+  if (modalBody && !document.getElementById('modal-ingredients').classList.contains('hidden')) {
+    renderIngredientsModalContent();
+  }
 }
 
 function toggleHardwareCheck(key) {
   state.checkedHardware[key] = !state.checkedHardware[key];
   saveState();
-  renderTonight();
 }
 
-function finishMeal() {
-  playChime();
-  showToast('Bon appétit en famille');
-}
+function renderIngredientsModalContent() {
+  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+  const titleEl = document.getElementById('ing-modal-title');
+  const body = document.getElementById('ing-modal-body');
+  if (!recipe || !body) return;
+  if (titleEl) titleEl.textContent = `${recipe.title} (×${formatQty(state.servingsScale)})`;
 
-function renderTimerWidget(key, sec, label, accent) {
-  const t = getTimerObj(key, sec, label, accent);
-  const pct = t.total > 0 ? ((t.total - t.remaining) / t.total) * 100 : 0;
-  const safeLabel = escapeJsAttr(label);
-  return `
-    <div class="timer-box">
-      <div class="timer-top">
-        <span id="timer-disp-${key}" class="timer-digits">${formatMMSS(t.remaining)}</span>
-        <div class="timer-actions">
-          <button type="button" id="timer-btn-${key}" class="timer-btn-main ${accent}"
-            onclick="toggleTimer('${escapeJsAttr(key)}', ${sec}, '${safeLabel}', '${accent}')">
-            ${t.running ? 'Pause' : (t.remaining === 0 ? 'Relancer' : 'Démarrer')}
-          </button>
-          <button type="button" class="timer-btn-text" title="+1 minute"
-            onclick="addTimerMinute('${escapeJsAttr(key)}', 60, ${sec}, '${safeLabel}', '${accent}')">+1m</button>
-          <button type="button" class="timer-btn-text" title="Réinitialiser"
-            onclick="resetTimer('${escapeJsAttr(key)}', ${sec}, '${safeLabel}', '${accent}')">↺</button>
-        </div>
-      </div>
-      <div class="timer-track">
-        <div id="timer-bar-${key}" class="timer-fill ${accent}" style="width:${pct}%"></div>
+  body.innerHTML = `
+    <div class="row-between">
+      <span class="muted">Portions :</span>
+      <div class="portions-row">
+        ${[0.5, 1, 1.5, 2].map((s) => `
+          <button type="button" class="${state.servingsScale === s ? 'active' : ''}"
+            onclick="setServingsScale(${s});renderIngredientsModalContent();">×${String(s).replace('.', ',')}</button>
+        `).join('')}
       </div>
     </div>
-  `;
-}
-
-function renderChecklist(prefixKey, title, items) {
-  if (!items || !items.length) return '';
-  return `
-    <div class="checklist">
-      <p class="checklist-title">${escapeHtml(title)}</p>
-      ${items.map((text, idx) => {
-        const key = `${prefixKey}_${idx}`;
-        const checked = !!state.checkedHardware[key];
+    <div>
+      ${recipe.ingredients.map((ing) => {
+        const k = `${recipe.id}_${ing.name.toLowerCase()}`;
+        const checked = !!state.checkedTonightIngs[k];
         return `
-          <label class="check-row ${checked ? 'checked' : ''}">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHardwareCheck('${escapeJsAttr(key)}')" />
-            <span>${escapeHtml(text)}</span>
-          </label>
+          <div class="ing-row">
+            <label class="ing-check">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeAttr(k)}');this.nextElementSibling.classList.toggle('done',this.checked);" />
+              <span class="ing-name ${checked ? 'done' : ''}">${escapeHtml(ing.name)}</span>
+            </label>
+            <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit))}</span>
+          </div>
         `;
       }).join('')}
     </div>
   `;
 }
 
+function openIngredientsModal() {
+  renderIngredientsModalContent();
+  openModal('modal-ingredients');
+}
+
+function renderTimerWidget(key, sec, label, accent) {
+  const t = ensureTimer(key, sec, label, accent);
+  const rem = getTimerRemaining(t);
+  const pct = t.totalSec > 0 ? Math.min(100, ((t.totalSec - rem) / t.totalSec) * 100) : 0;
+  const btnCls = accent === 'ninja' ? 'btn-ninja' : 'btn-tm6';
+  return `
+    <div class="timer-widget">
+      <div class="timer-row">
+        <span id="timer-disp-${key}" class="timer-clock ${t.done ? 'done' : ''}">${formatMMSS(rem)}</span>
+        <div class="row" style="gap:6px;">
+          <button type="button" id="timer-btn-${key}" class="btn btn-sm ${btnCls}"
+            onclick="toggleTimer('${escapeAttr(key)}', ${sec}, '${escapeAttr(label)}', '${accent}')">
+            ${t.running ? 'Pause' : (t.done || rem <= 0 ? 'Relancer' : 'Démarrer')}
+          </button>
+          <button type="button" class="btn btn-sm" title="+1 minute"
+            onclick="addTimerMinute('${escapeAttr(key)}', 60, ${sec}, '${escapeAttr(label)}', '${accent}')">+1m</button>
+          <button type="button" class="btn btn-sm" title="Réinitialiser"
+            onclick="resetTimer('${escapeAttr(key)}', ${sec}, '${escapeAttr(label)}', '${accent}')">↺</button>
+        </div>
+      </div>
+      <div class="timer-bar-bg">
+        <div id="timer-bar-${key}" class="timer-bar-fill ${accent}" style="width:${pct}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderChecklistDetails(prefixKey, title, items) {
+  if (!items || !items.length) return '';
+  const openAttr = state.settings.compactDevices ? '' : 'open';
+  return `
+    <details class="check-details" ${openAttr}>
+      <summary>${escapeHtml(title)} (${items.length})</summary>
+      <div class="check-list">
+        ${items.map((text, idx) => {
+          const key = `${prefixKey}_${idx}`;
+          const checked = !!state.checkedHardware[key];
+          return `
+            <label class="check-item ${checked ? 'done' : ''}">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHardwareCheck('${escapeAttr(key)}');this.parentElement.classList.toggle('done',this.checked);" />
+              <span>${escapeHtml(text)}</span>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    </details>
+  `;
+}
+
 function renderSmartLidSlider(pos) {
   const active = (pos || 'right').toLowerCase();
   return `
-    <div class="slider-diagram">
-      <p class="slider-caption">Curseur SmartLid</p>
-      <div class="slider-rail">
-        <div class="slider-stop ${active === 'left' ? 'active stop-left' : ''}">
-          <span>Gauche</span>
-          Autocuiseur
-        </div>
-        <div class="slider-stop ${active === 'center' ? 'active stop-center' : ''}">
-          <span>Centre</span>
-          Combi-vapeur
-        </div>
-        <div class="slider-stop ${active === 'right' ? 'active stop-right' : ''}">
-          <span>Droite</span>
-          Friteuse / Cuiseur
-        </div>
+    <div class="slider-track" aria-label="Position du curseur SmartLid">
+      <div class="slider-pos ${active === 'left' ? 'active pos-left' : ''}">
+        <strong>Gauche</strong>
+        Autocuiseur
+      </div>
+      <div class="slider-pos ${active === 'center' ? 'active pos-center' : ''}">
+        <strong>Centre</strong>
+        Combi-vapeur
+      </div>
+      <div class="slider-pos ${active === 'right' ? 'active pos-right' : ''}">
+        <strong>Droite</strong>
+        Air Fry / Cuiseur
       </div>
     </div>
   `;
 }
 
-function renderTm6Sheet(tm6, keyPrefix) {
+function renderTm6Card(tm6, keyPrefix) {
   if (!tm6) return '';
   return `
-    <div class="device-sheet device-tm6">
+    <div class="device-card tm6">
       <div class="device-head">
-        <h4 class="device-name">Thermomix TM6</h4>
-        <span class="device-mode">Manuel · Wi-Fi coupé</span>
+        <h4 class="device-title">Thermomix TM6</h4>
+        <span class="device-sub">Manuel · Wi-Fi coupé</span>
       </div>
 
-      ${tm6.ingredient ? `
-        <div class="spec-note">
-          <strong>Dans le bol</strong>
-          ${escapeHtml(tm6.ingredient)}
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-label">Temps</span>
+          <span class="metric-val">${escapeHtml(tm6.time || '—')}</span>
         </div>
-      ` : ''}
-
-      <div class="specs-row">
-        <div>
-          <span class="spec-label">Temps</span>
-          <span class="spec-val">${escapeHtml(tm6.time || '—')}</span>
+        <div class="metric-box">
+          <span class="metric-label">Temp.</span>
+          <span class="metric-val">${escapeHtml(tm6.temp || '—')}</span>
         </div>
-        <div>
-          <span class="spec-label">Temp.</span>
-          <span class="spec-val">${escapeHtml(tm6.temp || '—')}</span>
-        </div>
-        <div>
-          <span class="spec-label">Vitesse</span>
-          <span class="spec-val">${escapeHtml(tm6.speed || '—')}</span>
+        <div class="metric-box">
+          <span class="metric-label">Vitesse</span>
+          <span class="metric-val">${escapeHtml(tm6.speed || '—')}</span>
         </div>
       </div>
 
-      ${tm6.reverse
-        ? '<div class="reverse-callout">↺ Activer le sens inverse</div>'
-        : '<div class="muted-text" style="font-size:0.82rem;">Sens normal (couteaux standards)</div>'}
-
-      ${renderChecklist(`${keyPrefix}_tm6chk`, 'Avant de lancer', tm6.checklist)}
-      ${tm6.timerSec ? renderTimerWidget(`${keyPrefix}_tm6`, tm6.timerSec, 'TM6', 'sage') : ''}
+      ${tm6.reverse ? `<span class="reverse-badge">↺ Sens inverse</span>` : ''}
+      ${tm6.ingredient ? `<p class="device-detail"><strong>Bol :</strong> ${escapeHtml(tm6.ingredient)}</p>` : ''}
+      ${tm6.timerSec ? renderTimerWidget(`${keyPrefix}_tm6`, tm6.timerSec, 'TM6', 'tm6') : ''}
+      ${renderChecklistDetails(`${keyPrefix}_tm6chk`, 'Vérifications', tm6.checklist)}
     </div>
   `;
 }
 
-function renderNinjaSheet(ninja, keyPrefix) {
+function renderNinjaCard(ninja, keyPrefix) {
   if (!ninja) return '';
-  const waitHighlight = ninja.slider === 'center' || ninja.slider === 'left';
+  const warnWait = ninja.slider === 'center' || ninja.slider === 'left';
   return `
-    <div class="device-sheet device-ninja">
+    <div class="device-card ninja">
       <div class="device-head">
-        <h4 class="device-name">Ninja OL750EU</h4>
-        <span class="device-mode">SmartLid</span>
+        <h4 class="device-title">Ninja OL750EU</h4>
+        <span class="device-sub">${escapeHtml(ninja.program || 'SmartLid')}</span>
       </div>
 
       ${renderSmartLidSlider(ninja.slider)}
 
-      ${ninja.accessory ? `
-        <div class="spec-note">
-          <strong>Accessoire</strong>
-          ${escapeHtml(ninja.accessory)}
+      <div class="metrics-grid cols-2">
+        <div class="metric-box">
+          <span class="metric-label">Temp. / Pression</span>
+          <span class="metric-val">${escapeHtml(ninja.tempOrPressure || '—')}</span>
         </div>
-      ` : ''}
-      ${ninja.liquid ? `
-        <div class="spec-note">
-          <strong>Liquide dans la cuve</strong>
-          ${escapeHtml(ninja.liquid)}
-        </div>
-      ` : ''}
-      ${ninja.program ? `
-        <div class="spec-note">
-          <strong>Programme</strong>
-          ${escapeHtml(ninja.program)}
-        </div>
-      ` : ''}
-
-      <div class="specs-row cols-2">
-        <div>
-          <span class="spec-label">Temp. / Pression</span>
-          <span class="spec-val">${escapeHtml(ninja.tempOrPressure || '—')}</span>
-        </div>
-        <div>
-          <span class="spec-label">Temps</span>
-          <span class="spec-val">${escapeHtml(ninja.time || '—')}</span>
+        <div class="metric-box">
+          <span class="metric-label">Temps</span>
+          <span class="metric-val">${escapeHtml(ninja.time || '—')}</span>
         </div>
       </div>
 
-      ${ninja.releaseOrWait ? `
-        <div class="${waitHighlight ? 'spec-alert' : 'spec-note'}">
-          ${waitHighlight ? '' : '<strong>Ouverture</strong>'}
-          ${escapeHtml(ninja.releaseOrWait)}
-        </div>
-      ` : ''}
-
-      ${ninja.probeNote ? `
-        <div class="spec-note">
-          <strong>Thermosonde</strong>
-          ${escapeHtml(ninja.probeNote)}
-        </div>
-      ` : ''}
-
-      ${renderChecklist(`${keyPrefix}_ninjachk`, 'Avant de lancer', ninja.checklist)}
-      ${ninja.timerSec ? renderTimerWidget(`${keyPrefix}_ninja`, ninja.timerSec, 'OL750EU', 'terra') : ''}
+      ${ninja.accessory ? `<p class="device-detail"><strong>Accessoire :</strong> ${escapeHtml(ninja.accessory)}</p>` : ''}
+      ${ninja.liquid ? `<p class="device-detail"><strong>Liquide :</strong> ${escapeHtml(ninja.liquid)}</p>` : ''}
+      ${ninja.releaseOrWait ? `<div class="${warnWait ? 'device-alert' : 'device-detail'}">${warnWait ? '' : '<strong>Ouverture :</strong> '}${escapeHtml(ninja.releaseOrWait)}</div>` : ''}
+      ${ninja.probeNote ? `<p class="device-detail"><strong>Thermosonde :</strong> ${escapeHtml(ninja.probeNote)}</p>` : ''}
+      ${ninja.timerSec ? renderTimerWidget(`${keyPrefix}_ninja`, ninja.timerSec, 'Ninja', 'ninja') : ''}
+      ${renderChecklistDetails(`${keyPrefix}_ninjachk`, 'Vérifications', ninja.checklist)}
     </div>
   `;
 }
 
 function renderTonight() {
   const el = document.getElementById('tab-tonight');
-  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex] || 'r1');
+  const dayName = DAYS[state.selectedDayIndex];
+  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+
+  const dayPills = DAYS_SHORT.map((d, i) => `
+    <button type="button" class="pill ${i === state.selectedDayIndex ? 'active' : ''}" onclick="selectTonightDay(${i})">${d}</button>
+  `).join('');
+
   if (!recipe) {
-    el.innerHTML = '<p class="muted-text">Chargement du carnet…</p>';
+    el.innerHTML = `
+      <div class="scroll-pills">${dayPills}</div>
+      <div class="card rest-card">
+        <h2 class="page-title">${dayName} — Restes / Libre</h2>
+        <p class="muted">Rien de planifié pour ce soir.</p>
+        <div class="row-wrap" style="justify-content:center;">
+          <button type="button" class="btn btn-primary" onclick="openMealPicker(${state.selectedDayIndex})">Choisir un plat</button>
+          <button type="button" class="btn" onclick="switchTab('week')">Voir la semaine</button>
+        </div>
+      </div>
+    `;
     return;
   }
 
-  const safeStepIdx = Math.min(state.currentStep, recipe.steps.length - 1);
-  state.currentStep = safeStepIdx;
-  const step = recipe.steps[safeStepIdx];
-  const totalSteps = recipe.steps.length;
-  const progressPct = Math.round(((safeStepIdx + 1) / totalSteps) * 100);
-
-  const dayTabs = DAYS_SHORT.map((d, i) => `
-    <button type="button" class="underline-tab ${i === state.selectedDayIndex ? 'active' : ''}"
-      onclick="selectTonightDay(${i})">${d}</button>
-  `).join('');
-
-  const ingHtml = recipe.ingredients.map((ing) => {
-    const k = `${recipe.id}_${ing.name.toLowerCase()}`;
-    const checked = !!state.checkedTonightIngs[k];
-    return `
-      <label class="ing-row">
-        <span class="ing-left">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeJsAttr(k)}')" />
-          <span class="ing-name ${checked ? 'checked' : ''}">${escapeHtml(ing.name)}</span>
-        </span>
-        <span class="ing-qty">${escapeHtml(ing.qty)} ${escapeHtml(ing.unit)}</span>
-      </label>
-    `;
-  }).join('');
+  const totalSteps = Math.max(1, recipe.steps.length);
+  const safeIdx = Math.min(state.currentStep, totalSteps - 1);
+  state.currentStep = safeIdx;
+  const step = recipe.steps[safeIdx] || { title: 'Préparation', bullets: [] };
+  const progressPct = Math.round(((safeIdx + 1) / totalSteps) * 100);
 
   let bodyHtml = '';
   if (state.tonightView === 'step') {
     const hasBoth = step.tm6 && step.ninja;
-    const keyPrefix = `${recipe.id}_s${safeStepIdx}`;
-    const devicesHtml = (step.tm6 || step.ninja) ? `
-      <div class="devices-grid ${hasBoth ? 'two-col' : ''}">
-        ${renderTm6Sheet(step.tm6, keyPrefix)}
-        ${renderNinjaSheet(step.ninja, keyPrefix)}
-      </div>
-    ` : '';
-
+    const keyPrefix = `${recipe.id}_s${safeIdx}`;
     bodyHtml = `
-      <div id="active-step-anchor" class="step-section">
+      <div class="card step-card">
         <div>
-          <div class="step-header" style="margin-bottom:10px;">
-            <span class="step-number">Étape ${String(safeStepIdx + 1).padStart(2, '0')} <span>/ ${String(totalSteps).padStart(2, '0')}</span></span>
-            <span class="muted-text" style="font-size:0.8rem;">${escapeHtml(recipe.title)}</span>
+          <div class="step-meta-row">
+            <span class="step-counter">Étape ${safeIdx + 1} sur ${totalSteps}</span>
+            <button type="button" class="btn btn-sm" onclick="openIngredientsModal()">Ingrédients (${recipe.ingredients.length})</button>
           </div>
-          <div class="step-progress-line">
-            <div class="step-progress-fill" style="width:${progressPct}%"></div>
-          </div>
+          <div class="step-progress"><div class="step-progress-fill" style="width:${progressPct}%"></div></div>
         </div>
 
-        <h3 class="step-headline">${escapeHtml(step.title)}</h3>
+        <h3 class="step-title">${escapeHtml(step.title)}</h3>
 
-        <ul class="step-bullets">
-          ${(step.bullets || []).map((b, i) => `
-            <li>
-              <span class="step-bullet-mark">${i + 1}.</span>
-              <span>${escapeHtml(b)}</span>
-            </li>
-          `).join('')}
-        </ul>
+        ${step.bullets && step.bullets.length ? `
+          <ul class="step-list">
+            ${step.bullets.map((b, i) => `<li><span class="step-num">${i + 1}</span><span>${escapeHtml(b)}</span></li>`).join('')}
+          </ul>
+        ` : ''}
 
-        ${devicesHtml}
+        ${(step.tm6 || step.ninja) ? `
+          <div class="devices-grid ${hasBoth ? 'cols-2' : ''}">
+            ${renderTm6Card(step.tm6, keyPrefix)}
+            ${renderNinjaCard(step.ninja, keyPrefix)}
+          </div>
+        ` : ''}
 
-        <div class="toddler-margin">
-          <span class="toddler-margin-label">Pour notre 2 ans</span>
-          <p>${escapeHtml(step.toddlerTip || recipe.toddlerNote)}</p>
-        </div>
+        ${(step.toddlerTip || recipe.toddlerNote) ? `
+          <div class="toddler-box">
+            <strong>Enfant 2 ans</strong>
+            ${escapeHtml(step.toddlerTip || recipe.toddlerNote)}
+          </div>
+        ` : ''}
+      </div>
 
-        <div class="step-footer">
-          <button type="button" class="btn-outline btn-lg" onclick="stepChange(-1)" ${safeStepIdx === 0 ? 'disabled' : ''}>
-            ← Précédent
-          </button>
-          ${safeStepIdx === totalSteps - 1 ? `
-            <button type="button" class="btn-solid btn-sage btn-lg" onclick="finishMeal()">
-              Bon appétit
-            </button>
-          ` : `
-            <button type="button" class="btn-solid btn-lg" onclick="stepChange(1)">
-              Suivant →
-            </button>
-          `}
+      <div class="step-bar">
+        <div class="step-bar-inner">
+          <div class="step-bar-left">
+            <button type="button" class="btn btn-lg" onclick="stepChange(-1)" ${safeIdx === 0 ? 'disabled' : ''}>← Préc.</button>
+          </div>
+          <div class="step-bar-mid">${safeIdx + 1} / ${totalSteps}</div>
+          <div class="step-bar-right">
+            ${safeIdx === totalSteps - 1
+              ? `<button type="button" class="btn btn-tm6 btn-lg" onclick="finishMeal()">Terminer ✓</button>`
+              : `<button type="button" class="btn btn-primary btn-lg" onclick="stepChange(1)">Suivant →</button>`
+            }
+          </div>
         </div>
       </div>
     `;
   } else {
     bodyHtml = `
-      <div class="ingredients-drawer">
-        <h3 class="drawer-heading">Sur le plan de travail</h3>
-        <div class="ing-grid">${ingHtml}</div>
+      <div class="card" style="padding:16px;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <h3 style="margin:0;font-size:1rem;">Ingrédients</h3>
+          <span class="muted">×${formatQty(state.servingsScale)}</span>
+        </div>
+        ${recipe.ingredients.map((ing) => {
+          const k = `${recipe.id}_${ing.name.toLowerCase()}`;
+          const checked = !!state.checkedTonightIngs[k];
+          return `
+            <div class="ing-row">
+              <label class="ing-check">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeAttr(k)}');this.nextElementSibling.classList.toggle('done',this.checked);" />
+                <span class="ing-name ${checked ? 'done' : ''}">${escapeHtml(ing.name)}</span>
+              </label>
+              <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit))}</span>
+            </div>
+          `;
+        }).join('')}
       </div>
 
-      <div>
+      <div class="card" style="padding:6px 16px;">
         ${recipe.steps.map((s, idx) => `
           <div class="overview-step">
-            <h4 class="overview-step-title"><span>${String(idx + 1).padStart(2, '0')}</span>${escapeHtml(s.title)}</h4>
-            <ul class="step-bullets" style="font-size:1rem;gap:8px;">
-              ${(s.bullets || []).map((b) => `<li><span class="step-bullet-mark">·</span><span>${escapeHtml(b)}</span></li>`).join('')}
+            <h4 class="overview-step-title"><span class="step-num">${idx + 1}</span>${escapeHtml(s.title)}</h4>
+            <ul class="step-list" style="font-size:0.95rem;gap:6px;">
+              ${(s.bullets || []).map((b) => `<li><span>·</span><span>${escapeHtml(b)}</span></li>`).join('')}
             </ul>
             ${(s.tm6 || s.ninja) ? `
-              <p class="muted-text" style="margin-top:10px;font-size:0.84rem;">
-                ${s.tm6 ? `<strong>TM6</strong> ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}${s.tm6.reverse ? ' ↺' : ''}` : ''}
-                ${s.tm6 && s.ninja ? ' &nbsp;|&nbsp; ' : ''}
-                ${s.ninja ? `<strong>OL750EU</strong> ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.time)}` : ''}
-              </p>
+              <div class="row-wrap" style="margin-top:8px;">
+                ${s.tm6 ? `<span class="tag tag-tm6 tabular">TM6 : ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}${s.tm6.reverse ? ' ↺' : ''}</span>` : ''}
+                ${s.ninja ? `<span class="tag tag-ninja tabular">Ninja : ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.tempOrPressure)} · ${escapeHtml(s.ninja.time)}</span>` : ''}
+              </div>
             ` : ''}
           </div>
         `).join('')}
       </div>
 
-      <div class="toddler-margin">
-        <span class="toddler-margin-label">Pour notre 2 ans</span>
-        <p>${escapeHtml(recipe.toddlerNote)}</p>
-      </div>
+      ${recipe.toddlerNote ? `
+        <div class="toddler-box">
+          <strong>Enfant 2 ans</strong>
+          ${escapeHtml(recipe.toddlerNote)}
+        </div>
+      ` : ''}
     `;
   }
 
   el.innerHTML = `
-    <div class="tonight-topbar">
-      <div class="day-tabs">${dayTabs}</div>
-      <div class="wrap-row" style="gap:16px;">
-        <button type="button" class="filter-tag ${state.tonightView === 'step' ? 'active' : ''}" onclick="setTonightView('step')">Pas-à-pas</button>
-        <button type="button" class="filter-tag ${state.tonightView === 'full' ? 'active' : ''}" onclick="setTonightView('full')">Recette entière</button>
-      </div>
-    </div>
-
-    <div class="tonight-hero">
-      <div class="hero-photo-frame">
-        ${renderDishPhoto(recipe, DAYS[state.selectedDayIndex])}
-      </div>
-      <div class="hero-copy">
-        <span class="eyebrow">${DAYS[state.selectedDayIndex]} · ${recipe.activeTimeMin || recipe.totalTimeMin} min actif</span>
-        <h2 class="hero-title">${escapeHtml(recipe.title)}</h2>
-        <p class="hero-meta">${recipe.devices.join(' & ')} · ${escapeHtml(recipe.servings || '2 adultes + 1 enfant')}</p>
-        ${recipe.defrostTip ? `<p class="hero-defrost">${escapeHtml(recipe.defrostTip)}</p>` : ''}
-        <div class="hero-actions">
-          ${state.tonightView === 'step' ? `
-            <button type="button" class="btn-text" onclick="state.ingredientsOpen=!state.ingredientsOpen;saveState();renderTonight();">
-              ${state.ingredientsOpen ? 'Masquer les ingrédients' : `Ingrédients (${recipe.ingredients.length})`}
-            </button>
-          ` : ''}
-          <button type="button" class="btn-text" onclick="openMealPicker(${state.selectedDayIndex})">
-            Changer de plat
-          </button>
+    <div class="tonight-top">
+      <div class="row-between">
+        <div class="scroll-pills" style="flex:1;min-width:0;">${dayPills}</div>
+        <div class="segmented">
+          <button type="button" class="${state.tonightView === 'step' ? 'active' : ''}" onclick="setTonightView('step')">Étapes</button>
+          <button type="button" class="${state.tonightView === 'full' ? 'active' : ''}" onclick="setTonightView('full')">Tout</button>
         </div>
       </div>
-    </div>
 
-    ${state.ingredientsOpen && state.tonightView === 'step' ? `
-      <div class="ingredients-drawer">
-        <h3 class="drawer-heading">Sur le plan de travail</h3>
-        <div class="ing-grid">${ingHtml}</div>
+      <div class="card dish-banner">
+        <div class="dish-banner-thumb">${renderPhoto(recipe, dayName)}</div>
+        <div style="min-width:0;">
+          <div class="row-wrap" style="gap:6px;margin-bottom:4px;">
+            <span class="tag tag-neutral tabular">${recipe.activeTimeMin || recipe.totalTimeMin} min actif</span>
+            ${recipe.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}
+            ${recipe.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}
+          </div>
+          <h2 class="dish-banner-title">${escapeHtml(recipe.title)}</h2>
+        </div>
+        <div class="dish-banner-actions">
+          <div class="portions-row" title="Multiplier les quantités">
+            ${[0.5, 1, 1.5, 2].map((s) => `
+              <button type="button" class="${state.servingsScale === s ? 'active' : ''}" onclick="setServingsScale(${s})">×${String(s).replace('.', ',')}</button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn-link" onclick="openMealPicker(${state.selectedDayIndex})">Changer de plat</button>
+        </div>
       </div>
-    ` : ''}
+
+      ${recipe.defrostTip ? `<div class="defrost-bar"><span>❄</span><span>${escapeHtml(recipe.defrostTip)}</span></div>` : ''}
+    </div>
 
     ${bodyHtml}
   `;
@@ -759,129 +936,989 @@ function autoProposeWeek() {
   const pool = allRecipes();
   if (!pool.length) return;
   const scored = pool.map((r) => {
-    const hay = `${r.title} ${(r.ingredients || []).map((i) => i.name).join(' ')}`.toLowerCase();
+    const hay = `${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`.toLowerCase();
     const matches = state.fridgeSelected.filter((c) => hay.includes(c.toLowerCase())).length;
     return { id: r.id, score: matches + (r.isFavorite ? 0.5 : 0) + Math.random() * 0.25 };
-  });
-  scored.sort((a, b) => b.score - a.score);
-  state.weeklyPlan = Array.from({ length: 5 }, (_, i) => scored[i % scored.length].id);
-  state.selectedDayIndex = getDefaultWeekdayIndex();
+  }).sort((a, b) => b.score - a.score);
+
+  for (let i = 0; i < 5; i++) {
+    state.weeklyPlan[i] = scored[i % scored.length].id;
+  }
   state.currentStep = 0;
   saveState();
   renderWeek();
-  renderNavigation();
-  showToast('Nouveau menu de la semaine composé');
+  updateCoursesBadges();
+  showToast('Menu lun–ven proposé');
+}
+
+function shareWeeklyMenu() {
+  const lines = ['MENU DE LA SEMAINE'];
+  DAYS.forEach((d, idx) => {
+    const r = getRecipeById(state.weeklyPlan[idx]);
+    lines.push(`• ${d} : ${r ? `${r.title} (${r.activeTimeMin || r.totalTimeMin} min)` : 'Restes / Libre'}`);
+  });
+  shareOrCopy(lines.join('\n'), 'Menu de la semaine', 'Menu copié');
 }
 
 function openMealPicker(dayIdx) {
-  document.getElementById('picker-day-name').textContent = DAYS[dayIdx];
+  const titleEl = document.getElementById('picker-title');
   const list = document.getElementById('picker-list');
-  list.innerHTML = allRecipes().map((r) => `
-    <button type="button" class="picker-row" onclick="setDayRecipe(${dayIdx}, '${escapeJsAttr(r.id)}')">
-      <div class="picker-thumb">${renderDishPhoto(r)}</div>
+  if (titleEl) titleEl.textContent = `Dîner du ${DAYS[dayIdx]}`;
+  const currentId = state.weeklyPlan[dayIdx];
+
+  list.innerHTML = `
+    <button type="button" class="picker-item ${currentId === REST_ID ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${REST_ID}')">
+      <div class="picker-thumb"><div class="dish-fallback">R</div></div>
       <div>
-        <span class="picker-title">${escapeHtml(r.title)}</span>
-        <span class="muted-text" style="font-size:0.78rem;">${r.activeTimeMin || r.totalTimeMin} min · ${r.devices.join(' & ')}</span>
+        <strong style="display:block;font-size:0.95rem;">Restes / Libre</strong>
+        <span class="muted">Rien à cuisiner ce jour-là</span>
       </div>
-      <span class="eyebrow" style="color:${state.weeklyPlan[dayIdx] === r.id ? 'var(--sage-dark)' : 'var(--terra)'};">
-        ${state.weeklyPlan[dayIdx] === r.id ? 'Choisi' : 'Choisir'}
-      </span>
+      <span class="tag tag-neutral">${currentId === REST_ID ? 'Choisi' : 'Choisir'}</span>
     </button>
-  `).join('');
+    ${allRecipes().map((r) => `
+      <button type="button" class="picker-item ${currentId === r.id ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${escapeAttr(r.id)}')">
+        <div class="picker-thumb">${renderPhoto(r)}</div>
+        <div style="min-width:0;">
+          <strong style="display:block;font-size:0.95rem;">${escapeHtml(r.title)}</strong>
+          <span class="muted tabular">${r.activeTimeMin || r.totalTimeMin} min · ${r.devices.join(' + ')}</span>
+        </div>
+        <span class="tag ${currentId === r.id ? 'tag-tm6' : 'tag-neutral'}">${currentId === r.id ? 'Choisi' : 'Choisir'}</span>
+      </button>
+    `).join('')}
+  `;
   openModal('modal-picker');
 }
 
 function setDayRecipe(dayIdx, recipeId) {
   state.weeklyPlan[dayIdx] = recipeId;
+  if (dayIdx === state.selectedDayIndex) state.currentStep = 0;
   saveState();
   closeModal('modal-picker');
-  renderAll();
+  renderActiveTab();
+  renderNavigation();
   showToast(`${DAYS[dayIdx]} mis à jour`);
 }
 
 function renderWeek() {
   const el = document.getElementById('tab-week');
-  const rowsHtml = DAYS.map((day, idx) => {
-    const r = getRecipeById(state.weeklyPlan[idx]);
-    if (!r) return '';
-    return `
-      <div class="week-item">
-        <div class="week-thumb">${renderDishPhoto(r, day)}</div>
-        <div style="min-width:0;">
-          <span class="week-day">${day}</span>
-          <h3 class="week-dish-title">${escapeHtml(r.title)}</h3>
-          <p class="week-meta">${r.activeTimeMin || r.totalTimeMin} min actif · ${r.devices.join(' & ')}</p>
-          ${r.defrostTip ? `<p class="week-defrost">${escapeHtml(r.defrostTip)}</p>` : ''}
+  const todayIdx = getTodayIndex();
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Semaine</h2>
+        <p class="page-sub">Planifiez vos dîners du lundi au dimanche.</p>
+      </div>
+      <div class="row-wrap">
+        <button type="button" class="btn btn-sm" onclick="state.fridgeOpen=!state.fridgeOpen;saveState();renderWeek();">
+          ${state.fridgeOpen ? 'Fermer frigo' : 'Selon mon frigo'}
+        </button>
+        <button type="button" class="btn btn-sm" onclick="shareWeeklyMenu()">Partager</button>
+      </div>
+    </div>
+
+    ${state.fridgeOpen ? `
+      <div class="card fridge-panel">
+        <span class="muted">Cochez ce que vous avez déjà :</span>
+        <div class="row-wrap">
+          ${FRIDGE_CHIPS.map((c) => {
+            const active = state.fridgeSelected.includes(c);
+            return `<button type="button" class="pill ${active ? 'active-tm6' : ''}" onclick="toggleFridgeChip('${escapeAttr(c)}')">${active ? '✓ ' : ''}${escapeHtml(c)}</button>`;
+          }).join('')}
         </div>
-        <div class="week-actions">
-          <button type="button" class="btn-text" onclick="openMealPicker(${idx})">Changer</button>
-          <button type="button" class="btn-outline btn-sm" onclick="state.selectedDayIndex=${idx};state.currentStep=0;switchTab('tonight');">Cuisiner →</button>
+        <div>
+          <button type="button" class="btn btn-tm6 btn-sm" onclick="autoProposeWeek()">Proposer lundi–vendredi</button>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="card week-list">
+      ${DAYS.map((day, idx) => {
+        const r = getRecipeById(state.weeklyPlan[idx]);
+        const isToday = idx === todayIdx;
+        return `
+          <div class="week-row ${isToday ? 'is-today' : ''}">
+            <div class="week-thumb">${r ? renderPhoto(r, day) : '<div class="dish-fallback">R</div>'}</div>
+            <div style="min-width:0;">
+              <div class="week-day">${day}${isToday ? ' · Aujourd’hui' : ''}</div>
+              <div class="week-title">${r ? escapeHtml(r.title) : 'Restes / Libre'}</div>
+              <div class="week-meta tabular">
+                ${r ? `${r.activeTimeMin || r.totalTimeMin} min · ${r.devices.join(' + ')}` : 'Aucun plat prévu'}
+              </div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm" onclick="openMealPicker(${idx})">Changer</button>
+              ${r ? `<button type="button" class="btn btn-primary btn-sm" onclick="state.selectedDayIndex=${idx};state.currentStep=0;switchTab('tonight');">Cuisiner</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="row-between">
+      <span class="muted">Ingrédients consolidés automatiquement par magasin.</span>
+      <button type="button" class="btn btn-primary" onclick="switchTab('courses')">Voir les courses →</button>
+    </div>
+  `;
+}
+
+/* ================= TAB 3 : RECETTES (RECHERCHE SANS PERTE DE FOCUS) ================= */
+function getFilteredRecipes() {
+  const q = state.recipeSearch.trim().toLowerCase();
+  return allRecipes().filter((r) => {
+    if (q) {
+      const hay = `${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (state.recipeFilter === 'fast' && (r.activeTimeMin || r.totalTimeMin) > 25) return false;
+    if (state.recipeFilter === 'both' && r.devices.length < 2) return false;
+    if (state.recipeFilter === 'tm6' && !(r.devices.length === 1 && r.devices[0] === 'TM6')) return false;
+    if (state.recipeFilter === 'ninja' && !(r.devices.length === 1 && r.devices[0] === 'OL750EU')) return false;
+    if (state.recipeFilter === 'fav' && !r.isFavorite) return false;
+    return true;
+  });
+}
+
+function renderRecipesGridOnly() {
+  const grid = document.getElementById('recipes-grid');
+  const countEl = document.getElementById('recipes-count');
+  const filtered = getFilteredRecipes();
+  if (countEl) countEl.textContent = `${filtered.length} recette${filtered.length > 1 ? 's' : ''}`;
+  if (!grid) return;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<p class="muted" style="grid-column:1/-1;padding:24px 0;text-align:center;">Aucune recette trouvée.</p>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((r) => `
+    <article class="card recipe-card">
+      <button type="button" class="recipe-card-img" onclick="openRecipeDetail('${escapeAttr(r.id)}')">
+        ${renderPhoto(r)}
+      </button>
+      <div class="recipe-card-body">
+        <div class="recipe-card-head">
+          <button type="button" class="recipe-card-title" onclick="openRecipeDetail('${escapeAttr(r.id)}')">${escapeHtml(r.title)}</button>
+          <button type="button" class="fav-btn ${r.isFavorite ? 'active' : ''}" onclick="toggleFavorite('${escapeAttr(r.id)}')" aria-label="Favori">
+            ${r.isFavorite ? '♥' : '♡'}
+          </button>
+        </div>
+        <div class="recipe-card-foot">
+          <div class="row-wrap" style="gap:4px;">
+            <span class="tag tag-neutral tabular">${r.activeTimeMin || r.totalTimeMin} min</span>
+            ${r.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}
+            ${r.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}
+          </div>
+          <button type="button" class="btn btn-sm" onclick="openRecipeDetail('${escapeAttr(r.id)}')">Ouvrir</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function toggleFavorite(id) {
+  const r = getRecipeById(id);
+  if (!r) return;
+  state.favoriteOverrides[id] = !r.isFavorite;
+  saveState();
+  renderRecipesGridOnly();
+}
+
+function renderRecipes() {
+  const el = document.getElementById('tab-recipes');
+  const filters = [
+    { k: 'all', label: 'Toutes' },
+    { k: 'fast', label: '≤ 25 min' },
+    { k: 'both', label: 'TM6 + Ninja' },
+    { k: 'tm6', label: 'TM6' },
+    { k: 'ninja', label: 'Ninja' },
+    { k: 'fav', label: 'Favoris' }
+  ];
+
+  el.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Recettes</h2>
+        <p class="page-sub" id="recipes-count"></p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="openRecipeEditor(null)">+ Ajouter</button>
+    </div>
+
+    <div class="recipes-toolbar">
+      <input id="recipe-search-input" type="search" class="input" value="${escapeHtml(state.recipeSearch)}"
+        oninput="state.recipeSearch=this.value;renderRecipesGridOnly();"
+        placeholder="Rechercher un plat ou un ingrédient…" />
+      <div class="scroll-pills" id="recipe-filter-pills">
+        ${filters.map((f) => `
+          <button type="button" class="pill ${state.recipeFilter === f.k ? 'active' : ''}" data-filter="${f.k}"
+            onclick="state.recipeFilter='${f.k}';document.querySelectorAll('#recipe-filter-pills .pill').forEach(p=>p.classList.toggle('active',p.dataset.filter==='${f.k}'));renderRecipesGridOnly();">
+            ${f.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div id="recipes-grid" class="recipes-grid"></div>
+  `;
+
+  renderRecipesGridOnly();
+}
+
+/* ================= RECIPE DETAIL MODAL (NE REMPLACE PAS LE MENU SANS DEMANDER) ================= */
+function openRecipeDetail(id) {
+  const r = getRecipeById(id);
+  if (!r) return;
+  document.getElementById('detail-kicker').textContent = `${r.activeTimeMin || r.totalTimeMin} min actif · ${r.devices.join(' + ')}`;
+  document.getElementById('detail-title').textContent = r.title;
+
+  const isUser = isUserRecipe(r.id);
+  const hasOverride = !!state.recipeOverrides[r.id];
+
+  document.getElementById('recipe-detail-body').innerHTML = `
+    ${r.image ? `<div class="detail-img">${renderPhoto(r)}</div>` : ''}
+
+    <div class="row-wrap">
+      <select id="assign-day-select" class="select" style="width:auto;min-width:130px;">
+        ${DAYS.map((d, i) => `<option value="${i}" ${i === state.selectedDayIndex ? 'selected' : ''}>${d}</option>`).join('')}
+      </select>
+      <button type="button" class="btn btn-primary" onclick="assignRecipeToSelectedDay('${escapeAttr(r.id)}', true)">Cuisiner ce jour</button>
+      <button type="button" class="btn" onclick="assignRecipeToSelectedDay('${escapeAttr(r.id)}', false)">Planifier</button>
+    </div>
+
+    ${r.defrostTip ? `<div class="defrost-bar"><span>❄</span><span>${escapeHtml(r.defrostTip)}</span></div>` : ''}
+    ${r.toddlerNote ? `<div class="toddler-box"><strong>Enfant 2 ans</strong>${escapeHtml(r.toddlerNote)}</div>` : ''}
+
+    <div>
+      <h4 style="margin:0 0 6px;font-size:0.95rem;">Ingrédients (${r.ingredients.length})</h4>
+      ${r.ingredients.map((ing) => `
+        <div class="ing-row">
+          <span class="ing-name">${escapeHtml(ing.name)}</span>
+          <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit, 1))} <span class="muted">(${escapeHtml(ing.store || 'Dépannage')})</span></span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div>
+      <h4 style="margin:0 0 6px;font-size:0.95rem;">Étapes (${r.steps.length})</h4>
+      ${r.steps.map((s, idx) => `
+        <div class="overview-step">
+          <strong style="display:block;margin-bottom:4px;">${idx + 1}. ${escapeHtml(s.title)}</strong>
+          ${(s.bullets || []).map((b) => `<p class="muted" style="color:var(--text-2);margin:2px 0;">· ${escapeHtml(b)}</p>`).join('')}
+          ${(s.tm6 || s.ninja) ? `
+            <div class="row-wrap" style="margin-top:6px;">
+              ${s.tm6 ? `<span class="tag tag-tm6 tabular">TM6 : ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}</span>` : ''}
+              ${s.ninja ? `<span class="tag tag-ninja tabular">Ninja : ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.time)}</span>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="row-between" style="border-top:1px solid var(--border);padding-top:12px;">
+      <div class="row-wrap">
+        <button type="button" class="btn btn-sm" onclick="closeModal('modal-recipe-detail');openRecipeEditor('${escapeAttr(r.id)}');">Modifier</button>
+        <button type="button" class="btn btn-sm" onclick="duplicateRecipe('${escapeAttr(r.id)}')">Dupliquer</button>
+      </div>
+      ${isUser
+        ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteUserRecipe('${escapeAttr(r.id)}')">Supprimer</button>`
+        : (hasOverride ? `<button type="button" class="btn btn-sm" onclick="resetRecipeOverride('${escapeAttr(r.id)}')">Rétablir l’original</button>` : '')
+      }
+    </div>
+  `;
+  openModal('modal-recipe-detail');
+}
+
+function assignRecipeToSelectedDay(recipeId, openNow) {
+  const dayIdx = Number(document.getElementById('assign-day-select')?.value ?? state.selectedDayIndex);
+  state.weeklyPlan[dayIdx] = recipeId;
+  saveState();
+  closeModal('modal-recipe-detail');
+  updateCoursesBadges();
+  if (openNow) {
+    state.selectedDayIndex = dayIdx;
+    state.currentStep = 0;
+    switchTab('tonight');
+  } else {
+    showToast(`Ajoutée au ${DAYS[dayIdx]}`);
+    if (state.activeTab === 'week') renderWeek();
+  }
+}
+
+function duplicateRecipe(id) {
+  const r = getRecipeById(id);
+  if (!r) return;
+  const copy = deepClone(r);
+  copy.id = `u_${Date.now()}`;
+  copy.title = `${r.title} (copie)`;
+  copy.isFavorite = false;
+  state.userRecipes.unshift(copy);
+  saveState();
+  closeModal('modal-recipe-detail');
+  renderRecipesGridOnly();
+  showToast('Recette dupliquée');
+}
+
+function deleteUserRecipe(id) {
+  if (!confirm('Supprimer cette recette ?')) return;
+  state.userRecipes = state.userRecipes.filter((r) => r.id !== id);
+  state.weeklyPlan = state.weeklyPlan.map((wid) => (wid === id ? REST_ID : wid));
+  saveState();
+  closeModal('modal-recipe-detail');
+  renderActiveTab();
+  updateCoursesBadges();
+  showToast('Recette supprimée');
+}
+
+function resetRecipeOverride(id) {
+  delete state.recipeOverrides[id];
+  saveState();
+  closeModal('modal-recipe-detail');
+  renderActiveTab();
+  showToast('Recette d’origine rétablie');
+}
+
+/* ================= RECIPE EDITOR (FORMULAIRE STRUCTURÉ) ================= */
+function openRecipeEditor(id) {
+  const existing = id ? getRecipeById(id) : null;
+  editorEditingId = existing ? existing.id : null;
+
+  if (existing) {
+    editorDraft = deepClone(existing);
+  } else {
+    editorDraft = {
+      title: '',
+      activeTimeMin: 20,
+      totalTimeMin: 25,
+      devices: ['TM6', 'OL750EU'],
+      image: '',
+      defrostTip: '',
+      toddlerNote: '',
+      ingredients: [{ name: '', qty: '', unit: 'g', store: 'NaturéO' }],
+      steps: [{ title: 'Préparation', bullets: [''], tm6: null, ninja: null }]
+    };
+  }
+
+  document.getElementById('editor-kicker').textContent = existing ? 'Modification' : 'Nouvelle fiche';
+  document.getElementById('editor-title').textContent = existing ? existing.title : 'Ajouter une recette';
+  renderRecipeEditorBody();
+  openModal('modal-recipe-editor');
+}
+
+function syncEditorHeaderFields() {
+  if (!editorDraft) return;
+  const title = document.getElementById('ed-title');
+  const active = document.getElementById('ed-active');
+  const img = document.getElementById('ed-image');
+  const defrost = document.getElementById('ed-defrost');
+  const toddler = document.getElementById('ed-toddler');
+  const hasTm6 = document.getElementById('ed-dev-tm6');
+  const hasNinja = document.getElementById('ed-dev-ninja');
+
+  if (title) editorDraft.title = title.value;
+  if (active) {
+    editorDraft.activeTimeMin = Math.max(1, parseInt(active.value, 10) || 20);
+    editorDraft.totalTimeMin = Math.max(editorDraft.activeTimeMin, editorDraft.totalTimeMin || editorDraft.activeTimeMin);
+  }
+  if (img) editorDraft.image = img.value;
+  if (defrost) editorDraft.defrostTip = defrost.value;
+  if (toddler) editorDraft.toddlerNote = toddler.value;
+  if (hasTm6 || hasNinja) {
+    const devs = [];
+    if (hasTm6?.checked) devs.push('TM6');
+    if (hasNinja?.checked) devs.push('OL750EU');
+    editorDraft.devices = devs.length ? devs : ['TM6'];
+  }
+}
+
+function edAddIng() {
+  syncEditorHeaderFields();
+  editorDraft.ingredients.push({ name: '', qty: '', unit: 'g', store: 'NaturéO' });
+  renderRecipeEditorBody();
+}
+
+function edRemoveIng(idx) {
+  syncEditorHeaderFields();
+  editorDraft.ingredients.splice(idx, 1);
+  if (!editorDraft.ingredients.length) {
+    editorDraft.ingredients.push({ name: '', qty: '', unit: 'g', store: 'NaturéO' });
+  }
+  renderRecipeEditorBody();
+}
+
+function edAddStep() {
+  syncEditorHeaderFields();
+  editorDraft.steps.push({ title: '', bullets: [''], tm6: null, ninja: null });
+  renderRecipeEditorBody();
+}
+
+function edRemoveStep(idx) {
+  syncEditorHeaderFields();
+  editorDraft.steps.splice(idx, 1);
+  if (!editorDraft.steps.length) {
+    editorDraft.steps.push({ title: 'Préparation', bullets: [''], tm6: null, ninja: null });
+  }
+  renderRecipeEditorBody();
+}
+
+function edToggleStepDevice(idx, dev) {
+  syncEditorHeaderFields();
+  const s = editorDraft.steps[idx];
+  if (!s) return;
+  if (dev === 'tm6') {
+    s.tm6 = s.tm6 ? null : { time: '15 min', temp: '100 °C', speed: 'V1', reverse: false, ingredient: '', timerSec: 900, checklist: ['Wi-Fi du TM6 coupé', 'Couvercle fermé + gobelet doseur'] };
+  } else {
+    s.ninja = s.ninja ? null : { slider: 'right', program: 'Frire sans huile', tempOrPressure: '190 °C', time: '15 min', accessory: 'Cuve 7,5 L + panier Crousti 4,7 L', liquid: 'Aucun liquide', releaseOrWait: '', timerSec: 900, checklist: ['Position du curseur SmartLid vérifiée', 'Bouchon de la thermosonde remis'] };
+  }
+  renderRecipeEditorBody();
+}
+
+function parseMinutesToSec(str) {
+  const m = String(str || '').match(/(\d+)\s*min/i);
+  if (m) return parseInt(m[1], 10) * 60;
+  const s = String(str || '').match(/(\d+)\s*sec/i);
+  if (s) return parseInt(s[1], 10);
+  const plain = String(str || '').match(/^(\d+)$/);
+  if (plain) return parseInt(plain[1], 10) * 60;
+  return 0;
+}
+
+function renderRecipeEditorBody() {
+  const body = document.getElementById('recipe-editor-body');
+  if (!body || !editorDraft) return;
+  const d = editorDraft;
+
+  body.innerHTML = `
+    <div>
+      <label class="field-label">Nom du plat</label>
+      <input id="ed-title" class="input" type="text" value="${escapeHtml(d.title)}" placeholder="Ex : Filet mignon & carottes" />
+    </div>
+
+    <div class="form-grid-2">
+      <div>
+        <label class="field-label">Temps actif (min)</label>
+        <input id="ed-active" class="input tabular" type="number" min="5" max="180" value="${escapeHtml(d.activeTimeMin || 20)}" />
+      </div>
+      <div>
+        <label class="field-label">Appareils</label>
+        <div class="row" style="height:40px;gap:16px;">
+          <label class="row" style="gap:6px;cursor:pointer;">
+            <input id="ed-dev-tm6" type="checkbox" ${d.devices.includes('TM6') ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--tm6);" />
+            <span style="font-weight:600;color:var(--tm6);">TM6</span>
+          </label>
+          <label class="row" style="gap:6px;cursor:pointer;">
+            <input id="ed-dev-ninja" type="checkbox" ${d.devices.includes('OL750EU') ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--ninja);" />
+            <span style="font-weight:600;color:var(--ninja);">Ninja</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div>
+        <label class="field-label">Décongélation / anticipation (optionnel)</label>
+        <input id="ed-defrost" class="input" type="text" value="${escapeHtml(d.defrostTip || '')}" placeholder="Ex : Sortir le poulet ce matin" />
+      </div>
+      <div>
+        <label class="field-label">Note enfant 2 ans (optionnel)</label>
+        <input id="ed-toddler" class="input" type="text" value="${escapeHtml(d.toddlerNote || '')}" placeholder="Ex : Prélever avant de saler" />
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">Lien photo (optionnel)</label>
+      <input id="ed-image" class="input" type="url" value="${escapeHtml(d.image || '')}" placeholder="https://..." />
+    </div>
+
+    <div class="editor-section">
+      <div class="row-between">
+        <strong style="font-size:0.95rem;">Ingrédients</strong>
+        <button type="button" class="btn btn-sm" onclick="edAddIng()">+ Ligne</button>
+      </div>
+      ${d.ingredients.map((ing, i) => `
+        <div class="editor-ing-row">
+          <input class="input" type="text" placeholder="Ingrédient" value="${escapeHtml(ing.name || '')}"
+            oninput="editorDraft.ingredients[${i}].name=this.value" />
+          <input class="input tabular" type="number" step="any" placeholder="Qté" value="${escapeHtml(ing.qty ?? '')}"
+            oninput="editorDraft.ingredients[${i}].qty=this.value" />
+          <select class="select" onchange="editorDraft.ingredients[${i}].unit=this.value">
+            ${UNITS.map((u) => `<option value="${u}" ${(ing.unit || 'g') === u ? 'selected' : ''}>${u}</option>`).join('')}
+          </select>
+          <select class="select editor-ing-store" onchange="editorDraft.ingredients[${i}].store=this.value">
+            ${STORES.map((s) => `<option value="${s}" ${(ing.store || 'NaturéO') === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <button type="button" class="icon-btn danger" onclick="edRemoveIng(${i})" aria-label="Retirer">✕</button>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="editor-section">
+      <div class="row-between">
+        <strong style="font-size:0.95rem;">Étapes</strong>
+        <button type="button" class="btn btn-sm" onclick="edAddStep()">+ Étape</button>
+      </div>
+      ${d.steps.map((s, idx) => `
+        <div class="editor-step-card">
+          <div class="row-between">
+            <strong style="font-size:0.84rem;color:var(--text-muted);">Étape ${idx + 1}</strong>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm ${s.tm6 ? 'btn-tm6' : ''}" onclick="edToggleStepDevice(${idx}, 'tm6')">TM6</button>
+              <button type="button" class="btn btn-sm ${s.ninja ? 'btn-ninja' : ''}" onclick="edToggleStepDevice(${idx}, 'ninja')">Ninja</button>
+              <button type="button" class="icon-btn danger" onclick="edRemoveStep(${idx})" aria-label="Supprimer l'étape">✕</button>
+            </div>
+          </div>
+          <input class="input" type="text" placeholder="Titre de l’étape" value="${escapeHtml(s.title || '')}"
+            oninput="editorDraft.steps[${idx}].title=this.value" />
+          <textarea class="textarea" placeholder="Consignes (1 action par ligne)"
+            oninput="editorDraft.steps[${idx}].bullets=this.value.split('\n')">${escapeHtml((s.bullets || []).join('\n'))}</textarea>
+
+          ${s.tm6 ? `
+            <div class="device-card tm6" style="padding:10px;gap:8px;">
+              <strong style="font-size:0.78rem;color:var(--tm6);">Réglages TM6</strong>
+              <div class="form-grid-2" style="gap:8px;">
+                <input class="input" type="text" placeholder="Temps (ex: 15 min)" value="${escapeHtml(s.tm6.time || '')}"
+                  oninput="editorDraft.steps[${idx}].tm6.time=this.value;editorDraft.steps[${idx}].tm6.timerSec=parseMinutesToSec(this.value);" />
+                <input class="input" type="text" placeholder="Temp. (ex: 100 °C)" value="${escapeHtml(s.tm6.temp || '')}"
+                  oninput="editorDraft.steps[${idx}].tm6.temp=this.value" />
+                <input class="input" type="text" placeholder="Vitesse (ex: V1)" value="${escapeHtml(s.tm6.speed || '')}"
+                  oninput="editorDraft.steps[${idx}].tm6.speed=this.value" />
+                <label class="row" style="gap:6px;font-size:0.84rem;cursor:pointer;">
+                  <input type="checkbox" ${s.tm6.reverse ? 'checked' : ''} onchange="editorDraft.steps[${idx}].tm6.reverse=this.checked" style="width:18px;height:18px;accent-color:var(--tm6);" />
+                  Sens inverse (↺)
+                </label>
+              </div>
+            </div>
+          ` : ''}
+
+          ${s.ninja ? `
+            <div class="device-card ninja" style="padding:10px;gap:8px;">
+              <strong style="font-size:0.78rem;color:var(--ninja);">Réglages Ninja OL750EU</strong>
+              <div class="form-grid-2" style="gap:8px;">
+                <select class="select" onchange="editorDraft.steps[${idx}].ninja.slider=this.value">
+                  <option value="right" ${s.ninja.slider === 'right' ? 'selected' : ''}>Curseur Droite (Air Fry)</option>
+                  <option value="center" ${s.ninja.slider === 'center' ? 'selected' : ''}>Curseur Centre (Combi-vapeur)</option>
+                  <option value="left" ${s.ninja.slider === 'left' ? 'selected' : ''}>Curseur Gauche (Autocuiseur)</option>
+                </select>
+                <input class="input" type="text" placeholder="Programme (ex: Air Fry)" value="${escapeHtml(s.ninja.program || '')}"
+                  oninput="editorDraft.steps[${idx}].ninja.program=this.value" />
+                <input class="input" type="text" placeholder="Temp. / Pression (ex: 190 °C)" value="${escapeHtml(s.ninja.tempOrPressure || '')}"
+                  oninput="editorDraft.steps[${idx}].ninja.tempOrPressure=this.value" />
+                <input class="input" type="text" placeholder="Temps (ex: 12 min)" value="${escapeHtml(s.ninja.time || '')}"
+                  oninput="editorDraft.steps[${idx}].ninja.time=this.value;editorDraft.steps[${idx}].ninja.timerSec=parseMinutesToSec(this.value);" />
+              </div>
+              <input class="input" type="text" placeholder="Attente / ouverture (optionnel)" value="${escapeHtml(s.ninja.releaseOrWait || '')}"
+                oninput="editorDraft.steps[${idx}].ninja.releaseOrWait=this.value" />
+            </div>
+          ` : ''}
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="row-between" style="padding-top:8px;">
+      <button type="button" class="btn" onclick="closeModal('modal-recipe-editor')">Annuler</button>
+      <button type="button" class="btn btn-primary" onclick="saveRecipeFromEditor()">Enregistrer</button>
+    </div>
+  `;
+}
+
+function saveRecipeFromEditor() {
+  syncEditorHeaderFields();
+  const title = (editorDraft.title || '').trim();
+  if (!title) {
+    showToast('Ajoutez un nom de plat');
+    return;
+  }
+
+  const cleanIngredients = editorDraft.ingredients
+    .filter((i) => (i.name || '').trim())
+    .map((i) => ({
+      name: i.name.trim(),
+      qty: i.qty === '' ? 1 : (Number(i.qty) || 1),
+      unit: i.unit || 'u',
+      store: STORES.includes(i.store) ? i.store : 'NaturéO'
+    }));
+
+  const cleanSteps = editorDraft.steps
+    .map((s) => ({
+      ...s,
+      title: (s.title || 'Étape').trim(),
+      bullets: (s.bullets || []).map((b) => String(b).trim()).filter(Boolean)
+    }))
+    .filter((s) => s.title || s.bullets.length || s.tm6 || s.ninja);
+
+  const payload = {
+    title,
+    activeTimeMin: editorDraft.activeTimeMin || 20,
+    totalTimeMin: editorDraft.totalTimeMin || editorDraft.activeTimeMin || 20,
+    servings: editorDraft.servings || '2 adultes + 1 enfant (2 ans)',
+    devices: editorDraft.devices.length ? editorDraft.devices : ['TM6'],
+    image: (editorDraft.image || '').trim(),
+    defrostTip: (editorDraft.defrostTip || '').trim(),
+    toddlerNote: (editorDraft.toddlerNote || '').trim(),
+    ingredients: cleanIngredients.length ? cleanIngredients : [{ name: 'Ingrédient principal', qty: 1, unit: 'u', store: 'NaturéO' }],
+    steps: cleanSteps.length ? cleanSteps : [{ title: 'Préparation', bullets: ['Préparer et cuire.'] }]
+  };
+
+  if (editorEditingId) {
+    if (isUserRecipe(editorEditingId)) {
+      const idx = state.userRecipes.findIndex((r) => r.id === editorEditingId);
+      if (idx >= 0) state.userRecipes[idx] = { ...state.userRecipes[idx], ...payload };
+    } else {
+      state.recipeOverrides[editorEditingId] = payload;
+    }
+    showToast('Recette modifiée');
+  } else {
+    state.userRecipes.unshift({
+      id: `u_${Date.now()}`,
+      source: 'Maison',
+      isFavorite: false,
+      ...payload
+    });
+    showToast('Recette ajoutée');
+  }
+
+  saveState();
+  closeModal('modal-recipe-editor');
+  renderActiveTab();
+  updateCoursesBadges();
+}
+
+/* ================= TAB 4 : COURSES ================= */
+function normalizeNameKey(name) {
+  return String(name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/s\b/g, '');
+}
+
+function getConsolidatedGroceries() {
+  const map = new Map();
+
+  state.weeklyPlan.forEach((rid, dayIdx) => {
+    const r = getRecipeById(rid);
+    if (!r) return;
+    r.ingredients.forEach((ing) => {
+      const unitRaw = (ing.unit || '').trim().toLowerCase();
+      // Normalize g/kg and ml/L for merging
+      let qty = Number(ing.qty) || 1;
+      let unit = ing.unit || '';
+      let unitKey = unitRaw;
+      if (unitRaw === 'kg') { qty *= 1000; unit = 'g'; unitKey = 'g'; }
+      else if (unitRaw === 'l') { qty *= 1000; unit = 'ml'; unitKey = 'ml'; }
+      else if (unitRaw === 'cl') { qty *= 10; unit = 'ml'; unitKey = 'ml'; }
+      else if (unitRaw === 'pièces') { unit = 'pièce'; unitKey = 'piece'; }
+
+      const key = `${normalizeNameKey(ing.name)}__${unitKey}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          name: ing.name,
+          qty,
+          unit,
+          store: STORES.includes(ing.store) ? ing.store : 'Dépannage',
+          days: [DAYS_SHORT[dayIdx]],
+          isExtra: false
+        });
+      } else {
+        const existing = map.get(key);
+        existing.qty += qty;
+        if (!existing.days.includes(DAYS_SHORT[dayIdx])) existing.days.push(DAYS_SHORT[dayIdx]);
+      }
+    });
+  });
+
+  state.extraCourses.forEach((ex) => {
+    const extraId = ex.id || `ex_${normalizeNameKey(ex.name)}`;
+    map.set(extraId, {
+      key: extraId,
+      extraId: ex.id,
+      name: ex.name,
+      qty: Number(ex.qty) || 1,
+      unit: ex.unit || 'u',
+      store: STORES.includes(ex.store) ? ex.store : 'Dépannage',
+      days: ['Ajout'],
+      isExtra: true
+    });
+  });
+
+  return Array.from(map.values());
+}
+
+function toggleCourseCheck(key, inputEl) {
+  state.checkedIngredients[key] = !state.checkedIngredients[key];
+  saveState();
+  if (inputEl) {
+    const nameEl = inputEl.parentElement.querySelector('.ing-name');
+    if (nameEl) nameEl.classList.toggle('done', !!state.checkedIngredients[key]);
+    updateCoursesProgressOnly();
+    updateCoursesBadges();
+  } else {
+    renderCourses();
+    updateCoursesBadges();
+  }
+}
+
+function updateCoursesProgressOnly() {
+  const items = getConsolidatedGroceries();
+  const total = items.length;
+  const done = items.filter((i) => state.checkedIngredients[i.key]).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const fill = document.getElementById('courses-progress-fill');
+  const label = document.getElementById('courses-progress-label');
+  if (fill) fill.style.width = `${pct}%`;
+  if (label) label.textContent = `${done} / ${total} cochés`;
+}
+
+function uncheckAllCourses() {
+  state.checkedIngredients = {};
+  saveState();
+  renderCourses();
+  updateCoursesBadges();
+  showToast('Cases décochées');
+}
+
+function clearExtraCourses() {
+  if (!confirm('Supprimer tous les produits ajoutés manuellement ?')) return;
+  state.extraCourses = [];
+  saveState();
+  renderCourses();
+  updateCoursesBadges();
+  showToast('Ajouts supprimés');
+}
+
+function removeExtraCourse(extraId) {
+  state.extraCourses = state.extraCourses.filter((e) => e.id !== extraId);
+  delete state.checkedIngredients[extraId];
+  saveState();
+  renderCourses();
+  updateCoursesBadges();
+}
+
+function addExtraCourse() {
+  const inp = document.getElementById('extra-course-name');
+  const qtyInp = document.getElementById('extra-course-qty');
+  const store = document.getElementById('extra-course-store')?.value || 'Dépannage';
+  const name = (inp?.value || '').trim();
+  if (!name) return;
+  const qtyVal = (qtyInp?.value || '').trim();
+  state.extraCourses.push({
+    id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    qty: Number(qtyVal) || 1,
+    unit: qtyVal && Number.isNaN(Number(qtyVal)) ? qtyVal : 'u',
+    store
+  });
+  inp.value = '';
+  if (qtyInp) qtyInp.value = '';
+  saveState();
+  renderCourses();
+  updateCoursesBadges();
+  showToast(`${name} ajouté`);
+}
+
+function shareGroceryList(onlyStore = null) {
+  const items = getConsolidatedGroceries().filter((i) => !state.checkedIngredients[i.key]);
+  const stores = onlyStore ? [onlyStore] : STORES;
+  const lines = [onlyStore ? onlyStore.toUpperCase() : 'LISTE DE COURSES'];
+  let count = 0;
+
+  stores.forEach((st) => {
+    const stItems = items.filter((i) => i.store === st);
+    if (!stItems.length) return;
+    if (!onlyStore) lines.push('', `${st}`);
+    stItems.forEach((i) => {
+      count++;
+      const q = scaledQtyText(i.qty, i.unit, 1);
+      lines.push(`- ${i.name}${q ? ` (${q})` : ''}`);
+    });
+  });
+
+  if (!count) return showToast('Tout est déjà coché');
+  shareOrCopy(lines.join('\n'), 'Liste de courses', onlyStore ? `Liste ${onlyStore} copiée` : 'Liste copiée');
+}
+
+function renderCourses() {
+  const el = document.getElementById('tab-courses');
+  const items = getConsolidatedGroceries();
+  const total = items.length;
+  const done = items.filter((i) => state.checkedIngredients[i.key]).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  const storePills = ['all', ...STORES].map((st) => {
+    const count = st === 'all' ? items.length : items.filter((i) => i.store === st).length;
+    return `
+      <button type="button" class="pill ${state.coursesFilterStore === st ? 'active' : ''}"
+        onclick="state.coursesFilterStore='${st}';renderCourses();">
+        ${st === 'all' ? 'Tous' : st} (${count})
+      </button>
+    `;
+  }).join('');
+
+  const storesToShow = state.coursesFilterStore === 'all' ? STORES : [state.coursesFilterStore];
+  const cardsHtml = storesToShow.map((st) => {
+    const stItems = items.filter((i) => i.store === st);
+    if (!stItems.length) return '';
+    return `
+      <div class="card store-card">
+        <div class="store-head">
+          <h3 class="store-name">${st}</h3>
+          <button type="button" class="btn-link" style="font-size:0.8rem;" onclick="shareGroceryList('${st}')">Copier</button>
+        </div>
+        <div>
+          ${stItems.map((item) => {
+            const checked = !!state.checkedIngredients[item.key];
+            return `
+              <div class="ing-row">
+                <label class="ing-check">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseCheck('${escapeAttr(item.key)}', this)" />
+                  <div style="min-width:0;">
+                    <div class="ing-name ${checked ? 'done' : ''}">${escapeHtml(item.name)}</div>
+                    <div class="ing-sub">${item.days.join(', ')}</div>
+                  </div>
+                </label>
+                <div class="row" style="gap:6px;">
+                  <span class="ing-qty">${escapeHtml(scaledQtyText(item.qty, item.unit, 1))}</span>
+                  ${item.isExtra && item.extraId ? `<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:0.82rem;" onclick="removeExtraCourse('${escapeAttr(item.extraId)}')" aria-label="Supprimer">✕</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
       </div>
     `;
   }).join('');
 
   el.innerHTML = `
-    <div class="row-between" style="align-items:flex-end;">
+    <div class="page-head">
       <div>
-        <span class="eyebrow">Lundi à vendredi</span>
-        <h2 class="page-title">La table de la semaine</h2>
+        <h2 class="page-title">Courses</h2>
+        <p class="page-sub tabular" id="courses-progress-label">${done} / ${total} cochés</p>
       </div>
-      <button type="button" class="btn-text" onclick="state.fridgeOpen=!state.fridgeOpen;saveState();renderWeek();">
-        ${state.fridgeOpen ? 'Fermer le frigo' : 'Selon ce que j’ai au frigo +'}
-      </button>
+      <button type="button" class="btn btn-primary" onclick="shareGroceryList()">Partager / Copier</button>
     </div>
 
-    ${state.fridgeOpen ? `
-      <div class="fridge-drawer">
-        <p class="muted-text">Cochez les ingrédients que vous avez déjà sous la main :</p>
-        <div class="wrap-row" style="gap:16px;">
-          ${FRIDGE_CHIPS.map((chip) => {
-            const active = state.fridgeSelected.includes(chip);
-            return `<button type="button" class="filter-tag ${active ? 'active-sage' : ''}" onclick="toggleFridgeChip('${escapeJsAttr(chip)}')">${active ? '✓ ' : ''}${escapeHtml(chip)}</button>`;
-          }).join('')}
-        </div>
-        <div>
-          <button type="button" class="btn-solid btn-sage btn-sm" onclick="autoProposeWeek()">Composer les 5 dîners</button>
-        </div>
+    <div class="progress-track"><div id="courses-progress-fill" class="progress-fill" style="width:${pct}%"></div></div>
+
+    <div class="card quick-add-card">
+      <div>
+        <label class="field-label">Ajouter un produit</label>
+        <input id="extra-course-name" class="input" type="text" placeholder="Ex : Bananes, pain, lait…"
+          onkeydown="if(event.key==='Enter') addExtraCourse();" />
       </div>
-    ` : '<hr class="hairline" />'}
-
-    <div class="week-list">${rowsHtml}</div>
-
-    <div class="row-between" style="padding-top:8px;">
-      <p class="muted-text">Les ingrédients de vos cinq dîners sont déjà regroupés par magasin.</p>
-      <button type="button" class="btn-solid" onclick="switchTab('courses')">Voir la liste de courses →</button>
+      <div>
+        <label class="field-label">Qté</label>
+        <input id="extra-course-qty" class="input" type="text" placeholder="1"
+          onkeydown="if(event.key==='Enter') addExtraCourse();" />
+      </div>
+      <div>
+        <label class="field-label">Magasin</label>
+        <select id="extra-course-store" class="select">
+          ${STORES.map((s) => `<option value="${s}">${s}</option>`).join('')}
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="addExtraCourse()">Ajouter</button>
     </div>
+
+    <div class="row-between">
+      <div class="scroll-pills">${storePills}</div>
+      <div class="row-wrap">
+        ${done > 0 ? `<button type="button" class="btn btn-sm" onclick="uncheckAllCourses()">Tout décocher</button>` : ''}
+        ${state.extraCourses.length > 0 ? `<button type="button" class="btn btn-sm btn-danger" onclick="clearExtraCourses()">Vider ajouts</button>` : ''}
+      </div>
+    </div>
+
+    <div class="stores-grid">${cardsHtml || '<p class="muted">Aucun article pour ce filtre.</p>'}</div>
   `;
 }
 
-/* ================= TAB 3 : RECETTES (GALERIE MAGAZINE) ================= */
-function toggleFavorite(id) {
-  const r = getRecipeById(id);
-  state.favoriteOverrides[id] = !r.isFavorite;
-  saveState();
-  renderRecipes();
+/* ================= SETTINGS MODAL ================= */
+function openSettingsModal() {
+  const todayRecipe = getRecipeById(state.weeklyPlan[getTodayIndex()]);
+  document.getElementById('settings-body').innerHTML = `
+    <div>
+      <label class="setting-row">
+        <div>
+          <strong style="display:block;">Mode habitué</strong>
+          <span class="muted">Replie les vérifications répétitives TM6 / Ninja</span>
+        </div>
+        <input type="checkbox" ${state.settings.compactDevices ? 'checked' : ''}
+          onchange="state.settings.compactDevices=this.checked;saveState();renderActiveTab();" />
+      </label>
+
+      <label class="setting-row">
+        <div>
+          <strong style="display:block;">Écran allumé auto</strong>
+          <span class="muted">Empêche la veille sur l’onglet « Ce soir »</span>
+        </div>
+        <input type="checkbox" ${state.settings.autoWakeLock ? 'checked' : ''}
+          onchange="state.settings.autoWakeLock=this.checked;saveState();" />
+      </label>
+
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div class="row-between">
+          <div>
+            <strong style="display:block;">Rappel du matin (${escapeHtml(state.settings.briefTime)})</strong>
+            <span class="muted">${todayRecipe ? `${escapeHtml(todayRecipe.title)} — ${escapeHtml(todayRecipe.defrostTip || 'Rien à décongeler')}` : 'Restes / Libre aujourd’hui'}</span>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-sm" onclick="testLocalNotification()">Tester la notification</button>
+          ${deferredInstallPrompt ? `<button type="button" class="btn btn-sm btn-primary" onclick="promptInstallPwa()">Installer l’appli</button>` : ''}
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong style="display:block;">Sauvegarde des recettes</strong>
+          <span class="muted">Télécharger toutes vos fiches en JSON</span>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="downloadRecipesJson()">Exporter</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong style="display:block;color:var(--danger);">Réinitialiser</strong>
+          <span class="muted">Efface le menu, les cases cochées et les ajouts locaux</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-danger" onclick="resetAllLocalData()">Réinitialiser</button>
+      </div>
+    </div>
+  `;
+  openModal('modal-settings');
 }
 
-function deleteUserRecipe(id) {
-  state.userRecipes = state.userRecipes.filter((r) => r.id !== id);
-  const fallbackId = allRecipes()[0]?.id || 'r1';
-  state.weeklyPlan = state.weeklyPlan.map((wid) => (wid === id ? fallbackId : wid));
-  saveState();
-  renderRecipes();
-  renderNavigation();
-  showToast('Recette retirée du carnet');
+async function promptInstallPwa() {
+  if (!deferredInstallPrompt) {
+    showToast('Menu navigateur → Installer l’application');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  openSettingsModal();
+}
+
+async function testLocalNotification() {
+  if (!('Notification' in window)) return showToast('Notifications indisponibles');
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return showToast('Notifications non autorisées');
+
+  const todayIdx = getTodayIndex();
+  const r = getRecipeById(state.weeklyPlan[todayIdx]);
+  const title = r ? `Ce soir : ${r.title}` : 'Cuisine : rien de prévu ce soir';
+  const body = r ? `${r.activeTimeMin || r.totalTimeMin} min · ${r.defrostTip || 'Rien à décongeler.'}` : 'Choisissez un plat dans la semaine.';
+  const opts = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: `./index.html?tab=tonight&day=${todayIdx}` } };
+
+  if (swRegistration && swRegistration.showNotification) await swRegistration.showNotification(title, opts);
+  else new Notification(title, opts);
+  showToast('Notification envoyée');
 }
 
 function downloadRecipesJson() {
   const payload = {
     version: 1,
     updatedAt: new Date().toISOString().slice(0, 10),
-    devices: {
-      tm6: { label: 'Thermomix TM6', mode: 'Manuel uniquement (Wi-Fi coupé)' },
-      ninja: { label: 'Ninja Foodi MAX SmartLid', model: 'OL750EU' }
-    },
     recipes: allRecipes()
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -893,599 +1930,18 @@ function downloadRecipesJson() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Fichier recipes.json téléchargé');
-}
-
-function renderRecipes() {
-  const el = document.getElementById('tab-recipes');
-  const pool = allRecipes();
-  const filters = [
-    { k: 'all', label: 'Toutes' },
-    { k: 'fast', label: '≤ 25 min' },
-    { k: 'both', label: 'TM6 & OL750EU' },
-    { k: 'tm6', label: 'TM6' },
-    { k: 'ninja', label: 'OL750EU' },
-    { k: 'fav', label: 'Favoris' }
-  ];
-
-  const q = state.recipeSearch.trim().toLowerCase();
-  const filtered = pool.filter((r) => {
-    if (q && !`${r.title} ${(r.ingredients || []).map((i) => i.name).join(' ')}`.toLowerCase().includes(q)) return false;
-    if (state.recipeFilter === 'fast' && (r.totalTimeMin || r.activeTimeMin) > 25) return false;
-    if (state.recipeFilter === 'both' && r.devices.length < 2) return false;
-    if (state.recipeFilter === 'tm6' && !(r.devices.length === 1 && r.devices[0] === 'TM6')) return false;
-    if (state.recipeFilter === 'ninja' && !(r.devices.length === 1 && r.devices[0] === 'OL750EU')) return false;
-    if (state.recipeFilter === 'fav' && !r.isFavorite) return false;
-    return true;
-  });
-
-  const cards = filtered.map((r) => `
-    <article class="recipe-tile">
-      <button type="button" class="recipe-tile-img" onclick="state.weeklyPlan[state.selectedDayIndex]='${escapeJsAttr(r.id)}';state.currentStep=0;switchTab('tonight');">
-        ${renderDishPhoto(r)}
-      </button>
-      <div class="recipe-tile-head">
-        <button type="button" class="recipe-tile-title" onclick="state.weeklyPlan[state.selectedDayIndex]='${escapeJsAttr(r.id)}';state.currentStep=0;switchTab('tonight');">
-          ${escapeHtml(r.title)}
-        </button>
-        <button type="button" class="fav-icon ${r.isFavorite ? 'is-fav' : ''}" onclick="toggleFavorite('${escapeJsAttr(r.id)}')" aria-label="Favori">
-          ${r.isFavorite ? '♥' : '♡'}
-        </button>
-      </div>
-      <div class="row-between" style="gap:8px;">
-        <p class="recipe-tile-meta">${r.activeTimeMin || r.totalTimeMin} min actif · ${r.devices.join(' & ')}</p>
-        ${String(r.id).startsWith('u_') ? `<button type="button" class="btn-text" style="font-size:0.76rem;" onclick="deleteUserRecipe('${escapeJsAttr(r.id)}')">Retirer</button>` : ''}
-      </div>
-    </article>
-  `).join('');
-
-  el.innerHTML = `
-    <div class="row-between" style="align-items:flex-end;">
-      <div>
-        <span class="eyebrow">${pool.length} recettes de famille</span>
-        <h2 class="page-title">Le carnet de recettes</h2>
-      </div>
-      <button type="button" class="btn-solid" onclick="setAddMode('manual');openModal('modal-add-recipe');">+ Ajouter</button>
-    </div>
-
-    <div class="recipes-toolbar">
-      <div class="recipes-toolbar-row">
-        <div style="flex:1;max-width:360px;">
-          <input type="text" class="input" value="${escapeHtml(state.recipeSearch)}"
-            oninput="state.recipeSearch=this.value;renderRecipes();"
-            placeholder="Rechercher un plat, un ingrédient…" />
-        </div>
-        <div class="scroll-row">
-          ${filters.map((f) => `
-            <button type="button" class="filter-tag ${state.recipeFilter === f.k ? 'active' : ''}"
-              onclick="state.recipeFilter='${f.k}';renderRecipes();">${f.label}</button>
-          `).join('')}
-        </div>
-      </div>
-    </div>
-
-    <div class="recipes-grid">
-      ${cards || '<p class="muted-text" style="grid-column:1/-1;">Aucune recette ne correspond à cette recherche.</p>'}
-    </div>
-
-    <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;justify-content:flex-end;">
-      <button type="button" class="btn-text" onclick="downloadRecipesJson()">Sauvegarder le fichier de recettes</button>
-    </div>
-  `;
-}
-
-function setAddMode(mode) {
-  state.addMode = mode;
-  document.querySelectorAll('#modal-add-recipe .underline-tab').forEach((b) => {
-    b.classList.toggle('active', b.dataset.addmode === mode);
-  });
-  renderAddModalBody();
-}
-
-function renderAddModalBody() {
-  const body = document.getElementById('add-recipe-body');
-  if (state.addMode === 'manual') {
-    body.innerHTML = `
-      <div>
-        <label class="field-label">Nom du plat</label>
-        <input id="man-title" class="input" type="text" placeholder="Ex : Filet mignon fondant & carottes" />
-      </div>
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label">Temps actif (min)</label>
-          <input id="man-time" class="input" type="number" value="25" min="5" max="90" />
-        </div>
-        <div>
-          <label class="field-label">Appareil(s)</label>
-          <select id="man-dev" class="select">
-            <option value="both">TM6 &amp; OL750EU</option>
-            <option value="tm6">TM6 seul</option>
-            <option value="ninja">OL750EU seul</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label">Curseur SmartLid</label>
-          <select id="man-slider" class="select">
-            <option value="right">Droite — Friteuse / Cuiseur</option>
-            <option value="center">Centre — Combi-vapeur (5 min d’attente)</option>
-            <option value="left">Gauche — Autocuiseur</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">Accessoire OL750EU</label>
-          <select id="man-acc" class="select">
-            <option>Cuve 7,5 L + panier Crousti 4,7 L</option>
-            <option>Cuve 7,5 L seule</option>
-            <option>Cuve 7,5 L + grille basse + plat multi-usage</option>
-            <option>Cuve 7,5 L + grille haute</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label class="field-label">Ingrédients (1 par ligne : Nom | Qté | Unité | Magasin)</label>
-        <textarea id="man-ings" class="textarea" placeholder="Carottes bio | 500 | g | NaturéO&#10;Blancs de poulet | 400 | g | Costco"></textarea>
-        <p class="field-hint">Magasins : NaturéO, Costco, Picard, Dépannage</p>
-      </div>
-      <div>
-        <label class="field-label">Adaptation 2 ans</label>
-        <input id="man-toddler" class="input" type="text" placeholder="Ex : Prélever avant de saler, couper en petits dés." />
-      </div>
-      <div>
-        <label class="field-label">À anticiper le matin</label>
-        <input id="man-defrost" class="input" type="text" placeholder="Ex : Sortir le poulet du congélateur ce matin." />
-      </div>
-      <button type="button" class="btn-solid btn-full" onclick="saveManualRecipe()">Ajouter au carnet</button>
-    `;
-  } else if (state.addMode === 'cookomix') {
-    body.innerHTML = `
-      <p class="muted-text" style="color:var(--ink-soft);">Collez un lien Cookomix ci-dessous pour préparer la demande à m’envoyer : je rédigerai la fiche complète adaptée au TM6 manuel, à l’OL750EU et à votre enfant de 2 ans.</p>
-      <div>
-        <label class="field-label">Lien Cookomix</label>
-        <input id="cookomix-url" class="input" type="url" placeholder="https://www.cookomix.com/recettes/..." />
-      </div>
-      <button type="button" class="btn-solid btn-sage btn-full" onclick="copyCookomixPrompt()">Copier la demande</button>
-    `;
-  } else {
-    body.innerHTML = `
-      <p class="muted-text" style="color:var(--ink-soft);">Décrivez une envie ou une photo de plat : je vous écrirai la recette complète prête à cuisiner.</p>
-      <div>
-        <label class="field-label">Votre envie</label>
-        <textarea id="idea-text" class="textarea" placeholder="Ex : Un parmentier de poisson doux avec des poireaux, sans crème."></textarea>
-      </div>
-      <button type="button" class="btn-solid btn-sage btn-full" onclick="copyIdeaPrompt()">Copier la demande</button>
-    `;
-  }
-}
-
-function copyCookomixPrompt() {
-  const url = (document.getElementById('cookomix-url')?.value || '').trim();
-  if (!url) return showToast('Collez d’abord un lien Cookomix', '!');
-  copyText(`Ajoute cette recette Cookomix dans recipes.json (TM6 manuel sans Wi-Fi, Ninja OL750EU guidé physiquement, sans lactose lourd, sans sucre raffiné, Adaptation 2 ans, ingrédients NaturéO/Costco/Picard/Dépannage, rappel décongélation 9 h) : ${url}`, 'Demande copiée');
-}
-
-function copyIdeaPrompt() {
-  const idea = (document.getElementById('idea-text')?.value || '').trim();
-  if (!idea) return showToast('Écrivez votre envie', '!');
-  copyText(`Crée cette nouvelle recette dans recipes.json (TM6 manuel sans Wi-Fi, Ninja OL750EU guidé physiquement, 25-30 min actif max, sans lactose lourd, sans sucre raffiné, Adaptation 2 ans, ingrédients NaturéO/Costco/Picard/Dépannage, rappel décongélation 9 h) : ${idea}`, 'Demande copiée');
-}
-
-function saveManualRecipe() {
-  const title = (document.getElementById('man-title')?.value || '').trim();
-  if (!title) return showToast('Ajoutez un nom de plat', '!');
-  const activeTimeMin = parseInt(document.getElementById('man-time')?.value || '25', 10);
-  const devVal = document.getElementById('man-dev')?.value || 'both';
-  const devices = devVal === 'both' ? ['TM6', 'OL750EU'] : (devVal === 'tm6' ? ['TM6'] : ['OL750EU']);
-  const slider = document.getElementById('man-slider')?.value || 'right';
-  const accessory = document.getElementById('man-acc')?.value || 'Cuve 7,5 L + panier Crousti 4,7 L';
-  const toddlerNote = (document.getElementById('man-toddler')?.value || '').trim() || 'Prélever avant de saler.';
-  const defrostTip = (document.getElementById('man-defrost')?.value || '').trim() || 'Rien à décongeler.';
-  const rawIngs = (document.getElementById('man-ings')?.value || '').trim();
-
-  const ingredients = rawIngs
-    ? rawIngs.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
-        const parts = line.split('|').map((p) => p.trim());
-        return {
-          name: parts[0] || 'Ingrédient',
-          qty: parseFloat(parts[1]) || 1,
-          unit: parts[2] || 'u',
-          store: STORES.includes(parts[3]) ? parts[3] : 'NaturéO',
-          aisle: 'Famille'
-        };
-      })
-    : [{ name: 'Légumes de saison', qty: 400, unit: 'g', store: 'NaturéO', aisle: 'Fruits & Légumes' }];
-
-  const cookingStep = {
-    title: 'Cuisson',
-    bullets: [`Lancer la cuisson avec ${devices.join(' et ')}.`],
-    toddlerTip: toddlerNote
-  };
-  if (devices.includes('TM6')) {
-    cookingStep.tm6 = {
-      ingredient: 'Ingrédients de la recette',
-      time: `${Math.max(5, activeTimeMin - 5)} min`,
-      temp: '100 °C',
-      speed: 'V1',
-      reverse: false,
-      timerSec: Math.max(5, activeTimeMin - 5) * 60,
-      checklist: ['Wi-Fi du TM6 coupé', 'Gobelet doseur vérifié']
-    };
-  }
-  if (devices.includes('OL750EU')) {
-    cookingStep.ninja = {
-      slider,
-      accessory,
-      liquid: slider === 'right' ? 'Aucun liquide' : '150–200 ml d’eau au fond de la cuve',
-      program: slider === 'left' ? 'Autocuiseur (Pressure)' : (slider === 'center' ? 'Frire & vapeur' : 'Frire sans huile'),
-      tempOrPressure: slider === 'left' ? 'HAUTE pression (HI)' : '195 °C',
-      time: `${Math.max(5, activeTimeMin - 7)} min`,
-      releaseOrWait: slider === 'center'
-        ? 'Attendre 5 min après la fin avant d’ouvrir le couvercle.'
-        : (slider === 'left' ? 'Décompression naturelle 5 min puis Quick Release.' : 'Ouvrir directement à la fin.'),
-      probeNote: 'Thermosonde non utilisée : vérifier que le bouchon est bien remis.',
-      timerSec: Math.max(5, activeTimeMin - 7) * 60,
-      checklist: ['Position du curseur vérifiée', 'Accessoire en place', 'Bouchon thermosonde remis']
-    };
-  }
-
-  state.userRecipes.unshift({
-    id: `u_${Date.now()}`,
-    title,
-    activeTimeMin,
-    totalTimeMin: activeTimeMin,
-    servings: '2 adultes + 1 enfant (2 ans)',
-    devices,
-    source: 'Ajout maison',
-    isFavorite: false,
-    defrostTip,
-    toddlerNote,
-    ingredients,
-    steps: [
-      { title: 'Préparation', bullets: ['Laver et couper les ingrédients.'], toddlerTip: toddlerNote },
-      cookingStep,
-      { title: 'Service', bullets: ['Servir chaud.'], toddlerTip: toddlerNote }
-    ]
-  });
-
-  saveState();
-  closeModal('modal-add-recipe');
-  renderRecipes();
-  renderNavigation();
-  showToast('Recette ajoutée au carnet');
-}
-
-/* ================= TAB 4 : COURSES ================= */
-function getConsolidatedGroceries() {
-  const map = new Map();
-  state.weeklyPlan.forEach((rid, dayIdx) => {
-    const r = getRecipeById(rid);
-    if (!r) return;
-    (r.ingredients || []).forEach((ing) => {
-      const key = `${ing.name.trim().toLowerCase()}__${(ing.unit || '').trim().toLowerCase()}`;
-      if (!map.has(key)) {
-        map.set(key, {
-          key,
-          name: ing.name,
-          qty: Number(ing.qty) || 1,
-          unit: ing.unit || '',
-          store: STORES.includes(ing.store) ? ing.store : 'Dépannage',
-          aisle: ing.aisle || 'Divers',
-          days: [DAYS_SHORT[dayIdx]]
-        });
-      } else {
-        const existing = map.get(key);
-        existing.qty += Number(ing.qty) || 0;
-        if (!existing.days.includes(DAYS_SHORT[dayIdx])) existing.days.push(DAYS_SHORT[dayIdx]);
-      }
-    });
-  });
-
-  state.extraCourses.forEach((ex, idx) => {
-    const key = `extra_${idx}_${ex.name.trim().toLowerCase()}`;
-    map.set(key, { key, ...ex, days: ['Ajout'] });
-  });
-
-  return Array.from(map.values());
-}
-
-function toggleCourseCheck(key) {
-  state.checkedIngredients[key] = !state.checkedIngredients[key];
-  saveState();
-  renderCourses();
-  renderNavigation();
-}
-
-function clearCheckedCourses() {
-  state.checkedIngredients = {};
-  state.extraCourses = [];
-  saveState();
-  renderCourses();
-  renderNavigation();
-  showToast('Liste remise à zéro');
-}
-
-function addExtraCourse() {
-  const inp = document.getElementById('extra-course-name');
-  const store = document.getElementById('extra-course-store')?.value || 'Dépannage';
-  const name = (inp?.value || '').trim();
-  if (!name) return;
-  state.extraCourses.push({ name, qty: 1, unit: 'u', store, aisle: 'Ajout rapide' });
-  inp.value = '';
-  saveState();
-  renderCourses();
-  renderNavigation();
-  showToast(`${name} ajouté (${store})`);
-}
-
-function copyBringList(onlyStore = null) {
-  const items = getConsolidatedGroceries().filter((i) => !state.checkedIngredients[i.key]);
-  const stores = onlyStore ? [onlyStore] : STORES;
-  let text = onlyStore ? `${onlyStore.toUpperCase()}\n` : 'LISTE DE COURSES\n';
-  let count = 0;
-  stores.forEach((st) => {
-    const stItems = items.filter((i) => i.store === st);
-    if (stItems.length) {
-      if (!onlyStore) text += `\n— ${st} —\n`;
-      stItems.forEach((i) => {
-        count++;
-        const qtyStr = i.unit ? ` (${i.qty} ${i.unit})` : '';
-        text += `· ${i.name}${qtyStr}\n`;
-      });
-    }
-  });
-  if (!count) return showToast('Tout est déjà coché');
-  copyText(text.trim(), onlyStore ? `Liste ${onlyStore} copiée` : 'Liste copiée pour Bring!');
-}
-
-function showJsonLdModal() {
-  const r = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
-  if (!r) return;
-  const obj = {
-    '@context': 'https://schema.org/',
-    '@type': 'Recipe',
-    name: r.title,
-    totalTime: `PT${r.totalTimeMin || r.activeTimeMin}M`,
-    recipeIngredient: (r.ingredients || []).map((i) => `${i.qty} ${i.unit} ${i.name}`.trim()),
-    recipeInstructions: (r.steps || []).map((s) => ({ '@type': 'HowToStep', name: s.title, text: (s.bullets || []).join(' ') }))
-  };
-  document.getElementById('jsonld-content').textContent = JSON.stringify(obj, null, 2);
-  openModal('modal-jsonld');
-}
-
-function copyJsonLd() {
-  copyText(document.getElementById('jsonld-content').textContent, 'Format JSON-LD copié');
-}
-
-function renderCourses() {
-  const el = document.getElementById('tab-courses');
-  const items = getConsolidatedGroceries();
-  const total = items.length;
-  const done = items.filter((i) => state.checkedIngredients[i.key]).length;
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-  const storeTabs = ['all', ...STORES].map((st) => {
-    const count = st === 'all' ? items.length : items.filter((i) => i.store === st).length;
-    return `
-      <button type="button" class="filter-tag ${state.coursesFilterStore === st ? 'active' : ''}"
-        onclick="state.coursesFilterStore='${st}';renderCourses();">
-        ${st === 'all' ? 'Tous' : st} (${count})
-      </button>
-    `;
-  }).join('');
-
-  const storesToShow = state.coursesFilterStore === 'all' ? STORES : [state.coursesFilterStore];
-  const storeSections = storesToShow.map((st) => {
-    const stItems = items.filter((i) => i.store === st);
-    if (!stItems.length) return '';
-    return `
-      <div>
-        <div class="row-between" style="padding-bottom:8px;border-bottom:1.5px solid var(--ink);">
-          <h3 class="store-title" style="margin:0;">${st}</h3>
-          <button type="button" class="btn-text" style="font-size:0.78rem;" onclick="copyBringList('${st}')">Copier</button>
-        </div>
-        <div>
-          ${stItems.map((item) => {
-            const checked = !!state.checkedIngredients[item.key];
-            return `
-              <label class="ing-row">
-                <div class="ing-left">
-                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseCheck('${escapeJsAttr(item.key)}')" />
-                  <div>
-                    <div class="ing-name ${checked ? 'checked' : ''}">${escapeHtml(item.name)}</div>
-                    <p class="ing-meta">${item.days.join(' · ')}</p>
-                  </div>
-                </div>
-                <span class="ing-qty">${escapeHtml(item.qty)} ${escapeHtml(item.unit)}</span>
-              </label>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  el.innerHTML = `
-    <div class="courses-head">
-      <div>
-        <span class="eyebrow">Bring! · ${done} sur ${total} cochés</span>
-        <h2 class="page-title">La liste du marché</h2>
-      </div>
-      <div class="wrap-row">
-        <button type="button" class="btn-solid" onclick="copyBringList()">Copier la liste</button>
-      </div>
-    </div>
-
-    <div class="progress-line"><div class="progress-fill" style="width:${pct}%"></div></div>
-
-    <div class="quick-add-row">
-      <div>
-        <label class="field-label">Ajouter un produit</label>
-        <input id="extra-course-name" class="input" type="text" placeholder="Ex : Bananes bio, pain au levain…"
-          onkeydown="if(event.key==='Enter') addExtraCourse();" />
-      </div>
-      <div>
-        <label class="field-label">Magasin</label>
-        <select id="extra-course-store" class="select">
-          ${STORES.map((s) => `<option value="${s}">${s}</option>`).join('')}
-        </select>
-      </div>
-      <button type="button" class="btn-outline" onclick="addExtraCourse()">Ajouter</button>
-    </div>
-
-    <div class="row-between" style="padding-bottom:8px;border-bottom:1px solid var(--rule);">
-      <div class="scroll-row">${storeTabs}</div>
-      ${done > 0 || state.extraCourses.length > 0 ? '<button type="button" class="btn-text" onclick="clearCheckedCourses()">Tout décocher</button>' : ''}
-    </div>
-
-    <div class="stores-grid">${storeSections}</div>
-
-    <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
-      <p class="muted-text" style="font-size:0.82rem;">En magasin, gardez simplement Bring! : la liste fusionne les doublons de vos cinq dîners.</p>
-      <button type="button" class="btn-text" style="font-size:0.8rem;" onclick="showJsonLdModal()">Export Schema.org</button>
-    </div>
-  `;
-}
-
-/* ================= TAB 5 : BRIEF 9 H ================= */
-function updateBriefSetting(field, value) {
-  state.brief[field] = value;
-  saveState();
-  renderBrief();
-}
-
-function toggleBriefDay(dayIdx) {
-  const days = new Set(state.brief.days || [0, 1, 2, 3, 4]);
-  if (days.has(dayIdx)) days.delete(dayIdx);
-  else days.add(dayIdx);
-  state.brief.days = Array.from(days).sort((a, b) => a - b);
-  saveState();
-  renderBrief();
-}
-
-async function promptInstallPwa() {
-  if (!deferredInstallPrompt) {
-    showToast('Sur Chrome Android : ⋮ → Installer l’application');
-    return;
-  }
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  renderBrief();
-}
-
-async function testLocalNotification() {
-  if (!('Notification' in window)) {
-    return showToast('Notifications indisponibles sur ce navigateur');
-  }
-  const perm = await Notification.requestPermission();
-  if (perm !== 'granted') return showToast('Autorisez les notifications dans le navigateur');
-
-  const todayIdx = getDefaultWeekdayIndex();
-  const r = getRecipeById(state.weeklyPlan[todayIdx]);
-  const title = `Ce soir : ${r.title}`;
-  const body = `${r.activeTimeMin || r.totalTimeMin} min actif · ${r.defrostTip || 'Rien à décongeler.'}`;
-  const opts = {
-    body,
-    icon: './icons/icon-192.png',
-    badge: './icons/icon-192.png',
-    data: { url: `./index.html?tab=tonight&day=${todayIdx}` }
-  };
-
-  if (swRegistration && swRegistration.showNotification) {
-    await swRegistration.showNotification(title, opts);
-  } else {
-    new Notification(title, opts);
-  }
-  showToast('Notification envoyée');
-  renderBrief();
+  showToast('recipes.json téléchargé');
 }
 
 function resetAllLocalData() {
-  if (!confirm('Réinitialiser vos choix locaux (menu, cases cochées, préférences) ?')) return;
-  Object.values(timerIntervals).forEach(clearInterval);
-  timerIntervals = {};
-  timerState = {};
-  state = structuredClone(defaultState);
+  if (!confirm('Tout réinitialiser en local ?')) return;
+  clearInterval(timerTickHandle);
+  timerTickHandle = null;
+  state = deepClone(defaultState);
   saveState();
+  closeModal('modal-settings');
   renderAll();
-  showToast('Préférences remises à neuf');
-}
-
-function renderBrief() {
-  const el = document.getElementById('tab-brief');
-  const todayIdx = getDefaultWeekdayIndex();
-  const todayRecipe = getRecipeById(state.weeklyPlan[todayIdx]);
-
-  el.innerHTML = `
-    <div>
-      <span class="eyebrow">Chaque matin</span>
-      <h2 class="page-title">Le petit mot de ${escapeHtml(state.brief.time)}</h2>
-      <p class="page-lead">Pour savoir dès le café ce qu’on mange ce soir — et penser à sortir ce qui est au congélateur.</p>
-    </div>
-
-    <div class="brief-layout">
-      <div>
-        <label class="setting-row">
-          <div>
-            <strong style="display:block;font-size:0.96rem;">Rappel du matin</strong>
-            <span class="muted-text">Plat du soir et décongélation</span>
-          </div>
-          <input type="checkbox" ${state.brief.enabled ? 'checked' : ''} onchange="updateBriefSetting('enabled', this.checked)" />
-        </label>
-
-        <div class="setting-row">
-          <label class="field-label" style="margin:0;">Heure souhaitée</label>
-          <input type="time" class="input" style="max-width:130px;text-align:right;border-bottom:none;"
-            value="${escapeHtml(state.brief.time)}"
-            onchange="updateBriefSetting('time', this.value || '09:00')" />
-        </div>
-
-        <div class="setting-row" style="flex-wrap:wrap;">
-          <span class="field-label" style="margin:0;">Jours</span>
-          <div class="wrap-row" style="gap:16px;">
-            ${DAYS_SHORT.map((d, i) => `
-              <button type="button" class="filter-tag ${(state.brief.days || []).includes(i) ? 'active-sage' : ''}"
-                onclick="toggleBriefDay(${i})">${d}</button>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="wrap-row" style="padding-top:24px;">
-          <button type="button" class="btn-solid" onclick="testLocalNotification()">Tester la notification</button>
-          <button type="button" class="btn-outline" onclick="promptInstallPwa()">
-            ${deferredInstallPrompt ? 'Installer sur l’écran d’accueil' : 'Installer sur Android'}
-          </button>
-        </div>
-
-        <p class="muted-text" style="margin-top:20px;font-size:0.82rem;line-height:1.55;">
-          L’envoi automatique quand l’application est complètement fermée est prévu pour la prochaine version (V2), lorsque vous aurez envie de l’activer.
-        </p>
-      </div>
-
-      <div>
-        <div class="notif-preview-card">
-          ${todayRecipe && todayRecipe.image ? `<img class="notif-preview-img" src="${escapeHtml(todayRecipe.image)}" alt="${escapeHtml(todayRecipe.title)}" />` : ''}
-          <div class="notif-preview-body">
-            <span class="eyebrow">${escapeHtml(state.brief.time)} · Aujourd’hui</span>
-            <strong style="font-family:var(--serif);font-size:1.3rem;font-weight:500;line-height:1.2;">${escapeHtml(todayRecipe?.title || 'Dîner de ce soir')}</strong>
-            <p class="muted-text" style="font-size:0.88rem;line-height:1.45;">
-              ${todayRecipe?.activeTimeMin || 25} min actif · ${escapeHtml(todayRecipe?.defrostTip || 'Rien à décongeler.')}
-            </p>
-            <div style="padding-top:6px;">
-              <button type="button" class="btn-text" onclick="state.selectedDayIndex=${todayIdx};state.currentStep=0;switchTab('tonight');">
-                Ouvrir « Ce soir » →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;justify-content:flex-end;">
-      <button type="button" class="btn-text" style="font-size:0.8rem;" onclick="resetAllLocalData()">Réinitialiser mes préférences</button>
-    </div>
-  `;
+  showToast('Données réinitialisées');
 }
 
 /* ================= BOOTSTRAP ================= */
@@ -1494,7 +1950,6 @@ function renderActiveTab() {
   else if (state.activeTab === 'week') renderWeek();
   else if (state.activeTab === 'recipes') renderRecipes();
   else if (state.activeTab === 'courses') renderCourses();
-  else if (state.activeTab === 'brief') renderBrief();
 }
 
 function renderAll() {
@@ -1502,20 +1957,21 @@ function renderAll() {
   renderActiveTab();
   renderFloatingTimers();
   updateWakeLockUI();
+  startTimerTicker();
 }
 
 function applyUrlParams() {
   const params = new URLSearchParams(window.location.search);
   const tab = params.get('tab');
   const day = params.get('day');
-  if (tab && ['tonight', 'week', 'recipes', 'courses', 'brief'].includes(tab)) {
+  if (tab && ['tonight', 'week', 'recipes', 'courses'].includes(tab)) {
     state.activeTab = tab;
   }
   if (day === 'today') {
-    state.selectedDayIndex = getDefaultWeekdayIndex();
+    state.selectedDayIndex = getTodayIndex();
     state.currentStep = 0;
   } else if (day !== null && !Number.isNaN(Number(day))) {
-    state.selectedDayIndex = Math.max(0, Math.min(4, Number(day)));
+    state.selectedDayIndex = Math.max(0, Math.min(6, Number(day)));
     state.currentStep = 0;
   }
 }
@@ -1532,7 +1988,7 @@ async function loadRecipesJson() {
     baseRecipes = FALLBACK_RECIPES;
     if (notice) {
       notice.classList.remove('hidden');
-      notice.textContent = 'Aperçu local détecté : ouvrez l’adresse en ligne pour charger vos 8 recettes complètes.';
+      notice.textContent = 'Ouverture locale détectée : utilisez la version en ligne pour charger les 8 recettes.';
     }
   }
 }
@@ -1540,13 +1996,19 @@ async function loadRecipesJson() {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  if (state.activeTab === 'brief') renderBrief();
 });
 
 window.addEventListener('DOMContentLoaded', async () => {
   applyUrlParams();
   await loadRecipesJson();
   renderAll();
+  syncRunningTimers();
+
+  if (state.activeTab === 'tonight' && state.settings.autoWakeLock) {
+    wakeLockWanted = true;
+    acquireWakeLock();
+    updateWakeLockUI();
+  }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     try {
