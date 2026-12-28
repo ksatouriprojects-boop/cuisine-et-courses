@@ -1,6 +1,6 @@
 /* Service Worker — Cuisine (PWA hors-ligne + cache images) */
-const CACHE_NAME = 'cuisine-courses-v5';
-const IMAGE_CACHE = 'cuisine-images-v1';
+const CACHE_NAME = 'cuisine-courses-v6';
+const IMAGE_CACHE = 'cuisine-images-v2';
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   './',
@@ -9,6 +9,7 @@ const APP_SHELL = [
   './app.js',
   './recipes.json',
   './manifest.json',
+  './fonts/bricolage.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -39,29 +40,42 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Cache-first for external recipe images (Unsplash, etc.) so dishes stay visible offline
-  if (url.origin !== self.location.origin) {
-    if (req.destination === 'image') {
-      event.respondWith(
-        caches.open(IMAGE_CACHE).then((cache) =>
-          cache.match(req).then((cached) => {
-            if (cached) return cached;
-            return fetch(req).then((res) => {
-              if (res && (res.status === 200 || res.type === 'opaque')) {
-                cache.put(req, res.clone());
-              }
-              return res;
-            }).catch(() => cached);
-          })
-        )
-      );
-    }
+  // Photos des plats (celles de l'appli et les liens externes) : copie locale d'abord,
+  // elles ne changent pas et restent visibles hors ligne.
+  const isPhoto = url.origin === self.location.origin
+    ? url.pathname.includes('/photos/')
+    : req.destination === 'image';
+  if (isPhoto) {
+    event.respondWith(photoFirstFromCache(req));
     return;
   }
+  if (url.origin !== self.location.origin) return;
 
   // Réseau d'abord pour toute l'appli : une nouvelle version en ligne est prise en
   // compte tout de suite. Hors ligne, ou si le Wi-Fi traîne, on sert la copie locale.
   event.respondWith(networkFirst(event, req.mode === 'navigate' ? './index.html' : req));
+});
+
+async function photoFirstFromCache(req) {
+  const cache = await caches.open(IMAGE_CACHE);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+  const res = await fetch(req);
+  if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
+  return res;
+}
+
+// L'appli demande de garder ses photos pour le hors-ligne ; une par une pour ne
+// pas gêner ce qui est affiché à l'écran.
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'cache-photos') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(IMAGE_CACHE);
+    for (const url of event.data.urls) {
+      if (await cache.match(url)) continue;
+      try { await cache.add(url); } catch (e) { return; }
+    }
+  })());
 });
 
 async function networkFirst(event, cacheKey) {
