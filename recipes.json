@@ -238,7 +238,8 @@
         { "name": "Carottes bio", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
         { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
         { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
       ],
       "steps": [
         {
