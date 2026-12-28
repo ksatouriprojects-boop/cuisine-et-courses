@@ -7670,6 +7670,129 @@
           ]
         }
       ]
+    },
+    {
+      "id": "r83",
+      "image": "photos/r83.webp",
+      "photo": {"author": "Ewen Roberts", "title": "Ramen with chicken", "link": "https://www.flickr.com/photos/donabelandewen/8038234125"},
+      "title": "Ramen au poulet, bouillon miso & œuf mollet",
+      "themes": ["Cuisines du monde", "Soupes"],
+      "activeTimeMin": 25,
+      "totalTimeMin": 55,
+      "servings": "3 personnes",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "defrostTip": "Passer le poulet au frigo la veille au soir s’il est congelé.",
+      "ingredients": [
+        {"name": "Hauts de cuisse de poulet avec os", "qty": 700, "unit": "g", "store": "Costco"},
+        {"name": "Nouilles à ramen sèches", "qty": 270, "unit": "g", "store": "Dépannage"},
+        {"name": "Œufs", "qty": 3, "unit": "pièces", "store": "NaturéO"},
+        {"name": "Miso blanc ou brun", "qty": 3, "unit": "c.à.s", "store": "Dépannage"},
+        {"name": "Sauce soja", "qty": 3, "unit": "c.à.s", "store": "Dépannage"},
+        {"name": "Huile de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage"},
+        {"name": "Gingembre frais", "qty": 30, "unit": "g", "store": "NaturéO"},
+        {"name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO"},
+        {"name": "Cébettes", "qty": 4, "unit": "pièces", "store": "NaturéO"},
+        {"name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g", "store": "NaturéO"},
+        {"name": "Maïs en grains (égoutté)", "qty": 150, "unit": "g", "store": "Dépannage"}
+      ],
+      "steps": [
+        {
+          "title": "Bouillon de poulet au Ninja",
+          "bullets": [
+            "Mettre dans la cuve le poulet, la moitié du gingembre en rondelles, 1 gousse d’ail écrasée et le vert des cébettes. Verser 1,3 L d’eau, sans saler.",
+            "Lancer sous pression, puis passer à l’étape suivante pendant la cuisson."
+          ],
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "1,3 L d’eau (OBLIGATOIRE sous pression)",
+            "program": "Autocuiseur (Pressure)",
+            "tempOrPressure": "HAUTE pression (HI)",
+            "time": "15 min",
+            "releaseOrWait": "La pression met environ 10 min à monter : démarrer le minuteur quand le Ninja commence à compter. Puis décompression NATURELLE 10 min, et Quick Release avant d’ouvrir.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 900,
+            "checklist": [
+              "Curseur SmartLid poussé tout à GAUCHE",
+              "Au moins 250 ml de liquide dans la cuve",
+              "Couvercle verrouillé + joint en silicone propre en place",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Hacher les aromates au TM6",
+          "bullets": [
+            "Mettre dans le bol le reste du gingembre pelé et les 2 autres gousses d’ail."
+          ],
+          "tm6": {
+            "ingredient": "Gingembre + 2 gousses d’ail",
+            "time": "5 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V7",
+            "reverse": false,
+            "timerSec": 5,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Gobelet doseur en place"
+            ]
+          }
+        },
+        {
+          "title": "Faire revenir la base",
+          "bullets": [
+            "Racler les parois du bol et ajouter l’huile de sésame."
+          ],
+          "tm6": {
+            "ingredient": "+ 1 c.à.s d’huile de sésame",
+            "time": "3 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 180,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Gobelet doseur en place"
+            ]
+          }
+        },
+        {
+          "title": "Œufs mollets et nouilles",
+          "bullets": [
+            "Pendant la décompression, faire bouillir une casserole d’eau. Y cuire les œufs 6 min 30, puis les passer sous l’eau froide et les écaler.",
+            "Dans la même eau, cuire les nouilles selon le temps du paquet. Bien les égoutter."
+          ]
+        },
+        {
+          "title": "Finir le bouillon au TM6",
+          "bullets": [
+            "Sortir le poulet. Filtrer 1 L de bouillon et le verser dans le bol du TM6 avec le miso et la sauce soja.",
+            "Pendant ce temps, retirer la peau et les os du poulet et vérifier qu’il est cuit à cœur, puis le trancher."
+          ],
+          "tm6": {
+            "ingredient": "1 L de bouillon filtré + miso + sauce soja",
+            "time": "5 min",
+            "temp": "95 °C",
+            "speed": "V3",
+            "reverse": false,
+            "timerSec": 300,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Gobelet doseur en place"
+            ]
+          }
+        },
+        {
+          "title": "Dresser les bols",
+          "bullets": [
+            "Répartir les nouilles et les épinards dans 3 grands bols, puis verser le bouillon brûlant : il fait tomber les épinards.",
+            "Ajouter le poulet, le maïs, un œuf coupé en deux et le blanc des cébettes émincé. Goûter avant de resaler : le miso et le soja le sont déjà."
+          ]
+        }
+      ]
     }
   ]
 }
