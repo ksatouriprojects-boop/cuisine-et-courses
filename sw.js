@@ -1,6 +1,7 @@
 /* Service Worker — Cuisine (PWA hors-ligne + cache images) */
-const CACHE_NAME = 'cuisine-courses-v4';
+const CACHE_NAME = 'cuisine-courses-v5';
 const IMAGE_CACHE = 'cuisine-images-v1';
+const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   './',
   './index.html',
@@ -15,7 +16,7 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -58,48 +59,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for recipes.json
-  if (url.pathname.endsWith('/recipes.json') || url.pathname.endsWith('recipes.json')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Network-first for HTML navigation
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Cache-first for static assets
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
+  // Réseau d'abord pour toute l'appli : une nouvelle version en ligne est prise en
+  // compte tout de suite. Hors ligne, ou si le Wi-Fi traîne, on sert la copie locale.
+  event.respondWith(networkFirst(event, req.mode === 'navigate' ? './index.html' : req));
 });
+
+async function networkFirst(event, cacheKey) {
+  const cache = await caches.open(CACHE_NAME);
+  const network = fetch(event.request.mode === 'navigate' ? event.request : new Request(event.request, { cache: 'no-cache' }))
+    .then(async (res) => {
+      if (res.ok) await cache.put(cacheKey, res.clone());
+      return res;
+    });
+  event.waitUntil(network.catch(() => {}));
+
+  const cached = await cache.match(cacheKey);
+  if (!cached) return network;
+  const timeout = new Promise((resolve) => setTimeout(resolve, NETWORK_TIMEOUT_MS, cached));
+  return Promise.race([network.then((res) => (res.ok ? res : cached)).catch(() => cached), timeout]);
+}
 
 /* Web Push notification reception */
 self.addEventListener('push', (event) => {

@@ -1556,13 +1556,14 @@ body.has-step-bar .floating-timers {
 
 .editor-ing-store {
   grid-column: 1 / -1;
+  order: 1; /* sous la ligne, pour garder la croix à côté de l'ingrédient */
 }
 
 @media (min-width: 580px) {
   .editor-ing-row {
     grid-template-columns: 1.6fr 74px 80px 118px 34px;
   }
-  .editor-ing-store { grid-column: auto; }
+  .editor-ing-store { grid-column: auto; order: 0; }
 }
 
 .editor-step-card {

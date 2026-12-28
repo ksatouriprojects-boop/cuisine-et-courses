@@ -6,7 +6,7 @@ const STORAGE_KEY = 'cuisine_courses_pwa_v2';
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STORES = ['NaturéO', 'Costco', 'Picard', 'Dépannage'];
-const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'u'];
+const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'bouquet', 'u'];
 const FRIDGE_CHIPS = [
   'Potimarron', 'Poulet', 'Saumon', 'Brocoli', 'Lentilles corail',
   'Courgette', 'Cabillaud', 'Patate douce', 'Bœuf', 'Dinde', 'Épinards', 'Riz'
@@ -44,9 +44,15 @@ function getTodayIndex() {
   return d === 0 ? 6 : d - 1;
 }
 
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
 const defaultState = {
   activeTab: 'tonight',
   selectedDayIndex: getTodayIndex(),
+  lastOpenDate: '', // jour de la dernière ouverture, pour revenir sur « aujourd’hui »
   tonightView: 'step',
   currentStep: 0,
   servingsScale: 1,
@@ -59,7 +65,7 @@ const defaultState = {
   recipeSearch: '',
   recipeFilter: 'all',
   coursesFilterStore: 'all',
-  checkedIngredients: {},
+  checkedIngredients: {}, // clé -> quantité déjà achetée (true pour les anciennes données)
   checkedTonightIngs: {},
   checkedHardware: {},
   extraCourses: [], // { id, name, qty, unit, store }
@@ -113,6 +119,19 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
+// Un nouveau jour a commencé : « Ce soir » revient sur le plat du jour,
+// sauf si un minuteur tourne encore (cuisson en cours passé minuit).
+function syncTodaySelection() {
+  const today = getTodayKey();
+  if (state.lastOpenDate === today) return false;
+  if (Object.values(state.timers).some((t) => t.running && getTimerRemaining(t) > 0)) return false;
+  state.lastOpenDate = today;
+  state.selectedDayIndex = getTodayIndex();
+  state.currentStep = 0;
+  saveState();
+  return true;
+}
+
 /* ================= RECIPES DATA ================= */
 function allRecipes() {
   const baseWithOverrides = baseRecipes.map((r) => {
@@ -143,6 +162,15 @@ function isUserRecipe(id) {
 }
 
 /* ================= HELPERS ================= */
+// Minuscules, sans accents ni ligatures : « epinards » trouve « Épinards »
+function searchText(str) {
+  return String(str ?? '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -163,19 +191,21 @@ function escapeAttr(str) {
 function formatQty(num) {
   const n = Number(num);
   if (!Number.isFinite(n)) return '';
-  if (Math.abs(n - Math.round(n)) < 0.01) return String(Math.round(n));
-  return String(Math.round(n * 10) / 10).replace('.', ',');
+  const factor = Math.abs(n) < 10 ? 100 : 10;
+  return String(Math.round(n * factor) / factor).replace('.', ',');
 }
 
 function scaledQtyText(qty, unit, scale = state.servingsScale) {
-  if (qty === '' || qty === null || qty === undefined) return escapeHtml(unit || '');
+  if (qty === '' || qty === null || qty === undefined) return '';
   const n = Number(qty);
-  if (!Number.isFinite(n)) return `${escapeHtml(qty)} ${escapeHtml(unit || '')}`.trim();
+  if (!Number.isFinite(n)) return `${qty} ${unit || ''}`.trim();
   const scaled = n * scale;
   const u = (unit || '').trim();
   if (u === 'g' && scaled >= 1000) return `${formatQty(scaled / 1000)} kg`;
   if (u === 'ml' && scaled >= 1000) return `${formatQty(scaled / 1000)} L`;
-  return `${formatQty(scaled)}${u ? ' ' + u : ''}`;
+  if (!u || u === 'u') return formatQty(scaled);
+  if (u === 'pièce' || u === 'pièces') return `${formatQty(scaled)} ${scaled >= 2 ? 'pièces' : 'pièce'}`;
+  return `${formatQty(scaled)} ${u}`;
 }
 
 function formatMMSS(sec) {
@@ -235,12 +265,26 @@ async function shareOrCopy(text, title = 'Cuisine', copyMsg = 'Copié') {
 }
 
 /* ================= CHIME ================= */
+let audioCtx = null;
+
+// Les navigateurs mobiles bloquent le son tant que l'utilisateur n'a pas touché
+// la page : on prépare l'audio au premier toucher pour que la fin du minuteur sonne.
+function unlockAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+  } catch (e) {}
+}
+document.addEventListener('click', unlockAudio, true);
+
 function playChime() {
   try {
     if ('vibrate' in navigator) navigator.vibrate([220, 100, 220, 100, 300]);
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    unlockAudio();
+    const ctx = audioCtx;
+    if (!ctx) return;
     const now = ctx.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -288,6 +332,24 @@ async function releaseWakeLock() {
   wakeLockObj = null;
 }
 
+async function autoAcquireWakeLock() {
+  // Page encore masquée : la demande sera refaite au retour à l'écran
+  wakeLockWanted = (await acquireWakeLock()) || document.hidden;
+  updateWakeLockUI();
+}
+
+async function setAutoWakeLock(enabled) {
+  state.settings.autoWakeLock = enabled;
+  saveState();
+  if (enabled) {
+    if (state.activeTab === 'tonight') await autoAcquireWakeLock();
+  } else {
+    wakeLockWanted = false;
+    await releaseWakeLock();
+    updateWakeLockUI();
+  }
+}
+
 async function toggleWakeLock() {
   if (wakeLockWanted) {
     wakeLockWanted = false;
@@ -295,10 +357,9 @@ async function toggleWakeLock() {
     updateWakeLockUI();
     showToast('Veille autorisée');
   } else {
-    wakeLockWanted = true;
-    await acquireWakeLock();
+    wakeLockWanted = await acquireWakeLock();
     updateWakeLockUI();
-    showToast('Écran maintenu allumé');
+    showToast(wakeLockWanted ? 'Écran maintenu allumé' : 'Impossible de garder l’écran allumé ici');
   }
 }
 
@@ -306,6 +367,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     if (wakeLockWanted) acquireWakeLock();
     syncRunningTimers();
+    if (syncTodaySelection()) renderAll();
   }
 });
 
@@ -319,11 +381,15 @@ function getTimerRemaining(t) {
 }
 
 function ensureTimer(key, defaultSec, label, accent) {
-  if (!state.timers[key]) {
+  const known = state.timers[key];
+  // Durée modifiée dans la recette : un minuteur jamais lancé doit la suivre
+  const untouched = known && !known.running && !known.done && known.remainingSec === known.totalSec;
+  if (!known || (untouched && (known.defaultSec ?? known.totalSec) !== defaultSec)) {
     state.timers[key] = {
       key,
       label: label || 'Minuteur',
       totalSec: defaultSec,
+      defaultSec,
       remainingSec: defaultSec,
       endAt: null,
       running: false,
@@ -393,6 +459,7 @@ function resetTimer(key, defaultSec, label, accent) {
     key,
     label: label || 'Minuteur',
     totalSec: defaultSec,
+    defaultSec,
     remainingSec: defaultSec,
     endAt: null,
     running: false,
@@ -406,7 +473,14 @@ function resetTimer(key, defaultSec, label, accent) {
 }
 
 function dismissTimer(key) {
-  delete state.timers[key];
+  const t = state.timers[key];
+  if (t) {
+    // Remet aussi à zéro le minuteur affiché dans l'étape
+    const initial = t.defaultSec || t.totalSec;
+    Object.assign(t, { totalSec: initial, remainingSec: initial, endAt: null, running: false, done: false });
+    updateTimerDOM(key);
+    delete state.timers[key];
+  }
   saveState();
   renderFloatingTimers();
   startTimerTicker();
@@ -460,6 +534,16 @@ function renderFloatingTimers() {
     return;
   }
   wrap.classList.remove('hidden');
+  // Ne reconstruire les boutons que s'ils changent : sinon un appui qui tombe
+  // pendant le rafraîchissement (toutes les 500 ms) est perdu.
+  const signature = JSON.stringify(active.map((t) => [t.key, t.label, t.running, t.done]));
+  if (wrap.dataset.signature === signature && wrap.children.length === active.length) {
+    active.forEach((t, i) => {
+      wrap.children[i].querySelector('.ft-clock').textContent = formatMMSS(getTimerRemaining(t));
+    });
+    return;
+  }
+  wrap.dataset.signature = signature;
   wrap.innerHTML = active.map((t) => {
     const rem = getTimerRemaining(t);
     return `
@@ -482,15 +566,13 @@ function switchTab(tabId) {
   renderNavigation();
   renderActiveTab();
   if (tabId === 'tonight' && state.settings.autoWakeLock) {
-    wakeLockWanted = true;
-    acquireWakeLock();
-    updateWakeLockUI();
+    autoAcquireWakeLock();
   }
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function updateCoursesBadges() {
-  const count = getConsolidatedGroceries().filter((i) => !state.checkedIngredients[i.key]).length;
+  const count = getConsolidatedGroceries().filter((i) => !isCourseChecked(i)).length;
   const desktop = document.getElementById('nav-courses-badge-desktop');
   const mobile = document.getElementById('nav-courses-badge-mobile');
   if (desktop) {
@@ -564,6 +646,18 @@ function stepChange(delta) {
 }
 
 function finishMeal() {
+  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+  if (recipe) {
+    // Repartir d'une fiche vierge la prochaine fois
+    const prefix = `${recipe.id}_`;
+    [state.checkedTonightIngs, state.checkedHardware].forEach((checks) => {
+      Object.keys(checks).filter((k) => k.startsWith(prefix)).forEach((k) => delete checks[k]);
+    });
+  }
+  state.currentStep = 0;
+  saveState();
+  renderTonight();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   playChime();
   showToast('Plat terminé');
 }
@@ -936,8 +1030,8 @@ function autoProposeWeek() {
   const pool = allRecipes();
   if (!pool.length) return;
   const scored = pool.map((r) => {
-    const hay = `${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`.toLowerCase();
-    const matches = state.fridgeSelected.filter((c) => hay.includes(c.toLowerCase())).length;
+    const hay = searchText(`${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`);
+    const matches = state.fridgeSelected.filter((c) => hay.includes(searchText(c))).length;
     return { id: r.id, score: matches + (r.isFavorite ? 0.5 : 0) + Math.random() * 0.25 };
   }).sort((a, b) => b.score - a.score);
 
@@ -1064,10 +1158,10 @@ function renderWeek() {
 
 /* ================= TAB 3 : RECETTES (RECHERCHE SANS PERTE DE FOCUS) ================= */
 function getFilteredRecipes() {
-  const q = state.recipeSearch.trim().toLowerCase();
+  const q = searchText(state.recipeSearch.trim());
   return allRecipes().filter((r) => {
     if (q) {
-      const hay = `${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`.toLowerCase();
+      const hay = searchText(`${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`);
       if (!hay.includes(q)) return false;
     }
     if (state.recipeFilter === 'fast' && (r.activeTimeMin || r.totalTimeMin) > 25) return false;
@@ -1231,6 +1325,7 @@ function openRecipeDetail(id) {
 function assignRecipeToSelectedDay(recipeId, openNow) {
   const dayIdx = Number(document.getElementById('assign-day-select')?.value ?? state.selectedDayIndex);
   state.weeklyPlan[dayIdx] = recipeId;
+  if (dayIdx === state.selectedDayIndex) state.currentStep = 0;
   saveState();
   closeModal('modal-recipe-detail');
   updateCoursesBadges();
@@ -1274,6 +1369,7 @@ function resetRecipeOverride(id) {
   saveState();
   closeModal('modal-recipe-detail');
   renderActiveTab();
+  updateCoursesBadges();
   showToast('Recette d’origine rétablie');
 }
 
@@ -1373,13 +1469,18 @@ function edToggleStepDevice(idx, dev) {
 }
 
 function parseMinutesToSec(str) {
-  const m = String(str || '').match(/(\d+)\s*min/i);
-  if (m) return parseInt(m[1], 10) * 60;
-  const s = String(str || '').match(/(\d+)\s*sec/i);
-  if (s) return parseInt(s[1], 10);
-  const plain = String(str || '').match(/^(\d+)$/);
-  if (plain) return parseInt(plain[1], 10) * 60;
-  return 0;
+  const txt = String(str || '').trim().toLowerCase();
+  if (/^\d+$/.test(txt)) return parseInt(txt, 10) * 60;
+  const hours = txt.match(/(\d+)\s*h(?:eures?)?\s*(\d+)?/);
+  const min = txt.match(/(\d+)\s*min(?:utes?)?\s*(?:(\d+)\s*$)?/);
+  const sec = txt.match(/(\d+)\s*s(?:ec|econdes?)?\b/);
+  let total = 0;
+  if (hours) total += parseInt(hours[1], 10) * 3600;
+  if (min) total += parseInt(min[1], 10) * 60;
+  else if (hours && hours[2]) total += parseInt(hours[2], 10) * 60;
+  if (sec) total += parseInt(sec[1], 10);
+  else if (min && min[2]) total += parseInt(min[2], 10);
+  return total;
 }
 
 function renderRecipeEditorBody() {
@@ -1441,7 +1542,7 @@ function renderRecipeEditorBody() {
           <input class="input tabular" type="number" step="any" placeholder="Qté" value="${escapeHtml(ing.qty ?? '')}"
             oninput="editorDraft.ingredients[${i}].qty=this.value" />
           <select class="select" onchange="editorDraft.ingredients[${i}].unit=this.value">
-            ${UNITS.map((u) => `<option value="${u}" ${(ing.unit || 'g') === u ? 'selected' : ''}>${u}</option>`).join('')}
+            ${(UNITS.includes(ing.unit || 'g') ? UNITS : [...UNITS, ing.unit]).map((u) => `<option value="${escapeHtml(u)}" ${(ing.unit || 'g') === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
           </select>
           <select class="select editor-ing-store" onchange="editorDraft.ingredients[${i}].store=this.value">
             ${STORES.map((s) => `<option value="${s}" ${(ing.store || 'NaturéO') === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -1469,7 +1570,7 @@ function renderRecipeEditorBody() {
           <input class="input" type="text" placeholder="Titre de l’étape" value="${escapeHtml(s.title || '')}"
             oninput="editorDraft.steps[${idx}].title=this.value" />
           <textarea class="textarea" placeholder="Consignes (1 action par ligne)"
-            oninput="editorDraft.steps[${idx}].bullets=this.value.split('\n')">${escapeHtml((s.bullets || []).join('\n'))}</textarea>
+            oninput="editorDraft.steps[${idx}].bullets=this.value.split('\\n')">${escapeHtml((s.bullets || []).join('\n'))}</textarea>
 
           ${s.tm6 ? `
             <div class="device-card tm6" style="padding:10px;gap:8px;">
@@ -1532,7 +1633,7 @@ function saveRecipeFromEditor() {
     .filter((i) => (i.name || '').trim())
     .map((i) => ({
       name: i.name.trim(),
-      qty: i.qty === '' ? 1 : (Number(i.qty) || 1),
+      qty: Number(i.qty) || '', // sans quantité : « sel », « poivre »…
       unit: i.unit || 'u',
       store: STORES.includes(i.store) ? i.store : 'NaturéO'
     }));
@@ -1540,10 +1641,11 @@ function saveRecipeFromEditor() {
   const cleanSteps = editorDraft.steps
     .map((s) => ({
       ...s,
-      title: (s.title || 'Étape').trim(),
+      title: (s.title || '').trim(),
       bullets: (s.bullets || []).map((b) => String(b).trim()).filter(Boolean)
     }))
-    .filter((s) => s.title || s.bullets.length || s.tm6 || s.ninja);
+    .filter((s) => s.title || s.bullets.length || s.tm6 || s.ninja)
+    .map((s) => ({ ...s, title: s.title || 'Étape' }));
 
   const payload = {
     title,
@@ -1592,6 +1694,22 @@ function normalizeNameKey(name) {
     .replace(/s\b/g, '');
 }
 
+// Déjà acheté, et en quantité suffisante pour le menu actuel
+function isCourseChecked(item) {
+  const bought = state.checkedIngredients[item.key];
+  if (typeof bought === 'number') return item.qty <= bought + 0.001;
+  return !!bought;
+}
+
+// « 2 paquets » → 2 + paquets ; « 1,5 » → 1.5 ; « 500g » → 500 + g
+function parseQtyInput(str) {
+  const txt = String(str || '').trim();
+  if (!txt) return { qty: 1, unit: 'u' };
+  const m = txt.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!m) return { qty: '', unit: '', note: txt };
+  return { qty: Number(m[1].replace(',', '.')), unit: m[2] || 'u' };
+}
+
 function getConsolidatedGroceries() {
   const map = new Map();
 
@@ -1601,13 +1719,13 @@ function getConsolidatedGroceries() {
     r.ingredients.forEach((ing) => {
       const unitRaw = (ing.unit || '').trim().toLowerCase();
       // Normalize g/kg and ml/L for merging
-      let qty = Number(ing.qty) || 1;
+      let qty = Number(ing.qty) || 0; // 0 = sans quantité précisée
       let unit = ing.unit || '';
       let unitKey = unitRaw;
       if (unitRaw === 'kg') { qty *= 1000; unit = 'g'; unitKey = 'g'; }
       else if (unitRaw === 'l') { qty *= 1000; unit = 'ml'; unitKey = 'ml'; }
       else if (unitRaw === 'cl') { qty *= 10; unit = 'ml'; unitKey = 'ml'; }
-      else if (unitRaw === 'pièces') { unit = 'pièce'; unitKey = 'piece'; }
+      else if (unitRaw === 'pièce' || unitRaw === 'pièces') { unit = 'pièce'; unitKey = 'piece'; }
 
       const key = `${normalizeNameKey(ing.name)}__${unitKey}`;
       if (!map.has(key)) {
@@ -1633,8 +1751,8 @@ function getConsolidatedGroceries() {
     map.set(extraId, {
       key: extraId,
       extraId: ex.id,
-      name: ex.name,
-      qty: Number(ex.qty) || 1,
+      name: ex.note ? `${ex.name} (${ex.note})` : ex.name,
+      qty: Number(ex.qty) || 0,
       unit: ex.unit || 'u',
       store: STORES.includes(ex.store) ? ex.store : 'Dépannage',
       days: ['Ajout'],
@@ -1646,11 +1764,14 @@ function getConsolidatedGroceries() {
 }
 
 function toggleCourseCheck(key, inputEl) {
-  state.checkedIngredients[key] = !state.checkedIngredients[key];
+  const item = getConsolidatedGroceries().find((i) => i.key === key);
+  const nowChecked = item ? !isCourseChecked(item) : false;
+  if (nowChecked) state.checkedIngredients[key] = item.qty || true;
+  else delete state.checkedIngredients[key];
   saveState();
   if (inputEl) {
     const nameEl = inputEl.parentElement.querySelector('.ing-name');
-    if (nameEl) nameEl.classList.toggle('done', !!state.checkedIngredients[key]);
+    if (nameEl) nameEl.classList.toggle('done', nowChecked);
     updateCoursesProgressOnly();
     updateCoursesBadges();
   } else {
@@ -1662,7 +1783,7 @@ function toggleCourseCheck(key, inputEl) {
 function updateCoursesProgressOnly() {
   const items = getConsolidatedGroceries();
   const total = items.length;
-  const done = items.filter((i) => state.checkedIngredients[i.key]).length;
+  const done = items.filter((i) => isCourseChecked(i)).length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const fill = document.getElementById('courses-progress-fill');
   const label = document.getElementById('courses-progress-label');
@@ -1701,24 +1822,23 @@ function addExtraCourse() {
   const store = document.getElementById('extra-course-store')?.value || 'Dépannage';
   const name = (inp?.value || '').trim();
   if (!name) return;
-  const qtyVal = (qtyInp?.value || '').trim();
   state.extraCourses.push({
     id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     name,
-    qty: Number(qtyVal) || 1,
-    unit: qtyVal && Number.isNaN(Number(qtyVal)) ? qtyVal : 'u',
+    ...parseQtyInput(qtyInp?.value),
     store
   });
-  inp.value = '';
-  if (qtyInp) qtyInp.value = '';
   saveState();
   renderCourses();
+  // Garder le magasin choisi et le clavier ouvert pour enchaîner les ajouts
+  document.getElementById('extra-course-store').value = store;
+  document.getElementById('extra-course-name').focus();
   updateCoursesBadges();
   showToast(`${name} ajouté`);
 }
 
 function shareGroceryList(onlyStore = null) {
-  const items = getConsolidatedGroceries().filter((i) => !state.checkedIngredients[i.key]);
+  const items = getConsolidatedGroceries().filter((i) => !isCourseChecked(i));
   const stores = onlyStore ? [onlyStore] : STORES;
   const lines = [onlyStore ? onlyStore.toUpperCase() : 'LISTE DE COURSES'];
   let count = 0;
@@ -1729,7 +1849,7 @@ function shareGroceryList(onlyStore = null) {
     if (!onlyStore) lines.push('', `${st}`);
     stItems.forEach((i) => {
       count++;
-      const q = scaledQtyText(i.qty, i.unit, 1);
+      const q = scaledQtyText(i.qty || '', i.unit, 1);
       lines.push(`- ${i.name}${q ? ` (${q})` : ''}`);
     });
   });
@@ -1742,7 +1862,7 @@ function renderCourses() {
   const el = document.getElementById('tab-courses');
   const items = getConsolidatedGroceries();
   const total = items.length;
-  const done = items.filter((i) => state.checkedIngredients[i.key]).length;
+  const done = items.filter((i) => isCourseChecked(i)).length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
   const storePills = ['all', ...STORES].map((st) => {
@@ -1767,7 +1887,7 @@ function renderCourses() {
         </div>
         <div>
           ${stItems.map((item) => {
-            const checked = !!state.checkedIngredients[item.key];
+            const checked = isCourseChecked(item);
             return `
               <div class="ing-row">
                 <label class="ing-check">
@@ -1778,7 +1898,7 @@ function renderCourses() {
                   </div>
                 </label>
                 <div class="row" style="gap:6px;">
-                  <span class="ing-qty">${escapeHtml(scaledQtyText(item.qty, item.unit, 1))}</span>
+                  <span class="ing-qty">${escapeHtml(scaledQtyText(item.qty || '', item.unit, 1))}</span>
                   ${item.isExtra && item.extraId ? `<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:0.82rem;" onclick="removeExtraCourse('${escapeAttr(item.extraId)}')" aria-label="Supprimer">✕</button>` : ''}
                 </div>
               </div>
@@ -1852,7 +1972,7 @@ function openSettingsModal() {
           <span class="muted">Empêche la veille sur l’onglet « Ce soir »</span>
         </div>
         <input type="checkbox" ${state.settings.autoWakeLock ? 'checked' : ''}
-          onchange="state.settings.autoWakeLock=this.checked;saveState();" />
+          onchange="setAutoWakeLock(this.checked)" />
       </label>
 
       <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px;">
@@ -1879,7 +1999,7 @@ function openSettingsModal() {
       <div class="setting-row">
         <div>
           <strong style="display:block;color:var(--danger);">Réinitialiser</strong>
-          <span class="muted">Efface le menu, les cases cochées et les ajouts locaux</span>
+          <span class="muted">Efface vos recettes ajoutées ou modifiées, le menu et les courses</span>
         </div>
         <button type="button" class="btn btn-sm btn-danger" onclick="resetAllLocalData()">Réinitialiser</button>
       </div>
@@ -1934,7 +2054,7 @@ function downloadRecipesJson() {
 }
 
 function resetAllLocalData() {
-  if (!confirm('Tout réinitialiser en local ?')) return;
+  if (!confirm('Tout effacer sur cet appareil ? Vos recettes ajoutées ou modifiées, le menu et les courses seront perdus. Pensez à exporter vos recettes avant.')) return;
   clearInterval(timerTickHandle);
   timerTickHandle = null;
   state = deepClone(defaultState);
@@ -1999,15 +2119,14 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 window.addEventListener('DOMContentLoaded', async () => {
+  syncTodaySelection();
   applyUrlParams();
   await loadRecipesJson();
   renderAll();
   syncRunningTimers();
 
   if (state.activeTab === 'tonight' && state.settings.autoWakeLock) {
-    wakeLockWanted = true;
-    acquireWakeLock();
-    updateWakeLockUI();
+    autoAcquireWakeLock();
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
