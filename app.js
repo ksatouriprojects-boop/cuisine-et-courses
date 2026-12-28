@@ -6,7 +6,7 @@ const STORAGE_KEY = 'cuisine_courses_pwa_v2';
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STORES = ['NaturéO', 'Costco', 'Picard', 'Dépannage'];
-const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'bouquet', 'u'];
+const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'bouquet', 'tranches', 'u'];
 const FRIDGE_CHIPS = [
   'Potimarron', 'Poulet', 'Saumon', 'Brocoli', 'Lentilles corail',
   'Courgette', 'Cabillaud', 'Patate douce', 'Bœuf', 'Dinde', 'Épinards', 'Riz'
@@ -32,7 +32,7 @@ const FALLBACK_RECIPES = [
     ],
     steps: [
       {
-        title: 'Ouvrir en ligne pour charger vos 8 recettes',
+        title: 'Ouvrir en ligne pour charger vos recettes',
         bullets: ['Le fichier recipes.json complet n’est pas accessible depuis un dossier local (file://).']
       }
     ]
@@ -206,6 +206,13 @@ function scaledQtyText(qty, unit, scale = state.servingsScale) {
   if (!u || u === 'u') return formatQty(scaled);
   if (u === 'pièce' || u === 'pièces') return `${formatQty(scaled)} ${scaled >= 2 ? 'pièces' : 'pièce'}`;
   return `${formatQty(scaled)} ${u}`;
+}
+
+// Les plats qui mijotent annoncent aussi leur durée totale
+function timeLabel(r) {
+  const active = r.activeTimeMin || r.totalTimeMin;
+  const total = r.totalTimeMin || active;
+  return total - active >= 10 ? `${active} min actif · ${total} min en tout` : `${active} min actif`;
 }
 
 function formatMMSS(sec) {
@@ -994,7 +1001,7 @@ function renderTonight() {
         <div class="dish-banner-thumb">${renderPhoto(recipe, dayName)}</div>
         <div style="min-width:0;">
           <div class="row-wrap" style="gap:6px;margin-bottom:4px;">
-            <span class="tag tag-neutral tabular">${recipe.activeTimeMin || recipe.totalTimeMin} min actif</span>
+            <span class="tag tag-neutral tabular">${timeLabel(recipe)}</span>
             ${recipe.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}
             ${recipe.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}
           </div>
@@ -1049,7 +1056,7 @@ function shareWeeklyMenu() {
   const lines = ['MENU DE LA SEMAINE'];
   DAYS.forEach((d, idx) => {
     const r = getRecipeById(state.weeklyPlan[idx]);
-    lines.push(`• ${d} : ${r ? `${r.title} (${r.activeTimeMin || r.totalTimeMin} min)` : 'Restes / Libre'}`);
+    lines.push(`• ${d} : ${r ? `${r.title} (${timeLabel(r)})` : 'Restes / Libre'}`);
   });
   shareOrCopy(lines.join('\n'), 'Menu de la semaine', 'Menu copié');
 }
@@ -1074,7 +1081,7 @@ function openMealPicker(dayIdx) {
         <div class="picker-thumb">${renderPhoto(r)}</div>
         <div style="min-width:0;">
           <strong style="display:block;font-size:0.95rem;">${escapeHtml(r.title)}</strong>
-          <span class="muted tabular">${r.activeTimeMin || r.totalTimeMin} min · ${r.devices.join(' + ')}</span>
+          <span class="muted tabular">${timeLabel(r)} · ${r.devices.join(' + ')}</span>
         </div>
         <span class="tag ${currentId === r.id ? 'tag-tm6' : 'tag-neutral'}">${currentId === r.id ? 'Choisi' : 'Choisir'}</span>
       </button>
@@ -1137,7 +1144,7 @@ function renderWeek() {
               <div class="week-day">${day}${isToday ? ' · Aujourd’hui' : ''}</div>
               <div class="week-title">${r ? escapeHtml(r.title) : 'Restes / Libre'}</div>
               <div class="week-meta tabular">
-                ${r ? `${r.activeTimeMin || r.totalTimeMin} min · ${r.devices.join(' + ')}` : 'Aucun plat prévu'}
+                ${r ? `${timeLabel(r)} · ${r.devices.join(' + ')}` : 'Aucun plat prévu'}
               </div>
             </div>
             <div class="row" style="gap:6px;">
@@ -1164,7 +1171,7 @@ function getFilteredRecipes() {
       const hay = searchText(`${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`);
       if (!hay.includes(q)) return false;
     }
-    if (state.recipeFilter === 'fast' && (r.activeTimeMin || r.totalTimeMin) > 25) return false;
+    if (state.recipeFilter === 'fast' && (r.totalTimeMin || r.activeTimeMin) > 25) return false;
     if (state.recipeFilter === 'both' && r.devices.length < 2) return false;
     if (state.recipeFilter === 'tm6' && !(r.devices.length === 1 && r.devices[0] === 'TM6')) return false;
     if (state.recipeFilter === 'ninja' && !(r.devices.length === 1 && r.devices[0] === 'OL750EU')) return false;
@@ -1199,7 +1206,7 @@ function renderRecipesGridOnly() {
         </div>
         <div class="recipe-card-foot">
           <div class="row-wrap" style="gap:4px;">
-            <span class="tag tag-neutral tabular">${r.activeTimeMin || r.totalTimeMin} min</span>
+            <span class="tag tag-neutral tabular">${timeLabel(r)}</span>
             ${r.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}
             ${r.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}
           </div>
@@ -1262,7 +1269,7 @@ function renderRecipes() {
 function openRecipeDetail(id) {
   const r = getRecipeById(id);
   if (!r) return;
-  document.getElementById('detail-kicker').textContent = `${r.activeTimeMin || r.totalTimeMin} min actif · ${r.devices.join(' + ')}`;
+  document.getElementById('detail-kicker').textContent = `${timeLabel(r)} · ${r.devices.join(' + ')}`;
   document.getElementById('detail-title').textContent = r.title;
 
   const isUser = isUserRecipe(r.id);
@@ -2027,7 +2034,7 @@ async function testLocalNotification() {
   const todayIdx = getTodayIndex();
   const r = getRecipeById(state.weeklyPlan[todayIdx]);
   const title = r ? `Ce soir : ${r.title}` : 'Cuisine : rien de prévu ce soir';
-  const body = r ? `${r.activeTimeMin || r.totalTimeMin} min · ${r.defrostTip || 'Rien à décongeler.'}` : 'Choisissez un plat dans la semaine.';
+  const body = r ? `${timeLabel(r)} · ${r.defrostTip || 'Rien à décongeler.'}` : 'Choisissez un plat dans la semaine.';
   const opts = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: `./index.html?tab=tonight&day=${todayIdx}` } };
 
   if (swRegistration && swRegistration.showNotification) await swRegistration.showNotification(title, opts);
@@ -2108,7 +2115,7 @@ async function loadRecipesJson() {
     baseRecipes = FALLBACK_RECIPES;
     if (notice) {
       notice.classList.remove('hidden');
-      notice.textContent = 'Ouverture locale détectée : utilisez la version en ligne pour charger les 8 recettes.';
+      notice.textContent = 'Ouverture locale détectée : utilisez la version en ligne pour charger toutes les recettes.';
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "devices": {
     "tm6": {
       "label": "Thermomix TM6",
@@ -776,6 +776,1140 @@
           "bullets": [
             "Enrober les tagliatelles chaudes de pesto doux et ajouter les courgettes rôties."
           ]
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "title": "Velouté carottes, lentilles corail & coco",
+      "activeTimeMin": 10,
+      "totalTimeMin": 30,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Rien à décongeler : légumes frais et placards.",
+      "toddlerNote": "Prélever le bol enfant avant de saler, laisser tiédir et vérifier la température.",
+      "tags": ["Hiver", "Végé", "Sans lactose", "TM6 seul"],
+      "ingredients": [
+        { "name": "Carottes bio", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Lentilles corail", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Pain complet", "qty": 4, "unit": "tranches", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Hacher et faire revenir l’oignon",
+          "bullets": [
+            "Éplucher l’oignon et les carottes. Couper les carottes en rondelles de 1 cm. Rincer les lentilles à l’eau froide.",
+            "Hacher l’oignon coupé en 2 : 5 sec / V5. Racler les parois, ajouter l’huile et le curry, puis lancer la cuisson."
+          ],
+          "tm6": {
+            "ingredient": "1 oignon haché + 1 c.à.s huile + 1 c.à.c curry",
+            "time": "3 min",
+            "temp": "120 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 180,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Parois raclées avec la spatule"
+            ]
+          }
+        },
+        {
+          "title": "Cuire carottes et lentilles",
+          "bullets": [
+            "Ajouter les carottes, les lentilles rincées et 700 ml d’eau.",
+            "Poser le panier cuisson sur le couvercle à la place du gobelet : les lentilles moussent."
+          ],
+          "tm6": {
+            "ingredient": "Carottes + lentilles + 700 ml eau",
+            "time": "20 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1200,
+            "checklist": [
+              "Panier cuisson posé sur le couvercle (évite les projections)"
+            ]
+          }
+        },
+        {
+          "title": "Mixer avec le lait de coco",
+          "bullets": [
+            "Vérifier que les carottes s’écrasent facilement, ajouter le lait de coco et mixer."
+          ],
+          "tm6": {
+            "ingredient": "Contenu du bol + 200 ml lait de coco",
+            "time": "1 min",
+            "temp": "— (sans chauffe)",
+            "speed": "V10 (monter progressivement)",
+            "reverse": false,
+            "timerSec": 60,
+            "checklist": [
+              "Gobelet doseur bien enfoncé (contenu chaud !)",
+              "Monter en vitesse progressivement"
+            ]
+          },
+          "toddlerTip": "Prélever le bol enfant AVANT de saler."
+        },
+        {
+          "title": "Servir chaud",
+          "bullets": [
+            "Saler et poivrer les bols des adultes, servir avec les tranches de pain grillées."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "title": "Risotto aux poireaux & saumon",
+      "activeTimeMin": 20,
+      "totalTimeMin": 35,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer les pavés de saumon du congélateur au frigo dès ce matin.",
+      "toddlerNote": "Émietter le saumon aux doigts pour retirer toutes les arêtes, puis le mélanger au risotto.",
+      "tags": ["Hiver", "Poisson", "Sans lactose", "Combi-vapeur"],
+      "ingredients": [
+        { "name": "Riz à risotto (arborio)", "qty": 240, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Poireaux", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 660, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "store": "Picard", "aisle": "Surgelés" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" }
+      ],
+      "steps": [
+        {
+          "title": "Fondre les poireaux",
+          "bullets": [
+            "Laver soigneusement les poireaux et les couper en fines rondelles. Hacher l’oignon au TM6 : 5 sec / V5.",
+            "Ajouter les poireaux et 2 c. à s. d’huile, puis lancer la cuisson."
+          ],
+          "tm6": {
+            "ingredient": "1 oignon haché + 2 poireaux + 2 c.à.s huile",
+            "time": "6 min",
+            "temp": "120 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 360,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Bouton SENS INVERSE ↺ activé"
+            ]
+          }
+        },
+        {
+          "title": "Nacrer le riz",
+          "bullets": [
+            "Ajouter le riz dans le bol et le faire revenir.",
+            "Pendant ce temps, badigeonner les pavés de saumon avec le reste d’huile."
+          ],
+          "tm6": {
+            "ingredient": "240 g riz à risotto",
+            "time": "3 min",
+            "temp": "120 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 180,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé"
+            ]
+          }
+        },
+        {
+          "title": "Lancer le saumon, puis le risotto",
+          "bullets": [
+            "Dans l’OL750EU : verser 65 ml d’eau, poser la grille en position HAUTE et déposer le saumon. Lancer.",
+            "Dans le TM6 : ajouter le bouillon (chauffé à la bouilloire ou à la casserole), racler le fond avec la spatule, puis lancer la cuisson."
+          ],
+          "tm6": {
+            "ingredient": "Riz + poireaux + 660 ml bouillon chaud",
+            "time": "13 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 780,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé",
+              "Panier cuisson sur le couvercle à la place du gobelet",
+              "Adapter au temps indiqué sur le paquet de riz"
+            ]
+          },
+          "ninja": {
+            "slider": "center",
+            "sliderLabel": "Centre — Combi-vapeur (COMBI-STEAM)",
+            "accessory": "Cuve 7,5 L + grille réversible (position HAUTE)",
+            "liquid": "65 ml d’eau au fond de la cuve",
+            "program": "Frire & vapeur (Steam Air Fry)",
+            "tempOrPressure": "225 °C",
+            "time": "8 min",
+            "releaseOrWait": "La vapeur met 8 à 15 min à se former avant le décompte : démarrer le minuteur quand le Ninja commence à compter. À la fin, ouvrir doucement, visage en retrait.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 480,
+            "checklist": [
+              "65 ml d’eau dans la cuve",
+              "Grille réversible en position HAUTE",
+              "Curseur SmartLid au CENTRE",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Vérifier et servir",
+          "bullets": [
+            "Laisser reposer le risotto 1 min dans le bol. Il doit rester souple : ajouter un trait d’eau chaude si besoin.",
+            "Vérifier que le saumon est opaque et se détache en flocons. Servir avec un filet de citron pour les adultes."
+          ],
+          "toddlerTip": "Prélever la part enfant avant de saler. Émietter le saumon aux doigts, sans arêtes ni peau."
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "title": "Cabillaud doré & écrasé carottes-pommes de terre",
+      "activeTimeMin": 15,
+      "totalTimeMin": 40,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer le cabillaud Picard du congélateur au frigo dès ce matin.",
+      "toddlerNote": "Émietter le poisson aux doigts pour retirer toutes les arêtes. Écrasé nature, sans sel.",
+      "tags": ["Hiver", "Poisson", "Sans lactose", "Combi-vapeur"],
+      "ingredients": [
+        { "name": "Pavés de cabillaud", "qty": 3, "unit": "pièces", "store": "Picard", "aisle": "Surgelés" },
+        { "name": "Carottes bio", "qty": 300, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer légumes et poisson",
+          "bullets": [
+            "Éplucher les pommes de terre et les carottes. Couper les pommes de terre en dés de 2 cm et les carottes en rondelles de 5 mm.",
+            "Éponger le cabillaud, le badigeonner avec 1 c. à s. d’huile et les herbes."
+          ]
+        },
+        {
+          "title": "Vapeur au TM6",
+          "bullets": [
+            "Mettre 700 g d’eau dans le bol, répartir les légumes dans le Varoma en laissant passer la vapeur.",
+            "Attendre environ 10 min avant de lancer le poisson à l’étape suivante."
+          ],
+          "tm6": {
+            "ingredient": "700 g eau (bol) + carottes & pommes de terre (Varoma)",
+            "time": "28 min",
+            "temp": "Varoma",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1680,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "700 g d’eau dans le bol",
+              "Varoma bien calé, SANS gobelet doseur"
+            ]
+          }
+        },
+        {
+          "title": "Cuire le cabillaud à l’OL750EU",
+          "bullets": [
+            "Verser 125 ml d’eau dans la cuve, poser la grille en position HAUTE et déposer le cabillaud."
+          ],
+          "ninja": {
+            "slider": "center",
+            "sliderLabel": "Centre — Combi-vapeur (COMBI-STEAM)",
+            "accessory": "Cuve 7,5 L + grille réversible (position HAUTE)",
+            "liquid": "125 ml d’eau au fond de la cuve",
+            "program": "Frire & vapeur (Steam Air Fry)",
+            "tempOrPressure": "225 °C",
+            "time": "10 min",
+            "releaseOrWait": "La vapeur met 8 à 15 min à se former avant le décompte : démarrer le minuteur quand le Ninja commence à compter. À la fin, ouvrir doucement, visage en retrait.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 600,
+            "checklist": [
+              "125 ml d’eau dans la cuve",
+              "Grille réversible en position HAUTE",
+              "Curseur SmartLid au CENTRE",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Écraser les légumes et servir",
+          "bullets": [
+            "Vérifier que les légumes sont tendres. Vider le bol en gardant 3 c. à s. d’eau.",
+            "Mettre les légumes, 2 c. à s. d’huile et l’eau gardée dans le bol, puis écraser. Le poisson est cuit quand il est opaque et s’effeuille. Servir avec un filet de citron."
+          ],
+          "tm6": {
+            "ingredient": "Légumes cuits + 2 c.à.s huile + 3 c.à.s eau",
+            "time": "10 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V4",
+            "reverse": false,
+            "timerSec": 10,
+            "checklist": [
+              "Gobelet doseur bien enfoncé (contenu chaud !)",
+              "Monter en vitesse progressivement"
+            ]
+          },
+          "toddlerTip": "Prélever l’écrasé avant de saler. Vérifier chaque morceau de poisson aux doigts contre les arêtes."
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "title": "Bœuf-carottes fondant (Autocuiseur)",
+      "activeTimeMin": 20,
+      "totalTimeMin": 65,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer le bœuf au frigo la veille au soir s’il est congelé.",
+      "toddlerNote": "Effilocher la viande très finement et écraser les carottes à la fourchette.",
+      "tags": ["Hiver", "Week-end", "Sans lactose", "Ninja seul"],
+      "ingredients": [
+        { "name": "Bœuf à braiser en morceaux", "qty": 600, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Carottes bio", "qty": 500, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 300, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 300, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Concentré de tomate sans sucre ajouté", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Dorer la viande (couvercle ouvert)",
+          "bullets": [
+            "Couper le bœuf en cubes de 3 cm et émincer l’oignon.",
+            "Faire dorer la viande et l’oignon dans l’huile, directement dans la cuve."
+          ],
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "1 c.à.s d’huile d’olive",
+            "program": "Saisir / faire sauter (Sear/Sauté)",
+            "tempOrPressure": "Niveau MD (moyen)",
+            "time": "8 min",
+            "releaseOrWait": "Couvercle ouvert tout le long, remuer avec une spatule en silicone.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 480,
+            "checklist": [
+              "Curseur SmartLid à DROITE",
+              "Cuve 7,5 L sans panier",
+              "Couvercle laissé OUVERT"
+            ]
+          }
+        },
+        {
+          "title": "Cuisson sous pression (AUTOCUISEUR)",
+          "bullets": [
+            "Verser le bouillon et bien gratter le fond de la cuve. Ajouter les herbes, les carottes en gros tronçons de 4 cm et les pommes de terre entières si petites, sinon coupées en 2.",
+            "Poser le concentré de tomate sur le dessus sans mélanger, fermer le couvercle et pousser le curseur tout à GAUCHE."
+          ],
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "300 ml de bouillon (OBLIGATOIRE sous pression)",
+            "program": "Autocuiseur (Pressure)",
+            "tempOrPressure": "HAUTE pression (HI)",
+            "time": "25 min",
+            "releaseOrWait": "La pression met environ 10 min à monter : démarrer le minuteur quand le Ninja commence à compter. Puis décompression NATURELLE 10 min avant le Quick Release.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 1500,
+            "checklist": [
+              "Curseur SmartLid poussé tout à GAUCHE",
+              "Au moins 250 ml de liquide dans la cuve",
+              "Couvercle verrouillé + joint en silicone propre en place",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Décompression",
+          "bullets": [
+            "Attendre 10 min sans rien toucher, puis libérer le reste de vapeur (Quick Release) jusqu’au déverrouillage du couvercle."
+          ],
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur",
+            "accessory": "Cuve 7,5 L seule",
+            "liquid": "Ne jamais forcer l’ouverture du couvercle",
+            "program": "Repos / Décompression naturelle",
+            "tempOrPressure": "—",
+            "time": "10 min",
+            "releaseOrWait": "À la fin des 10 min : déclencher le Quick Release jusqu’à ce qu’il n’y ait plus de vapeur.",
+            "probeNote": "Garder les mains et le visage éloignés de la sortie de vapeur.",
+            "timerSec": 600,
+            "checklist": [
+              "Attendre les 10 min complètes",
+              "Finir par Quick Release avant d’ouvrir"
+            ]
+          }
+        },
+        {
+          "title": "Servir",
+          "bullets": [
+            "La viande doit se défaire à la fourchette. Sinon, remettre 5 min sous pression.",
+            "Mélanger délicatement, saler et poivrer les assiettes des adultes."
+          ],
+          "toddlerTip": "Prélever la part enfant avant de saler et effilocher la viande très finement."
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "title": "Chili doux bœuf & haricots rouges",
+      "activeTimeMin": 15,
+      "totalTimeMin": 40,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer le bœuf haché au frigo ce matin s’il est congelé.",
+      "toddlerNote": "Chili non piquant. Écraser les haricots à la fourchette et vérifier que la viande est bien cuite.",
+      "tags": ["Hiver", "Sans lactose", "Autocuiseur"],
+      "ingredients": [
+        { "name": "Bœuf haché 5%", "qty": 400, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Haricots rouges cuits (égouttés)", "qty": 250, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Dorer la viande (couvercle ouvert)",
+          "bullets": [
+            "Émincer l’oignon. Le faire revenir dans la cuve avec l’huile, puis ajouter le bœuf haché et les épices.",
+            "Émietter la viande jusqu’à ce qu’il n’y ait plus de rosé."
+          ],
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "1 c.à.s d’huile d’olive",
+            "program": "Saisir / faire sauter (Sear/Sauté)",
+            "tempOrPressure": "Niveau MD (moyen)",
+            "time": "7 min",
+            "releaseOrWait": "Couvercle ouvert tout le long, remuer avec une spatule en silicone.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 420,
+            "checklist": [
+              "Curseur SmartLid à DROITE",
+              "Cuve 7,5 L sans panier",
+              "Couvercle laissé OUVERT"
+            ]
+          }
+        },
+        {
+          "title": "Riz au TM6 + chili sous pression",
+          "bullets": [
+            "Dans le TM6 : mettre 1 L d’eau dans le bol et 200 g de riz rincé dans le panier cuisson.",
+            "Dans l’OL750EU : verser 250 ml d’eau et bien gratter le fond. Ajouter les haricots rincés, puis les tomates sur le dessus SANS mélanger (elles accrochent au fond sinon). Curseur tout à GAUCHE."
+          ],
+          "tm6": {
+            "ingredient": "1 L eau (bol) + 200 g riz basmati (panier cuisson)",
+            "time": "18 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1080,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Riz bien rincé dans le panier cuisson",
+              "Gobelet doseur en place"
+            ]
+          },
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "250 ml d’eau (OBLIGATOIRE sous pression) + tomates",
+            "program": "Autocuiseur (Pressure)",
+            "tempOrPressure": "HAUTE pression (HI)",
+            "time": "5 min",
+            "releaseOrWait": "La pression met environ 10 min à monter : démarrer le minuteur quand le Ninja commence à compter. Puis Quick Release, mains et visage éloignés de la vapeur.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 300,
+            "checklist": [
+              "Curseur SmartLid poussé tout à GAUCHE",
+              "Au moins 250 ml de liquide dans la cuve",
+              "Couvercle verrouillé + joint en silicone propre en place",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Épaissir et servir",
+          "bullets": [
+            "Mélanger le chili. S’il est trop liquide, le laisser réduire 5 min couvercle ouvert en mode Saisir (curseur à DROITE).",
+            "Égrener le riz et servir. Ajouter sel et piment dans les assiettes des adultes."
+          ],
+          "toddlerTip": "Prélever la part enfant avant sel et piment, et écraser les haricots."
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "title": "Pilons de poulet croustillants & purée de butternut",
+      "activeTimeMin": 15,
+      "totalTimeMin": 45,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer les pilons au frigo la veille au soir s’ils sont congelés.",
+      "toddlerNote": "Détacher la chair de l’os, retirer la peau, le cartilage et les petits os, puis couper en petits morceaux.",
+      "tags": ["Hiver", "Sans lactose", "Combi-vapeur"],
+      "ingredients": [
+        { "name": "Pilons de poulet", "qty": 900, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Courge butternut", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 200, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer",
+          "bullets": [
+            "Éponger les pilons et les enrober avec 2 c. à s. d’huile, le paprika et les herbes.",
+            "Éplucher la butternut et les pommes de terre, puis les couper en dés de 2 cm."
+          ]
+        },
+        {
+          "title": "Pilons à l’OL750EU + légumes au Varoma",
+          "bullets": [
+            "Dans l’OL750EU : verser 125 ml d’eau, poser le panier Crousti et y répartir les pilons sans les tasser.",
+            "Dans le TM6 : mettre 700 g d’eau dans le bol et les légumes dans le Varoma."
+          ],
+          "tm6": {
+            "ingredient": "700 g eau (bol) + butternut & pommes de terre (Varoma)",
+            "time": "25 min",
+            "temp": "Varoma",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1500,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "700 g d’eau dans le bol",
+              "Varoma bien calé, SANS gobelet doseur"
+            ]
+          },
+          "ninja": {
+            "slider": "center",
+            "sliderLabel": "Centre — Combi-vapeur (COMBI-STEAM)",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "125 ml d’eau au fond de la cuve (sous le panier)",
+            "program": "Frire & vapeur (Steam Air Fry)",
+            "tempOrPressure": "210 °C",
+            "time": "28 min",
+            "releaseOrWait": "La vapeur met 8 à 15 min à se former avant le décompte : démarrer le minuteur quand le Ninja commence à compter. À la fin, ouvrir doucement, visage en retrait.",
+            "probeNote": "Option : piquer la sonde dans la chair la plus épaisse sans toucher l’os. Il faut au moins 74 °C.",
+            "timerSec": 1680,
+            "checklist": [
+              "125 ml d’eau dans la cuve",
+              "Panier Crousti 4,7 L bien en place",
+              "Curseur SmartLid au CENTRE",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Mixer la purée",
+          "bullets": [
+            "Vider le bol en gardant un peu d’eau. Mixer les légumes avec 1 c. à s. d’huile, et ajouter de l’eau cuillère par cuillère si besoin."
+          ],
+          "tm6": {
+            "ingredient": "Légumes cuits + 1 c.à.s huile",
+            "time": "20 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V5",
+            "reverse": false,
+            "timerSec": 20,
+            "checklist": [
+              "Gobelet doseur bien enfoncé (contenu chaud !)",
+              "Monter en vitesse progressivement"
+            ]
+          },
+          "toddlerTip": "Prélever la purée avant de saler."
+        },
+        {
+          "title": "Vérifier et servir",
+          "bullets": [
+            "Le poulet est cuit quand le jus est clair et que la chair se détache de l’os (74 °C à cœur). Sinon, prolonger de 5 min."
+          ],
+          "toddlerTip": "Détacher la chair de l’os et vérifier qu’il ne reste ni petit os ni cartilage."
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "title": "Boulettes dinde-carotte & coquillettes",
+      "activeTimeMin": 20,
+      "totalTimeMin": 40,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer la dinde hachée au frigo ce matin si elle est congelée.",
+      "toddlerNote": "Couper les boulettes en 4 (forme non ronde). Contient œuf et gluten.",
+      "tags": ["Enfant", "Sans lactose"],
+      "ingredients": [
+        { "name": "Dinde hachée", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Carottes bio", "qty": 100, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Œufs", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Chapelure sans sucre ajouté", "qty": 40, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Coquillettes", "qty": 250, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Coulis de tomate sans sucre ajouté", "qty": 300, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Former les boulettes",
+          "bullets": [
+            "Râper la carotte (100 g) au TM6 : 5 sec / V5, puis racler les parois.",
+            "Mélanger dans un saladier la dinde, la carotte, l’œuf, la chapelure et les herbes. Façonner 16 petites boulettes et les huiler avec 1 c. à s. d’huile."
+          ],
+          "tm6": {
+            "ingredient": "1 carotte en tronçons",
+            "time": "5 sec",
+            "temp": "— (sans chauffe)",
+            "speed": "V5",
+            "reverse": false,
+            "timerSec": 5,
+            "checklist": [
+              "Gobelet doseur en place"
+            ]
+          }
+        },
+        {
+          "title": "Faire bouillir l’eau au TM6",
+          "bullets": [
+            "Rincer le bol, verser 1,2 L d’eau et lancer."
+          ],
+          "tm6": {
+            "ingredient": "1,2 L eau",
+            "time": "10 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 600,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Gobelet doseur en place"
+            ]
+          }
+        },
+        {
+          "title": "Cuire boulettes et coquillettes",
+          "bullets": [
+            "Déposer les boulettes espacées dans le panier Crousti, en 2 fois si elles se touchent.",
+            "Quand l’eau bout, ajouter les coquillettes par l’orifice du couvercle."
+          ],
+          "tm6": {
+            "ingredient": "1,2 L eau bouillante + 250 g coquillettes",
+            "time": "8 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 480,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé",
+              "Sans gobelet doseur pour éviter que ça déborde",
+              "Adapter au temps indiqué sur le paquet"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "195 °C",
+            "time": "12 min",
+            "releaseOrWait": "Pas de pression : secouer le panier à mi-cuisson (6 min) et ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 720,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L bien en place",
+              "Aucun liquide au fond de la cuve",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Servir avec le coulis",
+          "bullets": [
+            "Couper une boulette pour vérifier : plus aucun rosé (74 °C à cœur). Sinon, prolonger de 3 min.",
+            "Égoutter les coquillettes, ajouter 1 c. à s. d’huile et le coulis réchauffé."
+          ],
+          "toddlerTip": "Couper chaque boulette en 4 et servir avant de saler."
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "title": "Chou-fleur rôti au curry, pois chiches & riz",
+      "activeTimeMin": 12,
+      "totalTimeMin": 35,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6", "OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Rien à décongeler : légumes frais et placards.",
+      "toddlerNote": "Écraser les pois chiches à la fourchette : entiers, ils présentent un risque d’étouffement à 2 ans.",
+      "tags": ["Hiver", "Végé", "Sans lactose"],
+      "ingredients": [
+        { "name": "Chou-fleur", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pois chiches cuits (égouttés)", "qty": 250, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Curry doux", "qty": 2, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer le chou-fleur",
+          "bullets": [
+            "Détailler 500 g de chou-fleur en petites fleurettes. Rincer et égoutter les pois chiches.",
+            "Mélanger le chou-fleur avec l’huile et 1 c. à c. de curry."
+          ]
+        },
+        {
+          "title": "Riz au TM6 + chou-fleur à l’OL750EU",
+          "bullets": [
+            "Dans le TM6 : mettre 1 L d’eau dans le bol et 200 g de riz rincé dans le panier cuisson.",
+            "Dans l’OL750EU : répartir le chou-fleur dans le panier Crousti."
+          ],
+          "tm6": {
+            "ingredient": "1 L eau (bol) + 200 g riz basmati (panier cuisson)",
+            "time": "18 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 1080,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Riz bien rincé dans le panier cuisson",
+              "Gobelet doseur en place"
+            ]
+          },
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "200 °C",
+            "time": "18 min",
+            "releaseOrWait": "Pas de pression : secouer le panier à mi-cuisson (9 min) et ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 1080,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L bien en place",
+              "Aucun liquide au fond de la cuve",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Sauce coco au TM6",
+          "bullets": [
+            "Réserver le riz au chaud et vider l’eau du bol. Y mettre le lait de coco, les pois chiches et 1 c. à c. de curry."
+          ],
+          "tm6": {
+            "ingredient": "200 ml lait de coco + pois chiches + 1 c.à.c curry",
+            "time": "5 min",
+            "temp": "90 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 300,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé",
+              "Gobelet doseur en place"
+            ]
+          }
+        },
+        {
+          "title": "Servir",
+          "bullets": [
+            "Servir le riz avec le chou-fleur rôti, nappé de sauce coco aux pois chiches."
+          ],
+          "toddlerTip": "Écraser les pois chiches et les fleurettes à la fourchette, avant de saler."
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "title": "Minestrone d’hiver aux haricots blancs",
+      "activeTimeMin": 15,
+      "totalTimeMin": 40,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Rien à décongeler : légumes frais et placards.",
+      "toddlerNote": "Écraser légèrement les haricots et les légumes. Laisser tiédir avant de servir.",
+      "tags": ["Hiver", "Végé", "Économique", "TM6 seul"],
+      "ingredients": [
+        { "name": "Poireaux", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Carottes bio", "qty": 200, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Haricots blancs cuits (égouttés)", "qty": 200, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Petites pâtes à potage", "qty": 60, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Faire revenir les légumes",
+          "bullets": [
+            "Laver le poireau et le couper en fines rondelles. Couper carottes et pommes de terre en petits dés de 1 cm.",
+            "Mettre les légumes et l’huile dans le bol, puis lancer."
+          ],
+          "tm6": {
+            "ingredient": "Poireau + carottes + pommes de terre + 1 c.à.s huile",
+            "time": "5 min",
+            "temp": "120 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 300,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Bouton SENS INVERSE ↺ activé"
+            ]
+          }
+        },
+        {
+          "title": "Cuire la soupe",
+          "bullets": [
+            "Ajouter les tomates, les herbes et 700 ml d’eau. Ne pas dépasser le repère 2,2 L du bol."
+          ],
+          "tm6": {
+            "ingredient": "Légumes + tomates + 700 ml eau",
+            "time": "18 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 1080,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé",
+              "Panier cuisson sur le couvercle à la place du gobelet"
+            ]
+          }
+        },
+        {
+          "title": "Ajouter pâtes et haricots",
+          "bullets": [
+            "Ajouter les petites pâtes et les haricots rincés par l’orifice du couvercle, puis relancer."
+          ],
+          "tm6": {
+            "ingredient": "+ 60 g petites pâtes + 200 g haricots blancs",
+            "time": "8 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 480,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé",
+              "Adapter au temps indiqué sur le paquet"
+            ]
+          }
+        },
+        {
+          "title": "Servir",
+          "bullets": [
+            "Vérifier que les légumes et les pâtes sont tendres. Saler et poivrer les bols des adultes."
+          ],
+          "toddlerTip": "Prélever le bol enfant avant de saler et écraser légèrement les haricots."
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "title": "Tajine de poulet aux carottes & abricots (Autocuiseur)",
+      "activeTimeMin": 15,
+      "totalTimeMin": 45,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer les hauts de cuisse au frigo ce matin s’ils sont congelés.",
+      "toddlerNote": "Couper poulet et abricots en tout petits morceaux. Épices douces, non piquantes.",
+      "tags": ["Hiver", "Sans lactose", "Ninja seul"],
+      "ingredients": [
+        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Carottes bio", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Abricots secs", "qty": 80, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 300, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Ras el-hanout doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Semoule fine", "qty": 200, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" }
+      ],
+      "steps": [
+        {
+          "title": "Dorer le poulet (couvercle ouvert)",
+          "bullets": [
+            "Émincer l’oignon et couper chaque haut de cuisse en 2.",
+            "Faire dorer le tout avec l’huile et le ras el-hanout, directement dans la cuve."
+          ],
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "1 c.à.s d’huile d’olive",
+            "program": "Saisir / faire sauter (Sear/Sauté)",
+            "tempOrPressure": "Niveau MD (moyen)",
+            "time": "6 min",
+            "releaseOrWait": "Couvercle ouvert tout le long, remuer avec une spatule en silicone.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 360,
+            "checklist": [
+              "Curseur SmartLid à DROITE",
+              "Cuve 7,5 L sans panier",
+              "Couvercle laissé OUVERT"
+            ]
+          }
+        },
+        {
+          "title": "Cuisson sous pression (AUTOCUISEUR)",
+          "bullets": [
+            "Verser le bouillon et bien gratter le fond. Ajouter les carottes en tronçons de 3 cm et les abricots.",
+            "Fermer le couvercle et pousser le curseur tout à GAUCHE."
+          ],
+          "ninja": {
+            "slider": "left",
+            "sliderLabel": "Gauche — Autocuiseur",
+            "accessory": "Cuve 7,5 L seule (SANS panier ni grille)",
+            "liquid": "300 ml de bouillon (OBLIGATOIRE sous pression)",
+            "program": "Autocuiseur (Pressure)",
+            "tempOrPressure": "HAUTE pression (HI)",
+            "time": "14 min",
+            "releaseOrWait": "La pression met environ 10 min à monter : démarrer le minuteur quand le Ninja commence à compter. Puis Quick Release, mains et visage éloignés de la vapeur.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 840,
+            "checklist": [
+              "Curseur SmartLid poussé tout à GAUCHE",
+              "Au moins 250 ml de liquide dans la cuve",
+              "Couvercle verrouillé + joint en silicone propre en place",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Préparer la semoule",
+          "bullets": [
+            "Pendant la cuisson : verser 200 ml d’eau bouillante sur la semoule, couvrir 5 min, puis égrener à la fourchette."
+          ]
+        },
+        {
+          "title": "Vérifier et servir",
+          "bullets": [
+            "Couper un morceau de poulet : plus aucun rosé (74 °C à cœur). Servir sur la semoule avec la sauce."
+          ],
+          "toddlerTip": "Prélever la part enfant avant de saler, et couper poulet et abricots en tout petits morceaux."
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "title": "Burgers maison & patates douces rôties",
+      "activeTimeMin": 20,
+      "totalTimeMin": 40,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["OL750EU"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Passer le bœuf haché au frigo ce matin s’il est congelé.",
+      "toddlerNote": "Viande bien cuite à cœur, coupée en petits morceaux. Servir sans crudités dures.",
+      "tags": ["Week-end", "Sans lactose", "Ninja seul"],
+      "ingredients": [
+        { "name": "Bœuf haché 5%", "qty": 400, "unit": "g", "store": "Costco", "aisle": "Viandes" },
+        { "name": "Patates douces", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Pains à burger sans lactose", "qty": 3, "unit": "pièces", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Avocat", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Salade verte", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Préparer",
+          "bullets": [
+            "Éplucher les patates douces et les couper en dés de 2 cm. Les enrober avec l’huile et le paprika.",
+            "Façonner 3 steaks de 1,5 cm d’épaisseur, sans trop tasser."
+          ]
+        },
+        {
+          "title": "Rôtir les patates douces",
+          "bullets": [
+            "Les étaler dans le panier Crousti. À la fin, les garder au chaud dans un plat couvert."
+          ],
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "200 °C",
+            "time": "16 min",
+            "releaseOrWait": "Pas de pression : secouer le panier à mi-cuisson (8 min) et ouvrir directement à la fin.",
+            "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
+            "timerSec": 960,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L bien en place",
+              "Aucun liquide au fond de la cuve",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Cuire les steaks",
+          "bullets": [
+            "Déposer les 3 steaks côte à côte dans le panier chaud. Pendant ce temps, écraser l’avocat avec un filet de citron."
+          ],
+          "ninja": {
+            "slider": "right",
+            "sliderLabel": "Droite — Friteuse/Cuiseur",
+            "accessory": "Cuve 7,5 L + panier Crousti 4,7 L",
+            "liquid": "Aucun liquide dans la cuve (cuisson sèche)",
+            "program": "Frire sans huile (Air Fry)",
+            "tempOrPressure": "190 °C",
+            "time": "11 min",
+            "releaseOrWait": "Pas de pression : retourner les steaks à mi-cuisson.",
+            "probeNote": "Option : vérifier à la sonde, au moins 71 °C au centre pour l’enfant.",
+            "timerSec": 660,
+            "checklist": [
+              "Curseur SmartLid tout à DROITE",
+              "Panier Crousti 4,7 L bien en place",
+              "Aucun liquide au fond de la cuve",
+              "Bouchon de la thermosonde bien remis"
+            ]
+          }
+        },
+        {
+          "title": "Monter les burgers",
+          "bullets": [
+            "Vérifier que la viande n’est plus rosée au centre. Garnir les pains d’avocat, de steak et de salade."
+          ],
+          "toddlerTip": "À 2 ans, la viande hachée doit être bien cuite à cœur. Servir le steak en petits morceaux, avec l’avocat et les patates douces."
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "title": "Tagliatelles bolognaise aux lentilles corail",
+      "activeTimeMin": 12,
+      "totalTimeMin": 35,
+      "servings": "2 adultes + 1 enfant (2 ans)",
+      "devices": ["TM6"],
+      "source": "Maison",
+      "isFavorite": false,
+      "lactoseFree": true,
+      "refinedSugarFree": true,
+      "defrostTip": "Rien à décongeler : légumes frais et placards.",
+      "toddlerNote": "Sauce sans sel ajouté. Couper les pâtes en petits tronçons.",
+      "tags": ["Végé", "Économique", "Sans lactose", "TM6 seul"],
+      "ingredients": [
+        { "name": "Lentilles corail", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Carottes bio", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
+        { "name": "Tagliatelles", "qty": 300, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+      ],
+      "steps": [
+        {
+          "title": "Hacher et faire revenir",
+          "bullets": [
+            "Hacher l’oignon et les carottes en tronçons : 6 sec / V5. Racler les parois, ajouter l’huile et lancer."
+          ],
+          "tm6": {
+            "ingredient": "1 oignon + 150 g carottes + 1 c.à.s huile",
+            "time": "5 min",
+            "temp": "120 °C",
+            "speed": "V1",
+            "reverse": false,
+            "timerSec": 300,
+            "checklist": [
+              "Wi-Fi du TM6 coupé",
+              "Parois raclées avec la spatule"
+            ]
+          }
+        },
+        {
+          "title": "Mijoter la sauce",
+          "bullets": [
+            "Ajouter les lentilles rincées, les tomates, les herbes et 300 ml d’eau.",
+            "En parallèle, cuire les tagliatelles à la casserole selon le temps du paquet."
+          ],
+          "tm6": {
+            "ingredient": "Lentilles + tomates + herbes + 300 ml eau",
+            "time": "18 min",
+            "temp": "100 °C",
+            "speed": "V1",
+            "reverse": true,
+            "timerSec": 1080,
+            "checklist": [
+              "Bouton SENS INVERSE ↺ activé",
+              "Panier cuisson sur le couvercle à la place du gobelet"
+            ]
+          }
+        },
+        {
+          "title": "Vérifier et servir",
+          "bullets": [
+            "Les lentilles doivent être fondantes. Ajouter un trait d’eau si la sauce est trop épaisse, ou prolonger de 3 min.",
+            "Mélanger avec les pâtes égouttées."
+          ],
+          "toddlerTip": "Prélever la part enfant avant de saler et couper les pâtes."
         }
       ]
     }
