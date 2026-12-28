@@ -19,7 +19,7 @@ const REST_ID = '__rest__';
 const FALLBACK_RECIPES = [
   {
     id: 'r1',
-    image: 'https://images.unsplash.com/photo-1695459003933-4a1b59009355?auto=format&fit=crop&w=1100&q=82',
+    image: 'photos/r1.webp',
     title: 'Poulet rôti & velouté de potimarron',
     activeTimeMin: 20,
     totalTimeMin: 25,
@@ -55,8 +55,10 @@ const defaultState = {
   activeTab: 'tonight',
   selectedDayIndex: getTodayIndex(),
   lastOpenDate: '', // jour de la dernière ouverture, pour revenir sur « aujourd’hui »
-  tonightView: 'step',
+  cooking: false, // écran de cuisson ouvert
+  cookingId: null, // plat en cuisson, même s’il n’est pas au menu
   currentStep: 0,
+  stepFor: null, // plat auquel currentStep se rapporte
   servingsScale: 1,
   fridgeOpen: false,
   weeklyPlan: ['r1', 'r2', 'r3', 'r4', 'r5', REST_ID, REST_ID],
@@ -119,7 +121,11 @@ function loadState() {
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('Mémoire de l’appareil pleine : modification non gardée');
+  }
 }
 
 // Un nouveau jour a commencé : « Ce soir » revient sur le plat du jour,
@@ -131,6 +137,7 @@ function syncTodaySelection() {
   state.lastOpenDate = today;
   state.selectedDayIndex = getTodayIndex();
   state.currentStep = 0;
+  state.cooking = false;
   saveState();
   return true;
 }
@@ -139,8 +146,10 @@ function syncTodaySelection() {
 function allRecipes() {
   const baseWithOverrides = baseRecipes.map((r) => {
     const ov = state.recipeOverrides[r.id];
-    const src = ov ? { ...r, ...ov, id: r.id } : r;
-    return src;
+    if (!ov) return r;
+    // Fiche modifiée avant l'arrivée des photos : garder celle de la recette d'origine
+    const image = ov.image && !ov.image.includes('images.unsplash.com') ? ov.image : r.image;
+    return { ...r, ...ov, id: r.id, image };
   });
   const merged = [...state.userRecipes, ...baseWithOverrides];
   return merged.map((r) => ({
@@ -238,22 +247,28 @@ function formatMMSS(sec) {
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
-function renderPhoto(recipe, alt = '') {
+function renderPhoto(recipe, { large = false, eager = false } = {}) {
   if (!recipe || !recipe.image) {
-    const initials = (recipe && recipe.title ? recipe.title.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : 'CC').toUpperCase();
-    return `<div class="dish-fallback">${escapeHtml(initials)}</div>`;
+    const initials = (recipe && recipe.title ? recipe.title.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : '').toUpperCase();
+    return `<span class="dish-fallback">${escapeHtml(initials)}</span>`;
   }
-  return `<img class="dish-photo" src="${escapeHtml(recipe.image)}" alt="${escapeHtml(alt || recipe.title || 'Plat')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;dish-fallback&quot;>Plat</div>'" />`;
+  // Les photos de l'appli existent aussi en petit format, pour les vignettes
+  const src = large ? recipe.image : recipe.image.replace(/^photos\/(?=r\d)/, 'photos/p/');
+  return `<img class="dish-photo" src="${escapeHtml(src)}" alt="" ${eager ? '' : 'loading="lazy"'} decoding="async" draggable="false" onerror="this.outerHTML='<span class=&quot;dish-fallback&quot;></span>'" />`;
 }
 
-function showToast(msg) {
+function showToast(msg, action = null) {
   const el = document.getElementById('toast');
   const txt = document.getElementById('toast-text');
+  const btn = document.getElementById('toast-action');
   if (!el || !txt) return;
   txt.textContent = msg;
+  btn.classList.toggle('hidden', !action);
+  btn.textContent = action ? action.label : '';
+  btn.onclick = action ? () => { el.classList.remove('show'); action.run(); } : null;
   el.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), action ? 5000 : 2400);
 }
 
 async function shareOrCopy(text, title = 'Cuisine', copyMsg = 'Copié') {
@@ -365,7 +380,7 @@ async function setAutoWakeLock(enabled) {
   state.settings.autoWakeLock = enabled;
   saveState();
   if (enabled) {
-    if (state.activeTab === 'tonight') await autoAcquireWakeLock();
+    if (isCooking()) await autoAcquireWakeLock();
   } else {
     wakeLockWanted = false;
     await releaseWakeLock();
@@ -571,7 +586,7 @@ function renderFloatingTimers() {
     const rem = getTimerRemaining(t);
     return `
       <div class="float-timer ${t.done ? 'done' : ''}">
-        <span>${escapeHtml(t.label)}</span>
+        <button type="button" class="ft-open" onclick="openTimerStep('${escapeAttr(t.key)}')">${escapeHtml(t.label)}</button>
         <span class="ft-clock">${t.done ? '00:00' : formatMMSS(rem)}</span>
         ${t.done
           ? `<button type="button" onclick="dismissTimer('${escapeAttr(t.key)}')">OK</button>`
@@ -582,72 +597,164 @@ function renderFloatingTimers() {
   }).join('');
 }
 
+// Toucher un minuteur ramène à l'étape de la recette qui l'a lancé
+function openTimerStep(key) {
+  const m = key.match(/^(.+)_s(\d+)_(?:tm6|ninja)$/);
+  if (!m || !getRecipeById(m[1])) return;
+  openLayers().forEach((layer) => closeModal(layer.id));
+  startCooking(m[1]);
+  goToStep(Number(m[2]));
+}
+
 /* ================= NAVIGATION & MODALS ================= */
+const ICONS = {
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+  cards: '<rect x="8" y="3" width="12" height="16" rx="2.5"/><path d="M4.5 6.5v11A3.5 3.5 0 0 0 8 21h7"/>',
+  swap: '<path d="M4 8h14l-3.5-3.5"/><path d="M20 16H6l3.5 3.5"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>',
+  basket: '<path d="M3 9h18l-2 11H5L3 9z"/><path d="m8 9 4-6 4 6"/>',
+  close: '<path d="M5 5l14 14M19 5 5 19"/>',
+  back: '<path d="M15 4l-8 8 8 8"/>',
+  check: '<path d="M4 12.5 10 18 20 6"/>',
+  share: '<path d="M12 15V3M7.5 7 12 3l4.5 4"/><path d="M5 12v8h14v-8"/>',
+  fridge: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 9.5h14M9 5.5v1.5M9 13v3"/>'
+};
+
+function icon(name, size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
 function switchTab(tabId) {
+  leaveCookingScreen();
   state.activeTab = tabId;
   saveState();
   renderNavigation();
   renderActiveTab();
-  if (tabId === 'tonight' && state.settings.autoWakeLock) {
-    autoAcquireWakeLock();
-  }
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function updateCoursesBadges() {
   const count = getConsolidatedGroceries().filter((i) => !isCourseChecked(i)).length;
-  const desktop = document.getElementById('nav-courses-badge-desktop');
-  const mobile = document.getElementById('nav-courses-badge-mobile');
-  if (desktop) {
-    desktop.textContent = String(count);
-    desktop.classList.toggle('hidden', count === 0);
-  }
-  if (mobile) {
-    mobile.textContent = String(count);
-    mobile.classList.toggle('hidden', count === 0);
-  }
+  ['nav-courses-badge-desktop', 'nav-courses-badge-mobile'].forEach((id) => {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    badge.textContent = String(count);
+    badge.classList.toggle('hidden', count === 0);
+  });
 }
 
 function renderNavigation() {
   document.querySelectorAll('[data-tab]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+    const active = btn.dataset.tab === state.activeTab;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
   const activePanel = document.getElementById(`tab-${state.activeTab}`);
   if (activePanel) activePanel.classList.remove('hidden');
 
-  const showStepBar = state.activeTab === 'tonight'
-    && state.tonightView === 'step'
-    && !!getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
-  document.body.classList.toggle('has-step-bar', showStepBar);
-
+  document.body.classList.toggle('is-cooking', isCooking());
   updateCoursesBadges();
+}
+
+function openLayers() {
+  return Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+}
+
+// Le bouton « retour » du téléphone ferme d'abord la fiche ou la cuisson ouverte,
+// au lieu de quitter l'appli : une entrée d'historique sert de cran d'arrêt.
+function holdBackButton() {
+  if (!history.state || !history.state.layer) history.pushState({ layer: true }, '');
 }
 
 function openModal(id) {
   const m = document.getElementById(id);
-  if (m) m.classList.remove('hidden');
+  if (!m) return;
+  // Toujours au-dessus de la fiche déjà ouverte
+  m.style.zIndex = String(100 + openLayers().filter((other) => other !== m).length);
+  m.classList.remove('hidden');
+  const body = m.querySelector('.modal-body');
+  if (body) body.scrollTop = 0;
+  document.body.classList.add('has-layer');
+  holdBackButton();
 }
 
 function closeModal(id) {
   const m = document.getElementById(id);
   if (m) m.classList.add('hidden');
+  document.body.classList.toggle('has-layer', openLayers().length > 0);
 }
+
+function closeTopLayer() {
+  const top = openLayers().sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
+  // Une recette en cours de saisie ne se ferme que par ses boutons
+  if (top && top.id === 'modal-recipe-editor') return true;
+  if (top) closeModal(top.id);
+  else if (isCooking()) quitCooking();
+  else return false;
+  return true;
+}
+
+window.addEventListener('popstate', () => {
+  if (closeTopLayer() && (openLayers().length || isCooking())) holdBackButton();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeTopLayer();
+});
 
 /* ================= TAB 1 : CE SOIR ================= */
+// Le plat en cuisson, sinon le plat prévu le jour affiché
+function tonightRecipe() {
+  return (state.cooking && getRecipeById(state.cookingId)) || getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+}
+
+function isCooking() {
+  return state.activeTab === 'tonight' && state.cooking && !!tonightRecipe();
+}
+
 function selectTonightDay(idx) {
   state.selectedDayIndex = idx;
-  state.currentStep = 0;
   saveState();
   renderTonight();
   renderNavigation();
 }
 
-function setTonightView(mode) {
-  state.tonightView = mode;
+function startCooking(id = state.weeklyPlan[state.selectedDayIndex]) {
+  if (!getRecipeById(id)) return;
+  if (state.stepFor !== id) state.currentStep = 0;
+  state.stepFor = id;
+  state.cookingId = id;
+  state.activeTab = 'tonight';
+  state.cooking = true;
   saveState();
-  renderTonight();
   renderNavigation();
+  renderTonight();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  holdBackButton();
+  if (state.settings.autoWakeLock) autoAcquireWakeLock();
+}
+
+// Quitte l'écran de cuisson sans perdre l'étape en cours
+function leaveCookingScreen() {
+  if (!state.cooking) return;
+  state.cooking = false;
+  // Un minuteur qui tourne ne sonne que si l'écran reste allumé
+  if (wakeLockWanted && !Object.values(state.timers).some((t) => t.running)) {
+    wakeLockWanted = false;
+    releaseWakeLock();
+  }
+}
+
+function quitCooking() {
+  leaveCookingScreen();
+  saveState();
+  renderNavigation();
+  renderTonight();
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function setServingsScale(scale) {
@@ -656,20 +763,21 @@ function setServingsScale(scale) {
   renderTonight();
 }
 
+function goToStep(idx) {
+  const recipe = tonightRecipe();
+  if (!recipe || idx < 0 || idx >= recipe.steps.length) return;
+  state.currentStep = idx;
+  saveState();
+  renderTonight();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
 function stepChange(delta) {
-  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
-  if (!recipe || !recipe.steps.length) return;
-  const next = state.currentStep + delta;
-  if (next >= 0 && next < recipe.steps.length) {
-    state.currentStep = next;
-    saveState();
-    renderTonight();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  goToStep(state.currentStep + delta);
 }
 
 function finishMeal() {
-  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+  const recipe = tonightRecipe();
   if (recipe) {
     // Repartir d'une fiche vierge la prochaine fois
     const prefix = `${recipe.id}_`;
@@ -678,11 +786,9 @@ function finishMeal() {
     });
   }
   state.currentStep = 0;
-  saveState();
-  renderTonight();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  quitCooking();
   playChime();
-  showToast('Plat terminé');
+  showToast('Plat terminé, bon appétit !');
 }
 
 function toggleTonightIng(key) {
@@ -700,16 +806,16 @@ function toggleHardwareCheck(key) {
 }
 
 function renderIngredientsModalContent() {
-  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
+  const recipe = tonightRecipe();
   const titleEl = document.getElementById('ing-modal-title');
   const body = document.getElementById('ing-modal-body');
   if (!recipe || !body) return;
-  if (titleEl) titleEl.textContent = `${recipe.title} (×${formatQty(state.servingsScale)})`;
+  if (titleEl) titleEl.textContent = recipe.title;
 
   body.innerHTML = `
     <div class="row-between">
-      <span class="muted">Portions :</span>
-      <div class="portions-row">
+      <span class="muted">Quantités pour ${escapeHtml(recipe.servings || '3 personnes')}</span>
+      <div class="portions-row" title="Multiplier les quantités">
         ${[0.5, 1, 1.5, 2].map((s) => `
           <button type="button" class="${state.servingsScale === s ? 'active' : ''}"
             onclick="setServingsScale(${s});renderIngredientsModalContent();">×${String(s).replace('.', ',')}</button>
@@ -723,7 +829,7 @@ function renderIngredientsModalContent() {
         return `
           <div class="ing-row">
             <label class="ing-check">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeAttr(k)}');this.nextElementSibling.classList.toggle('done',this.checked);" />
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeAttr(k)}');" />
               <span class="ing-name ${checked ? 'done' : ''}">${escapeHtml(ing.name)}</span>
             </label>
             <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit))}</span>
@@ -873,158 +979,251 @@ function renderNinjaCard(ninja, keyPrefix) {
   `;
 }
 
+function deviceTags(r) {
+  return `${r.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}${r.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}`;
+}
+
+function renderDayStrip() {
+  const todayIdx = getTodayIndex();
+  return `
+    <div class="day-strip" aria-label="Les dîners de la semaine">
+      ${DAYS_SHORT.map((d, i) => {
+        const r = getRecipeById(state.weeklyPlan[i]);
+        return `
+          <button type="button" class="day-tile ${i === state.selectedDayIndex ? 'active' : ''} ${i === todayIdx ? 'is-today' : ''}"
+            onclick="selectTonightDay(${i})" aria-label="${DAYS[i]} : ${escapeHtml(r ? r.title : 'restes ou libre')}" aria-pressed="${i === state.selectedDayIndex}">
+            <span class="day-plate">${r ? renderPhoto(r) : '<span class="plate-empty"></span>'}</span>
+            <span class="day-name">${d}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderTonight() {
   const el = document.getElementById('tab-tonight');
-  const dayName = DAYS[state.selectedDayIndex];
-  const recipe = getRecipeById(state.weeklyPlan[state.selectedDayIndex]);
-
-  const dayPills = DAYS_SHORT.map((d, i) => `
-    <button type="button" class="pill ${i === state.selectedDayIndex ? 'active' : ''}" onclick="selectTonightDay(${i})">${d}</button>
-  `).join('');
-
-  if (!recipe) {
-    el.innerHTML = `
-      <div class="scroll-pills">${dayPills}</div>
-      <div class="card rest-card">
-        <h2 class="page-title">${dayName} — Restes / Libre</h2>
-        <p class="muted">Rien de planifié pour ce soir.</p>
-        <div class="row-wrap" style="justify-content:center;">
-          <button type="button" class="btn btn-primary" onclick="openMealPicker(${state.selectedDayIndex})">Choisir un plat</button>
-          <button type="button" class="btn" onclick="switchTab('week')">Voir la semaine</button>
-        </div>
-      </div>
-    `;
+  const recipe = tonightRecipe();
+  if (isCooking()) {
+    el.innerHTML = renderCookingScreen(recipe);
+    updateWakeLockUI();
     return;
   }
 
+  const dayIdx = state.selectedDayIndex;
+  const isToday = dayIdx === getTodayIndex();
+  const dayName = DAYS[dayIdx];
+  const started = !!recipe && state.stepFor === recipe.id && state.currentStep > 0;
+
+  el.innerHTML = `
+    ${recipe ? `
+      <div class="hero">
+        <button type="button" class="hero-photo" onclick="openRecipeDetail('${escapeAttr(recipe.id)}')" aria-label="Voir la fiche : ${escapeHtml(recipe.title)}">
+          ${renderPhoto(recipe, { large: true })}
+        </button>
+        <div class="hero-text">
+          <p class="hero-day">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}</p>
+          <h2 class="hero-title">${escapeHtml(recipe.title)}</h2>
+          <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(recipe)}</span>${deviceTags(recipe)}</p>
+          <button type="button" class="btn btn-go" onclick="startCooking()">${icon('play', 22)}${started ? `Reprendre à l’étape ${state.currentStep + 1}` : 'Cuisiner'}</button>
+          <div class="hero-actions">
+            <button type="button" class="btn" onclick="openIngredientsModal()">${icon('basket')}Ingrédients (${recipe.ingredients.length})</button>
+            <button type="button" class="btn" onclick="openDeck(${dayIdx})">${icon('cards')}Autre idée</button>
+          </div>
+        </div>
+      </div>
+      ${recipe.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(recipe.defrostTip)}</span></div>` : ''}
+    ` : `
+      <div class="rest-card">
+        <span class="plate-empty plate-big"></span>
+        <p class="hero-day">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}</p>
+        <h2 class="hero-title">Rien de prévu</h2>
+        <p class="muted">Restes au frigo, ou une envie à trouver en images.</p>
+        <button type="button" class="btn btn-go" onclick="openDeck(${dayIdx})">${icon('cards', 22)}Trouver une idée</button>
+        <button type="button" class="btn-link" onclick="openMealPicker(${dayIdx})">Choisir dans la liste</button>
+      </div>
+    `}
+
+    <section class="home-block">
+      <h3 class="block-title">Cette semaine</h3>
+      ${renderDayStrip()}
+    </section>
+  `;
+}
+
+/* ================= ÉCRAN DE CUISSON ================= */
+function renderCookingScreen(recipe) {
   const totalSteps = Math.max(1, recipe.steps.length);
   const safeIdx = Math.min(state.currentStep, totalSteps - 1);
   state.currentStep = safeIdx;
   const step = recipe.steps[safeIdx] || { title: 'Préparation', bullets: [] };
-  const progressPct = Math.round(((safeIdx + 1) / totalSteps) * 100);
+  const keyPrefix = `${recipe.id}_s${safeIdx}`;
 
-  let bodyHtml = '';
-  if (state.tonightView === 'step') {
-    const hasBoth = step.tm6 && step.ninja;
-    const keyPrefix = `${recipe.id}_s${safeIdx}`;
-    bodyHtml = `
-      <div class="card step-card">
-        <div>
-          <div class="step-meta-row">
-            <span class="step-counter">Étape ${safeIdx + 1} sur ${totalSteps}</span>
-            <button type="button" class="btn btn-sm" onclick="openIngredientsModal()">Ingrédients (${recipe.ingredients.length})</button>
-          </div>
-          <div class="step-progress"><div class="step-progress-fill" style="width:${progressPct}%"></div></div>
-        </div>
-
-        <h3 class="step-title">${escapeHtml(step.title)}</h3>
-
-        ${step.bullets && step.bullets.length ? `
-          <ul class="step-list">
-            ${step.bullets.map((b, i) => `<li><span class="step-num">${i + 1}</span><span>${escapeHtml(b)}</span></li>`).join('')}
-          </ul>
-        ` : ''}
-
-        ${(step.tm6 || step.ninja) ? `
-          <div class="devices-grid ${hasBoth ? 'cols-2' : ''}">
-            ${renderTm6Card(step.tm6, keyPrefix)}
-            ${renderNinjaCard(step.ninja, keyPrefix)}
-          </div>
-        ` : ''}
-
-      </div>
-
-      <div class="step-bar">
-        <div class="step-bar-inner">
-          <div class="step-bar-left">
-            <button type="button" class="btn btn-lg" onclick="stepChange(-1)" ${safeIdx === 0 ? 'disabled' : ''}>← Préc.</button>
-          </div>
-          <div class="step-bar-mid">${safeIdx + 1} / ${totalSteps}</div>
-          <div class="step-bar-right">
-            ${safeIdx === totalSteps - 1
-              ? `<button type="button" class="btn btn-tm6 btn-lg" onclick="finishMeal()">Terminer ✓</button>`
-              : `<button type="button" class="btn btn-primary btn-lg" onclick="stepChange(1)">Suivant →</button>`
-            }
-          </div>
-        </div>
-      </div>
-    `;
-  } else {
-    bodyHtml = `
-      <div class="card" style="padding:16px;">
-        <div class="row-between" style="margin-bottom:8px;">
-          <h3 style="margin:0;font-size:1rem;">Ingrédients</h3>
-          <span class="muted">×${formatQty(state.servingsScale)}</span>
-        </div>
-        ${recipe.ingredients.map((ing) => {
-          const k = `${recipe.id}_${ing.name.toLowerCase()}`;
-          const checked = !!state.checkedTonightIngs[k];
-          return `
-            <div class="ing-row">
-              <label class="ing-check">
-                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeAttr(k)}');this.nextElementSibling.classList.toggle('done',this.checked);" />
-                <span class="ing-name ${checked ? 'done' : ''}">${escapeHtml(ing.name)}</span>
-              </label>
-              <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit))}</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
-
-      <div class="card" style="padding:6px 16px;">
-        ${recipe.steps.map((s, idx) => `
-          <div class="overview-step">
-            <h4 class="overview-step-title"><span class="step-num">${idx + 1}</span>${escapeHtml(s.title)}</h4>
-            <ul class="step-list" style="font-size:0.95rem;gap:6px;">
-              ${(s.bullets || []).map((b) => `<li><span>·</span><span>${escapeHtml(b)}</span></li>`).join('')}
-            </ul>
-            ${(s.tm6 || s.ninja) ? `
-              <div class="row-wrap" style="margin-top:8px;">
-                ${s.tm6 ? `<span class="tag tag-tm6 tabular">TM6 : ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}${s.tm6.reverse ? ' ↺' : ''}</span>` : ''}
-                ${s.ninja ? `<span class="tag tag-ninja tabular">Ninja : ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.tempOrPressure)} · ${escapeHtml(s.ninja.time)}</span>` : ''}
-              </div>
-            ` : ''}
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  el.innerHTML = `
-    <div class="tonight-top">
-      <div class="row-between">
-        <div class="scroll-pills" style="flex:1;min-width:0;">${dayPills}</div>
-        <div class="segmented">
-          <button type="button" class="${state.tonightView === 'step' ? 'active' : ''}" onclick="setTonightView('step')">Étapes</button>
-          <button type="button" class="${state.tonightView === 'full' ? 'active' : ''}" onclick="setTonightView('full')">Tout</button>
-        </div>
-      </div>
-
-      <div class="card dish-banner">
-        <div class="dish-banner-thumb">${renderPhoto(recipe, dayName)}</div>
-        <div style="min-width:0;">
-          <div class="row-wrap" style="gap:6px;margin-bottom:4px;">
-            <span class="tag tag-neutral tabular">${timeLabel(recipe)}</span>
-            ${recipe.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}
-            ${recipe.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}
-          </div>
-          <h2 class="dish-banner-title">${escapeHtml(recipe.title)}</h2>
-        </div>
-        <div class="dish-banner-actions">
-          <div class="portions-row" title="Multiplier les quantités">
-            ${[0.5, 1, 1.5, 2].map((s) => `
-              <button type="button" class="${state.servingsScale === s ? 'active' : ''}" onclick="setServingsScale(${s})">×${String(s).replace('.', ',')}</button>
-            `).join('')}
-          </div>
-          <button type="button" class="btn-link" onclick="openMealPicker(${state.selectedDayIndex})">Changer de plat</button>
-        </div>
-      </div>
-
-      ${recipe.defrostTip ? `<div class="defrost-bar"><span>❄</span><span>${escapeHtml(recipe.defrostTip)}</span></div>` : ''}
+  return `
+    <div class="cook-top">
+      <button type="button" class="icon-btn on-dark" onclick="quitCooking()" aria-label="Quitter la cuisson">${icon('close')}</button>
+      <button type="button" class="cook-dish" onclick="openRecipeDetail('${escapeAttr(recipe.id)}')">
+        <span class="cook-thumb">${renderPhoto(recipe)}</span>
+        <span class="cook-name">${escapeHtml(recipe.title)}</span>
+      </button>
+      <button id="wakelock-btn" type="button" class="icon-pill" onclick="toggleWakeLock()" aria-pressed="false" title="Garder l’écran allumé">
+        <span class="pill-dot" aria-hidden="true"></span>Écran
+      </button>
     </div>
 
-    ${bodyHtml}
+    <div class="step-dots" aria-label="Étapes">
+      ${recipe.steps.map((s, i) => `<button type="button" class="${i < safeIdx ? 'past' : ''} ${i === safeIdx ? 'active' : ''}" onclick="goToStep(${i})" aria-label="Étape ${i + 1} : ${escapeHtml(s.title)}"></button>`).join('')}
+    </div>
+
+    <div class="step-body">
+      <div class="step-meta-row">
+        <span class="step-counter">Étape ${safeIdx + 1} sur ${totalSteps}</span>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="openIngredientsModal()">${icon('basket', 17)}Ingrédients (${recipe.ingredients.length})</button>
+      </div>
+      <h2 class="step-title">${escapeHtml(step.title)}</h2>
+      ${step.bullets && step.bullets.length ? `
+        <ul class="step-list">
+          ${step.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+        </ul>
+      ` : ''}
+      ${(step.tm6 || step.ninja) ? `
+        <div class="devices-grid ${step.tm6 && step.ninja ? 'cols-2' : ''}">
+          ${renderTm6Card(step.tm6, keyPrefix)}
+          ${renderNinjaCard(step.ninja, keyPrefix)}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="step-bar">
+      <div class="step-bar-inner">
+        <button type="button" class="btn btn-lg btn-ghost" onclick="stepChange(-1)" ${safeIdx === 0 ? 'disabled' : ''} aria-label="Étape précédente">${icon('back')}</button>
+        ${safeIdx === totalSteps - 1
+          ? `<button type="button" class="btn btn-go step-next" onclick="finishMeal()">${icon('check', 22)}Terminer</button>`
+          : '<button type="button" class="btn btn-go step-next" onclick="stepChange(1)">Étape suivante</button>'
+        }
+      </div>
+    </div>
   `;
+}
+
+/* ================= CHOISIR À L'IMAGE (UNE PHOTO À LA FOIS) ================= */
+const DECK_FILTERS = [
+  { k: 'all', label: 'Tout', test: () => true },
+  { k: 'fast', label: '≤ 25 min', test: (r) => (r.totalTimeMin || r.activeTimeMin) <= 25 },
+  { k: 'light', label: 'Équilibré', test: (r) => r.themes.includes('Équilibré') },
+  { k: 'world', label: 'Voyage', test: (r) => r.themes.some((t) => ['Tunisie', 'Thaïlande', 'Corée', 'Cuisines du monde'].includes(t)) },
+  { k: 'fav', label: 'Favoris', test: (r) => r.isFavorite }
+];
+let deck = { dayIdx: 0, filter: 'all', ids: [], pos: 0 };
+
+function openDeck(dayIdx) {
+  deck.dayIdx = dayIdx;
+  setDeckFilter('all');
+  openModal('modal-deck');
+}
+
+function setDeckFilter(key) {
+  const filter = DECK_FILTERS.find((f) => f.k === key) || DECK_FILTERS[0];
+  const planned = state.weeklyPlan[deck.dayIdx];
+  const ids = allRecipes().filter((r) => !r.course && r.id !== planned && filter.test(r)).map((r) => r.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  deck = { ...deck, filter: filter.k, ids, pos: 0 };
+  renderDeck();
+}
+
+function deckWhen() {
+  return deck.dayIdx === getTodayIndex() ? 'Ce soir' : DAYS[deck.dayIdx];
+}
+
+function renderDeckCard(r, isTop) {
+  return `
+    <article class="deck-card ${isTop ? 'is-top' : ''}" ${isTop ? '' : 'aria-hidden="true"'}>
+      ${renderPhoto(r, { large: true, eager: true })}
+      <div class="deck-caption">
+        <h3>${escapeHtml(r.title)}</h3>
+        <p><span class="tabular">${timeLabel(r)}</span> · ${escapeHtml(mainTheme(r))}</p>
+      </div>
+    </article>
+  `;
+}
+
+function renderDeck() {
+  const body = document.getElementById('deck-body');
+  const current = getRecipeById(deck.ids[deck.pos]);
+  const next = getRecipeById(deck.ids[deck.pos + 1]);
+  body.innerHTML = `
+    <div class="deck-top">
+      <h3 class="deck-title">${escapeHtml(deckWhen())}, on mange quoi&nbsp;?</h3>
+      <button type="button" class="icon-btn on-dark" onclick="closeModal('modal-deck')" aria-label="Fermer">${icon('close')}</button>
+    </div>
+    <div class="scroll-pills" id="deck-filters">
+      ${DECK_FILTERS.map((f) => `<button type="button" class="pill on-dark ${deck.filter === f.k ? 'active' : ''}" onclick="setDeckFilter('${f.k}')">${f.label}</button>`).join('')}
+    </div>
+    <div class="deck-stack">
+      ${current ? `${next ? renderDeckCard(next, false) : ''}${renderDeckCard(current, true)}` : `
+        <div class="deck-empty">
+          <p>${deck.ids.length ? 'Vous avez tout vu.' : 'Aucun plat ici pour l’instant.'}</p>
+          <button type="button" class="btn" onclick="setDeckFilter('${deck.ids.length ? deck.filter : 'all'}')">${deck.ids.length ? 'Recommencer' : 'Voir tous les plats'}</button>
+        </div>
+      `}
+    </div>
+    ${current ? `
+      <div class="deck-actions">
+        <button type="button" class="btn btn-lg btn-ghost" onclick="deckAnswer(false)">Une autre</button>
+        <button type="button" class="btn btn-lg btn-ghost" onclick="openRecipeDetail('${escapeAttr(current.id)}')">La fiche</button>
+        <button type="button" class="btn btn-go" onclick="deckAnswer(true)">On mange ça</button>
+      </div>
+    ` : ''}
+  `;
+  const top = body.querySelector('.deck-card.is-top');
+  if (top) enableSwipe(top);
+}
+
+function deckAnswer(accepted) {
+  const id = deck.ids[deck.pos];
+  if (!id) return;
+  if (accepted) {
+    closeModal('modal-deck');
+    planRecipe(deck.dayIdx, id);
+    return;
+  }
+  const card = document.querySelector('.deck-card.is-top');
+  if (card) card.classList.add('gone');
+  deck.pos += 1;
+  setTimeout(renderDeck, card ? 160 : 0);
+}
+
+// Glisser la photo : à gauche, une autre ; à droite, on la garde
+function enableSwipe(card) {
+  let startX = null;
+  let dx = 0;
+  card.addEventListener('pointerdown', (e) => {
+    startX = e.clientX;
+    dx = 0;
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('dragging');
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (startX === null) return;
+    dx = e.clientX - startX;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+  });
+  const release = () => {
+    if (startX === null) return;
+    startX = null;
+    card.classList.remove('dragging');
+    if (Math.abs(dx) > 90) {
+      card.style.setProperty('--exit', dx > 0 ? '1' : '-1');
+      deckAnswer(dx > 0);
+    } else {
+      card.style.transform = '';
+    }
+  };
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', () => { dx = 0; release(); });
 }
 
 /* ================= TAB 2 : SEMAINE ================= */
@@ -1046,14 +1245,22 @@ function autoProposeWeek() {
     return { id: r.id, score: matches + (r.isFavorite ? 0.5 : 0) + Math.random() * 0.25 };
   }).sort((a, b) => b.score - a.score);
 
+  const previous = [...state.weeklyPlan];
   for (let i = 0; i < 5; i++) {
     state.weeklyPlan[i] = scored[i % scored.length].id;
   }
-  state.currentStep = 0;
   saveState();
   renderWeek();
   updateCoursesBadges();
-  showToast('Menu lun–ven proposé');
+  showToast('Menu proposé de lundi à vendredi', {
+    label: 'Annuler',
+    run: () => {
+      state.weeklyPlan = previous;
+      saveState();
+      renderActiveTab();
+      updateCoursesBadges();
+    }
+  });
 }
 
 function shareWeeklyMenu() {
@@ -1065,35 +1272,44 @@ function shareWeeklyMenu() {
   shareOrCopy(lines.join('\n'), 'Menu de la semaine', 'Menu copié');
 }
 
+// Met un plat au menu d'un jour ; le message permet de revenir en arrière
+function planRecipe(dayIdx, recipeId) {
+  const previous = state.weeklyPlan[dayIdx];
+  const apply = (id) => {
+    state.weeklyPlan[dayIdx] = id;
+    saveState();
+    renderActiveTab();
+    renderNavigation();
+  };
+  apply(recipeId);
+  showToast(`${DAYS[dayIdx]} mis à jour`, previous === recipeId ? null : { label: 'Annuler', run: () => apply(previous) });
+}
+
 function openMealPicker(dayIdx) {
   const titleEl = document.getElementById('picker-title');
   const list = document.getElementById('picker-list');
-  if (titleEl) titleEl.textContent = `Dîner du ${DAYS[dayIdx]}`;
+  if (titleEl) titleEl.textContent = `Dîner du ${DAYS[dayIdx].toLowerCase()}`;
   const currentId = state.weeklyPlan[dayIdx];
 
   list.innerHTML = `
-    <button type="button" class="picker-item ${currentId === REST_ID ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${REST_ID}')">
-      <div class="picker-thumb"><div class="dish-fallback">R</div></div>
-      <div>
-        <strong style="display:block;font-size:0.95rem;">Restes / Libre</strong>
-        <span class="muted">Rien à cuisiner ce jour-là</span>
-      </div>
-      <span class="tag tag-neutral">${currentId === REST_ID ? 'Choisi' : 'Choisir'}</span>
-    </button>
-    <input id="picker-search" type="search" class="input" placeholder="Rechercher un plat, un thème, un ingrédient…" oninput="filterPicker(this.value)" />
+    <div class="picker-top">
+      <input id="picker-search" type="search" class="input" placeholder="Un plat, un thème, un ingrédient…" aria-label="Rechercher un plat" oninput="filterPicker(this.value)" />
+      <button type="button" class="btn" onclick="closeModal('modal-picker');openDeck(${dayIdx})">${icon('cards')}Choisir en images</button>
+      <button type="button" class="btn ${currentId === REST_ID ? 'btn-primary' : ''}" onclick="setDayRecipe(${dayIdx}, '${REST_ID}')">Restes / Libre</button>
+    </div>
     ${groupByTheme(allRecipes()).map((g) => `
       <section class="picker-group">
         <h4 class="theme-title">${escapeHtml(g.theme)}</h4>
-        ${g.recipes.map((r) => `
-      <button type="button" data-search="${escapeHtml(searchText(`${r.title} ${r.themes.join(' ')} ${r.ingredients.map((x) => x.name).join(' ')}`))}" class="picker-item ${currentId === r.id ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${escapeAttr(r.id)}')">
-        <div class="picker-thumb">${renderPhoto(r)}</div>
-        <div style="min-width:0;">
-          <strong style="display:block;font-size:0.95rem;">${escapeHtml(r.title)}</strong>
-          <span class="muted tabular">${timeLabel(r)} · ${r.devices.join(' + ')}</span>
+        <div class="picker-grid">
+          ${g.recipes.map((r) => `
+            <button type="button" data-search="${escapeHtml(searchText(`${r.title} ${r.themes.join(' ')} ${r.ingredients.map((x) => x.name).join(' ')}`))}"
+              class="picker-item ${currentId === r.id ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${escapeAttr(r.id)}')">
+              <span class="picker-thumb">${renderPhoto(r)}</span>
+              <span class="picker-name">${escapeHtml(r.title)}</span>
+              <span class="muted tabular">${timeLabel(r)}</span>
+            </button>
+          `).join('')}
         </div>
-        <span class="tag ${currentId === r.id ? 'tag-tm6' : 'tag-neutral'}">${currentId === r.id ? 'Choisi' : 'Choisir'}</span>
-      </button>
-    `).join('')}
       </section>
     `).join('')}
   `;
@@ -1114,13 +1330,8 @@ function filterPicker(value) {
 }
 
 function setDayRecipe(dayIdx, recipeId) {
-  state.weeklyPlan[dayIdx] = recipeId;
-  if (dayIdx === state.selectedDayIndex) state.currentStep = 0;
-  saveState();
   closeModal('modal-picker');
-  renderActiveTab();
-  renderNavigation();
-  showToast(`${DAYS[dayIdx]} mis à jour`);
+  planRecipe(dayIdx, recipeId);
 }
 
 function renderWeek() {
@@ -1129,60 +1340,50 @@ function renderWeek() {
 
   el.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2 class="page-title">Semaine</h2>
-        <p class="page-sub">Planifiez vos dîners du lundi au dimanche.</p>
-      </div>
-      <div class="row-wrap">
-        <button type="button" class="btn btn-sm" onclick="state.fridgeOpen=!state.fridgeOpen;saveState();renderWeek();">
-          ${state.fridgeOpen ? 'Fermer frigo' : 'Selon mon frigo'}
+      <h2 class="page-title">La semaine</h2>
+      <div class="row">
+        <button type="button" class="btn" aria-expanded="${state.fridgeOpen}" onclick="state.fridgeOpen=!state.fridgeOpen;saveState();renderWeek();">
+          ${icon('fridge')}${state.fridgeOpen ? 'Fermer le frigo' : 'Selon mon frigo'}
         </button>
-        <button type="button" class="btn btn-sm" onclick="shareWeeklyMenu()">Partager</button>
+        <button type="button" class="icon-btn" onclick="shareWeeklyMenu()" aria-label="Partager le menu" title="Partager le menu">${icon('share')}</button>
       </div>
     </div>
 
     ${state.fridgeOpen ? `
       <div class="card fridge-panel">
-        <span class="muted">Cochez ce que vous avez déjà :</span>
+        <strong>Touchez ce que vous avez déjà</strong>
         <div class="row-wrap">
           ${FRIDGE_CHIPS.map((c) => {
             const active = state.fridgeSelected.includes(c);
-            return `<button type="button" class="pill ${active ? 'active-tm6' : ''}" onclick="toggleFridgeChip('${escapeAttr(c)}')">${active ? '✓ ' : ''}${escapeHtml(c)}</button>`;
+            return `<button type="button" class="pill ${active ? 'active' : ''}" aria-pressed="${active}" onclick="toggleFridgeChip('${escapeAttr(c)}')">${escapeHtml(c)}</button>`;
           }).join('')}
         </div>
-        <div>
-          <button type="button" class="btn btn-tm6 btn-sm" onclick="autoProposeWeek()">Proposer lundi–vendredi</button>
-        </div>
+        <div><button type="button" class="btn btn-go" onclick="autoProposeWeek()">Proposer lundi à vendredi</button></div>
+        <p class="muted">Remplace les cinq dîners de la semaine.</p>
       </div>
     ` : ''}
 
-    <div class="card week-list">
+    <div class="week-grid">
       ${DAYS.map((day, idx) => {
         const r = getRecipeById(state.weeklyPlan[idx]);
         const isToday = idx === todayIdx;
         return `
-          <div class="week-row ${isToday ? 'is-today' : ''}">
-            <div class="week-thumb">${r ? renderPhoto(r, day) : '<div class="dish-fallback">R</div>'}</div>
-            <div style="min-width:0;">
-              <div class="week-day">${day}${isToday ? ' · Aujourd’hui' : ''}</div>
+          <article class="week-card ${isToday ? 'is-today' : ''} ${r ? '' : 'is-free'}">
+            <button type="button" class="week-photo" onclick="${r ? `openRecipeDetail('${escapeAttr(r.id)}')` : `openMealPicker(${idx})`}">
+              ${r ? renderPhoto(r, { large: isToday }) : '<span class="plate-empty plate-big"></span>'}
+              <span class="week-day">${day}${isToday ? ', aujourd’hui' : ''}</span>
+            </button>
+            <div class="week-foot">
               <div class="week-title">${r ? escapeHtml(r.title) : 'Restes / Libre'}</div>
-              <div class="week-meta tabular">
-                ${r ? `${timeLabel(r)} · ${r.devices.join(' + ')}` : 'Aucun plat prévu'}
-              </div>
+              ${r ? `<div class="muted tabular">${timeLabel(r)}</div>` : ''}
+              <button type="button" class="btn btn-sm" onclick="openMealPicker(${idx})">${r ? 'Changer' : 'Choisir'}</button>
             </div>
-            <div class="row" style="gap:6px;">
-              <button type="button" class="btn btn-sm" onclick="openMealPicker(${idx})">Changer</button>
-              ${r ? `<button type="button" class="btn btn-primary btn-sm" onclick="state.selectedDayIndex=${idx};state.currentStep=0;switchTab('tonight');">Cuisiner</button>` : ''}
-            </div>
-          </div>
+          </article>
         `;
       }).join('')}
     </div>
 
-    <div class="row-between">
-      <span class="muted">Ingrédients consolidés automatiquement par magasin.</span>
-      <button type="button" class="btn btn-primary" onclick="switchTab('courses')">Voir les courses →</button>
-    </div>
+    <button type="button" class="btn btn-lg btn-full" onclick="switchTab('courses')">${icon('basket')}Voir la liste de courses</button>
   `;
 }
 
@@ -1213,42 +1414,38 @@ function renderRecipesGridOnly() {
   if (!grid) return;
 
   if (!filtered.length) {
-    grid.innerHTML = `<p class="muted" style="grid-column:1/-1;padding:24px 0;text-align:center;">Aucune recette trouvée.</p>`;
+    grid.innerHTML = `
+      <div class="empty-note">
+        <p>Aucune recette ne correspond.</p>
+        <button type="button" class="btn" onclick="clearRecipeFilters()">Tout afficher</button>
+      </div>`;
     return;
   }
 
-  // Un thème choisi : liste simple. Sinon, une section par thème.
-  const groups = state.recipeTheme === 'all'
-    ? groupByTheme(filtered)
-    : [{ theme: state.recipeTheme, recipes: filtered }];
-  grid.innerHTML = groups.map((g) => `
-    <h3 class="theme-title">${escapeHtml(g.theme)} <span class="muted tabular">${g.recipes.length}</span></h3>
-    ${g.recipes.map(renderRecipeCard).join('')}
-  `).join('');
+  // Sans recherche ni filtre : une rangée de photos par thème. Sinon, une grille.
+  const browsing = state.recipeTheme === 'all' && state.recipeFilter === 'all' && !state.recipeSearch.trim();
+  grid.innerHTML = browsing
+    ? groupByTheme(filtered).map((g) => `
+      <section class="theme-row">
+        <div class="theme-head">
+          <h3 class="theme-title">${escapeHtml(g.theme)} <span class="muted tabular">${g.recipes.length}</span></h3>
+          <button type="button" class="btn-link" data-theme="${escapeHtml(g.theme)}" onclick="setRecipeTheme(this.dataset.theme)">Tout voir</button>
+        </div>
+        <div class="photo-rail">${g.recipes.map(renderRecipeCard).join('')}</div>
+      </section>
+    `).join('')
+    : `<div class="photo-grid">${filtered.map(renderRecipeCard).join('')}</div>`;
 }
 
 function renderRecipeCard(r) {
   return `
-    <article class="card recipe-card">
-      ${r.image ? `<button type="button" class="recipe-card-img" onclick="openRecipeDetail('${escapeAttr(r.id)}')">
-        ${renderPhoto(r)}
-      </button>` : ''}
-      <div class="recipe-card-body">
-        <div class="recipe-card-head">
-          <button type="button" class="recipe-card-title" onclick="openRecipeDetail('${escapeAttr(r.id)}')">${escapeHtml(r.title)}</button>
-          <button type="button" class="fav-btn ${r.isFavorite ? 'active' : ''}" onclick="toggleFavorite('${escapeAttr(r.id)}')" aria-label="Favori">
-            ${r.isFavorite ? '♥' : '♡'}
-          </button>
-        </div>
-        <div class="recipe-card-foot">
-          <div class="row-wrap" style="gap:4px;">
-            <span class="tag tag-neutral tabular">${timeLabel(r)}</span>
-            ${r.devices.includes('TM6') ? '<span class="tag tag-tm6">TM6</span>' : ''}
-            ${r.devices.includes('OL750EU') ? '<span class="tag tag-ninja">Ninja</span>' : ''}
-          </div>
-          <button type="button" class="btn btn-sm" onclick="openRecipeDetail('${escapeAttr(r.id)}')">Ouvrir</button>
-        </div>
-      </div>
+    <article class="recipe-card">
+      <button type="button" class="recipe-open" onclick="openRecipeDetail('${escapeAttr(r.id)}')">
+        <span class="recipe-photo">${renderPhoto(r)}</span>
+        <span class="recipe-card-title">${escapeHtml(r.title)}</span>
+        <span class="recipe-meta"><span class="tabular">${timeLabel(r)}</span>${deviceTags(r)}</span>
+      </button>
+      <button type="button" class="fav-btn ${r.isFavorite ? 'active' : ''}" onclick="toggleFavorite('${escapeAttr(r.id)}', this)" aria-pressed="${r.isFavorite}" aria-label="Favori : ${escapeHtml(r.title)}">${r.isFavorite ? '♥' : '♡'}</button>
     </article>
   `;
 }
@@ -1256,16 +1453,37 @@ function renderRecipeCard(r) {
 function setRecipeTheme(theme) {
   state.recipeTheme = theme;
   saveState();
-  document.querySelectorAll('#recipe-theme-pills .pill').forEach((p) => p.classList.toggle('active', p.dataset.theme === theme));
+  renderRecipes();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function setRecipeFilter(filter) {
+  state.recipeFilter = filter;
+  saveState();
+  document.querySelectorAll('#recipe-filter-pills .pill').forEach((p) => p.classList.toggle('active', p.dataset.filter === filter));
   renderRecipesGridOnly();
 }
 
-function toggleFavorite(id) {
+function clearRecipeFilters() {
+  state.recipeSearch = '';
+  state.recipeFilter = 'all';
+  setRecipeTheme('all');
+}
+
+function toggleFavorite(id, btn) {
   const r = getRecipeById(id);
   if (!r) return;
-  state.favoriteOverrides[id] = !r.isFavorite;
+  const nowFavorite = !r.isFavorite;
+  state.favoriteOverrides[id] = nowFavorite;
   saveState();
-  renderRecipesGridOnly();
+  if (state.recipeFilter === 'fav') {
+    renderRecipesGridOnly();
+  } else if (btn) {
+    // Ne pas reconstruire la page : les rangées reviendraient au début
+    btn.classList.toggle('active', nowFavorite);
+    btn.setAttribute('aria-pressed', String(nowFavorite));
+    btn.textContent = nowFavorite ? '♥' : '♡';
+  }
 }
 
 function renderRecipes() {
@@ -1273,14 +1491,15 @@ function renderRecipes() {
   const filters = [
     { k: 'all', label: 'Toutes' },
     { k: 'fast', label: '≤ 25 min' },
+    { k: 'fav', label: '♥ Favoris' },
     { k: 'both', label: 'TM6 + Ninja' },
-    { k: 'tm6', label: 'TM6' },
-    { k: 'ninja', label: 'Ninja' },
-    { k: 'fav', label: 'Favoris' }
+    { k: 'tm6', label: 'TM6 seul' },
+    { k: 'ninja', label: 'Ninja seul' }
   ];
   const recipes = allRecipes();
   const themes = ['all', ...(recipes.some((r) => !r.themes.length) ? [NO_THEME] : []), ...THEMES.filter((t) => recipes.some((r) => r.themes.includes(t)))];
   if (!themes.includes(state.recipeTheme)) state.recipeTheme = 'all';
+  const bubblePhoto = (t) => recipes.find((r) => r.image && (t === 'all' || (t === NO_THEME ? !r.themes.length : r.themes.includes(t) && (mainTheme(r) === t || t === 'Végétarien'))));
 
   el.innerHTML = `
     <div class="page-head">
@@ -1288,113 +1507,118 @@ function renderRecipes() {
         <h2 class="page-title">Recettes</h2>
         <p class="page-sub" id="recipes-count"></p>
       </div>
-      <button type="button" class="btn btn-primary" onclick="openRecipeEditor(null)">+ Ajouter</button>
+      <button type="button" class="btn" onclick="openRecipeEditor(null)">+ Ajouter</button>
     </div>
 
-    <div class="recipes-toolbar">
-      <input id="recipe-search-input" type="search" class="input" value="${escapeHtml(state.recipeSearch)}"
-        oninput="state.recipeSearch=this.value;renderRecipesGridOnly();"
-        placeholder="Rechercher un plat ou un ingrédient…" />
-      <div class="scroll-pills" id="recipe-theme-pills" aria-label="Thèmes">
-        ${themes.map((t) => `
-          <button type="button" class="pill ${state.recipeTheme === t ? 'active' : ''}" data-theme="${escapeHtml(t)}"
-            onclick="setRecipeTheme(this.dataset.theme)">${t === 'all' ? 'Tous les thèmes' : escapeHtml(t)}</button>
-        `).join('')}
-      </div>
-      <div class="scroll-pills" id="recipe-filter-pills">
-        ${filters.map((f) => `
-          <button type="button" class="pill ${state.recipeFilter === f.k ? 'active' : ''}" data-filter="${f.k}"
-            onclick="state.recipeFilter='${f.k}';document.querySelectorAll('#recipe-filter-pills .pill').forEach(p=>p.classList.toggle('active',p.dataset.filter==='${f.k}'));renderRecipesGridOnly();">
-            ${f.label}
-          </button>
-        `).join('')}
-      </div>
+    <input id="recipe-search-input" type="search" class="input input-search" value="${escapeHtml(state.recipeSearch)}"
+      oninput="state.recipeSearch=this.value;renderRecipesGridOnly();" aria-label="Rechercher une recette"
+      placeholder="Un plat ou un ingrédient…" />
+
+    <div class="theme-bubbles" id="recipe-theme-pills" aria-label="Thèmes">
+      ${themes.map((t) => `
+        <button type="button" class="theme-bubble ${state.recipeTheme === t ? 'active' : ''}" data-theme="${escapeHtml(t)}"
+          onclick="setRecipeTheme(this.dataset.theme)" aria-pressed="${state.recipeTheme === t}">
+          <span class="bubble-photo">${t === 'all' ? icon('book', 26) : renderPhoto(bubblePhoto(t) || null)}</span>
+          <span class="bubble-name">${t === 'all' ? 'Tout' : escapeHtml(t)}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="scroll-pills" id="recipe-filter-pills" aria-label="Filtres">
+      ${filters.map((f) => `
+        <button type="button" class="pill ${state.recipeFilter === f.k ? 'active' : ''}" data-filter="${f.k}" onclick="setRecipeFilter('${f.k}')">${f.label}</button>
+      `).join('')}
     </div>
 
-    <div id="recipes-grid" class="recipes-grid"></div>
+    <div id="recipes-grid"></div>
   `;
 
+  const activeBubble = el.querySelector('.theme-bubble.active');
+  if (activeBubble) activeBubble.parentElement.scrollLeft = activeBubble.offsetLeft - 60;
   renderRecipesGridOnly();
 }
 
-/* ================= RECIPE DETAIL MODAL (NE REMPLACE PAS LE MENU SANS DEMANDER) ================= */
+/* ================= FICHE RECETTE ================= */
 function openRecipeDetail(id) {
   const r = getRecipeById(id);
   if (!r) return;
-  document.getElementById('detail-kicker').textContent = `${[mainTheme(r), r.servings, timeLabel(r), r.devices.join(' + ')].filter(Boolean).join(' · ')}`;
   document.getElementById('detail-title').textContent = r.title;
 
   const isUser = isUserRecipe(r.id);
   const hasOverride = !!state.recipeOverrides[r.id];
+  const credit = r.photo && String(r.image).startsWith('photos/') ? r.photo : null;
 
   document.getElementById('recipe-detail-body').innerHTML = `
-    ${r.image ? `<div class="detail-img">${renderPhoto(r)}</div>` : ''}
-
-    <div class="row-wrap">
-      <select id="assign-day-select" class="select" style="width:auto;min-width:130px;">
-        ${DAYS.map((d, i) => `<option value="${i}" ${i === state.selectedDayIndex ? 'selected' : ''}>${d}</option>`).join('')}
-      </select>
-      <button type="button" class="btn btn-primary" onclick="assignRecipeToSelectedDay('${escapeAttr(r.id)}', true)">Cuisiner ce jour</button>
-      <button type="button" class="btn" onclick="assignRecipeToSelectedDay('${escapeAttr(r.id)}', false)">Planifier</button>
-    </div>
-
-    ${r.defrostTip ? `<div class="defrost-bar"><span>❄</span><span>${escapeHtml(r.defrostTip)}</span></div>` : ''}
-
-    <div>
-      <h4 style="margin:0 0 6px;font-size:0.95rem;">Ingrédients (${r.ingredients.length})</h4>
-      ${r.ingredients.map((ing) => `
-        <div class="ing-row">
-          <span class="ing-name">${escapeHtml(ing.name)}</span>
-          <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit, 1))} <span class="muted">(${escapeHtml(ing.store || 'Dépannage')})</span></span>
+    <div class="detail-photo">${renderPhoto(r, { large: true })}</div>
+    <div class="detail-intro">
+      <p class="hero-day">${escapeHtml(mainTheme(r))}</p>
+      <h2 class="hero-title">${escapeHtml(r.title)}</h2>
+      <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(r)}</span>${deviceTags(r)}<span>${escapeHtml(r.servings || '')}</span></p>
+      <button type="button" class="btn btn-go btn-full" onclick="cookRecipeNow('${escapeAttr(r.id)}')">${icon('play', 22)}Cuisiner maintenant</button>
+      <div class="plan-days">
+        <span class="muted">Mettre au menu :</span>
+        <div class="plan-days-row">
+          ${DAYS_SHORT.map((d, i) => `<button type="button" class="pill ${state.weeklyPlan[i] === r.id ? 'active' : ''}" onclick="planFromDetail(${i}, '${escapeAttr(r.id)}', this)" aria-label="${DAYS[i]}" aria-pressed="${state.weeklyPlan[i] === r.id}">${d}</button>`).join('')}
         </div>
-      `).join('')}
-    </div>
-
-    <div>
-      <h4 style="margin:0 0 6px;font-size:0.95rem;">Étapes (${r.steps.length})</h4>
-      ${r.steps.map((s, idx) => `
-        <div class="overview-step">
-          <strong style="display:block;margin-bottom:4px;">${idx + 1}. ${escapeHtml(s.title)}</strong>
-          ${(s.bullets || []).map((b) => `<p class="muted" style="color:var(--text-2);margin:2px 0;">· ${escapeHtml(b)}</p>`).join('')}
-          ${(s.tm6 || s.ninja) ? `
-            <div class="row-wrap" style="margin-top:6px;">
-              ${s.tm6 ? `<span class="tag tag-tm6 tabular">TM6 : ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}</span>` : ''}
-              ${s.ninja ? `<span class="tag tag-ninja tabular">Ninja : ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.time)}</span>` : ''}
-            </div>
-          ` : ''}
-        </div>
-      `).join('')}
-    </div>
-
-    <div class="row-between" style="border-top:1px solid var(--border);padding-top:12px;">
-      <div class="row-wrap">
-        <button type="button" class="btn btn-sm" onclick="closeModal('modal-recipe-detail');openRecipeEditor('${escapeAttr(r.id)}');">Modifier</button>
-        <button type="button" class="btn btn-sm" onclick="duplicateRecipe('${escapeAttr(r.id)}')">Dupliquer</button>
       </div>
+    </div>
+
+    ${r.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(r.defrostTip)}</span></div>` : ''}
+
+    <section>
+      <h3 class="block-title">Ingrédients</h3>
+      <div class="ing-columns">
+        ${r.ingredients.map((ing) => `
+          <div class="ing-row">
+            <span class="ing-name">${escapeHtml(ing.name)}</span>
+            <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit, 1))}</span>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+
+    <section>
+      <h3 class="block-title">Les étapes</h3>
+      <ol class="overview">
+        ${r.steps.map((s) => `
+          <li class="overview-step">
+            <h4>${escapeHtml(s.title)}</h4>
+            ${(s.bullets || []).map((b) => `<p>${escapeHtml(b)}</p>`).join('')}
+            ${(s.tm6 || s.ninja) ? `
+              <div class="row-wrap">
+                ${s.tm6 ? `<span class="tag tag-tm6 tabular">TM6 : ${escapeHtml(s.tm6.time)} · ${escapeHtml(s.tm6.temp)} · ${escapeHtml(s.tm6.speed)}${s.tm6.reverse ? ' ↺' : ''}</span>` : ''}
+                ${s.ninja ? `<span class="tag tag-ninja tabular">Ninja : ${escapeHtml(s.ninja.program)} · ${escapeHtml(s.ninja.tempOrPressure)} · ${escapeHtml(s.ninja.time)}</span>` : ''}
+              </div>
+            ` : ''}
+          </li>
+        `).join('')}
+      </ol>
+    </section>
+
+    <div class="detail-tools">
+      <button type="button" class="btn btn-sm" onclick="closeModal('modal-recipe-detail');openRecipeEditor('${escapeAttr(r.id)}');">Modifier</button>
+      <button type="button" class="btn btn-sm" onclick="duplicateRecipe('${escapeAttr(r.id)}')">Dupliquer</button>
       ${isUser
         ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteUserRecipe('${escapeAttr(r.id)}')">Supprimer</button>`
         : (hasOverride ? `<button type="button" class="btn btn-sm" onclick="resetRecipeOverride('${escapeAttr(r.id)}')">Rétablir l’original</button>` : '')
       }
     </div>
+
+    ${credit ? `<p class="photo-credit">Photo d’illustration : <a href="${escapeHtml(credit.link)}" target="_blank" rel="noopener">« ${escapeHtml(credit.title || 'Sans titre')} »</a> par ${escapeHtml(credit.author)}, recadrée, <a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>.</p>` : ''}
   `;
   openModal('modal-recipe-detail');
 }
 
-function assignRecipeToSelectedDay(recipeId, openNow) {
-  const dayIdx = Number(document.getElementById('assign-day-select')?.value ?? state.selectedDayIndex);
-  state.weeklyPlan[dayIdx] = recipeId;
-  if (dayIdx === state.selectedDayIndex) state.currentStep = 0;
-  saveState();
-  closeModal('modal-recipe-detail');
-  updateCoursesBadges();
-  if (openNow) {
-    state.selectedDayIndex = dayIdx;
-    state.currentStep = 0;
-    switchTab('tonight');
-  } else {
-    showToast(`Ajoutée au ${DAYS[dayIdx]}`);
-    if (state.activeTab === 'week') renderWeek();
-  }
+// Cuisiner un plat ne change pas le menu de la semaine
+function cookRecipeNow(id) {
+  openLayers().forEach((m) => closeModal(m.id));
+  startCooking(id);
+}
+
+function planFromDetail(dayIdx, recipeId, btn) {
+  planRecipe(dayIdx, state.weeklyPlan[dayIdx] === recipeId ? REST_ID : recipeId);
+  const planned = state.weeklyPlan[dayIdx] === recipeId;
+  btn.classList.toggle('active', planned);
+  btn.setAttribute('aria-pressed', String(planned));
 }
 
 function duplicateRecipe(id) {
@@ -1462,7 +1686,6 @@ function syncEditorHeaderFields() {
   if (!editorDraft) return;
   const title = document.getElementById('ed-title');
   const active = document.getElementById('ed-active');
-  const img = document.getElementById('ed-image');
   const defrost = document.getElementById('ed-defrost');
   const theme = document.getElementById('ed-theme');
   const hasTm6 = document.getElementById('ed-dev-tm6');
@@ -1473,7 +1696,6 @@ function syncEditorHeaderFields() {
     editorDraft.activeTimeMin = Math.max(1, parseInt(active.value, 10) || 20);
     editorDraft.totalTimeMin = Math.max(editorDraft.activeTimeMin, editorDraft.totalTimeMin || editorDraft.activeTimeMin);
   }
-  if (img) editorDraft.image = img.value;
   if (defrost) editorDraft.defrostTip = defrost.value;
   if (theme) {
     // Garder les thèmes secondaires, seul le thème principal est modifiable
@@ -1486,6 +1708,38 @@ function syncEditorHeaderFields() {
     if (hasNinja?.checked) devs.push('OL750EU');
     editorDraft.devices = devs.length ? devs : ['TM6'];
   }
+}
+
+// La photo est réduite avant d'être gardée sur l'appareil (environ 60 Ko)
+async function edSetPhoto(file) {
+  if (!file) return;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const width = 800;
+    const height = 600;
+    const scale = Math.max(width / bitmap.width, height / bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(
+      bitmap,
+      (width - bitmap.width * scale) / 2, (height - bitmap.height * scale) / 2,
+      bitmap.width * scale, bitmap.height * scale
+    );
+    syncEditorHeaderFields();
+    editorDraft.image = canvas.toDataURL('image/jpeg', 0.7);
+    renderRecipeEditorBody();
+  } catch (e) {
+    showToast('Cette photo ne peut pas être lue');
+  }
+}
+
+function edRemovePhoto() {
+  syncEditorHeaderFields();
+  // Une recette de l'appli retrouve sa photo d'origine
+  const base = baseRecipes.find((r) => r.id === editorEditingId);
+  editorDraft.image = base && base.image !== editorDraft.image ? base.image : '';
+  renderRecipeEditorBody();
 }
 
 function edAddIng() {
@@ -1591,8 +1845,14 @@ function renderRecipeEditorBody() {
     </div>
 
     <div>
-      <label class="field-label">Lien photo (optionnel)</label>
-      <input id="ed-image" class="input" type="url" value="${escapeHtml(d.image || '')}" placeholder="https://..." />
+      <span class="field-label">Photo du plat</span>
+      <div class="editor-photo">
+        <span class="editor-photo-view">${renderPhoto(d)}</span>
+        <label class="btn btn-sm">Prendre ou choisir une photo
+          <input id="ed-photo-file" type="file" accept="image/*" class="visually-hidden" onchange="edSetPhoto(this.files[0])" />
+        </label>
+        ${d.image ? '<button type="button" class="btn btn-sm" onclick="edRemovePhoto()">Retirer</button>' : ''}
+      </div>
     </div>
 
     <div class="editor-section">
@@ -1801,12 +2061,14 @@ function getConsolidatedGroceries() {
           unit,
           store: STORES.includes(ing.store) ? ing.store : 'Dépannage',
           days: [DAYS_SHORT[dayIdx]],
+          recipeIds: [r.id],
           isExtra: false
         });
       } else {
         const existing = map.get(key);
         existing.qty += qty;
         if (!existing.days.includes(DAYS_SHORT[dayIdx])) existing.days.push(DAYS_SHORT[dayIdx]);
+        if (!existing.recipeIds.includes(r.id)) existing.recipeIds.push(r.id);
       }
     });
   });
@@ -1820,7 +2082,8 @@ function getConsolidatedGroceries() {
       qty: Number(ex.qty) || 0,
       unit: ex.unit || 'u',
       store: STORES.includes(ex.store) ? ex.store : 'Dépannage',
-      days: ['Ajout'],
+      days: ['Ajouté'],
+      recipeIds: [],
       isExtra: true
     });
   });
@@ -1963,6 +2226,7 @@ function renderCourses() {
                   </div>
                 </label>
                 <div class="row" style="gap:6px;">
+                  <span class="for-dishes" aria-hidden="true">${item.recipeIds.slice(0, 3).map((id) => `<span>${renderPhoto(getRecipeById(id))}</span>`).join('')}</span>
                   <span class="ing-qty">${escapeHtml(scaledQtyText(item.qty || '', item.unit, 1))}</span>
                   ${item.isExtra && item.extraId ? `<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:0.82rem;" onclick="removeExtraCourse('${escapeAttr(item.extraId)}')" aria-label="Supprimer">✕</button>` : ''}
                 </div>
@@ -1980,7 +2244,7 @@ function renderCourses() {
         <h2 class="page-title">Courses</h2>
         <p class="page-sub tabular" id="courses-progress-label">${done} / ${total} cochés</p>
       </div>
-      <button type="button" class="btn btn-primary" onclick="shareGroceryList()">Partager / Copier</button>
+      <button type="button" class="btn" onclick="shareGroceryList()">${icon('share')}Partager</button>
     </div>
 
     <div class="progress-track"><div id="courses-progress-fill" class="progress-fill" style="width:${pct}%"></div></div>
@@ -2034,7 +2298,7 @@ function openSettingsModal() {
       <label class="setting-row">
         <div>
           <strong style="display:block;">Écran allumé auto</strong>
-          <span class="muted">Empêche la veille sur l’onglet « Ce soir »</span>
+          <span class="muted">Empêche la veille pendant la cuisson</span>
         </div>
         <input type="checkbox" ${state.settings.autoWakeLock ? 'checked' : ''}
           onchange="setAutoWakeLock(this.checked)" />
@@ -2059,6 +2323,13 @@ function openSettingsModal() {
           <span class="muted">Télécharger toutes vos fiches en JSON</span>
         </div>
         <button type="button" class="btn btn-sm" onclick="downloadRecipesJson()">Exporter</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong style="display:block;">Photos des plats</strong>
+          <span class="muted">Photos d’illustration sous licence CC BY 2.0. L’auteur est indiqué en bas de chaque fiche.</span>
+        </div>
       </div>
 
       <div class="setting-row">
@@ -2152,12 +2423,13 @@ function applyUrlParams() {
   if (tab && ['tonight', 'week', 'recipes', 'courses'].includes(tab)) {
     state.activeTab = tab;
   }
+  if (tab && tab !== 'tonight') state.cooking = false;
   if (day === 'today') {
     state.selectedDayIndex = getTodayIndex();
-    state.currentStep = 0;
+    state.cooking = false;
   } else if (day !== null && !Number.isNaN(Number(day))) {
     state.selectedDayIndex = Math.max(0, Math.min(6, Number(day)));
-    state.currentStep = 0;
+    state.cooking = false;
   }
 }
 
@@ -2178,6 +2450,17 @@ async function loadRecipesJson() {
   }
 }
 
+// Garder les vignettes et les photos de la semaine sur l'appareil, pour le hors-ligne
+async function cachePhotosOffline() {
+  const ready = await navigator.serviceWorker.ready;
+  const photos = baseRecipes.map((r) => r.image).filter((src) => /^photos\/r\d/.test(src));
+  const planned = photos.filter((src) => state.weeklyPlan.some((id) => src === `photos/${id}.webp`));
+  ready.active.postMessage({
+    type: 'cache-photos',
+    urls: [...planned, ...photos.map((src) => src.replace('photos/', 'photos/p/'))]
+  });
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
@@ -2190,13 +2473,15 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderAll();
   syncRunningTimers();
 
-  if (state.activeTab === 'tonight' && state.settings.autoWakeLock) {
-    autoAcquireWakeLock();
+  if (isCooking()) {
+    holdBackButton();
+    if (state.settings.autoWakeLock) autoAcquireWakeLock();
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     try {
       swRegistration = await navigator.serviceWorker.register('./sw.js');
+      cachePhotosOffline();
     } catch (e) {}
   }
 });
