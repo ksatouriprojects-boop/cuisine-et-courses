@@ -1041,25 +1041,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .timer-bar-fill.tm6 { background: var(--tm6); }
 .timer-bar-fill.ninja { background: var(--ninja); }
 
-/* Toddler note */
-.toddler-box {
-  background: var(--surface-alt);
-  border-left: 3px solid var(--tm6);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  color: var(--text-2);
-}
-
-.toddler-box strong {
-  color: var(--tm6);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  display: block;
-  margin-bottom: 2px;
-}
-
 /* FIXED BOTTOM STEP BAR */
 .step-bar {
   position: fixed;
@@ -1254,6 +1235,18 @@ body.has-step-bar .floating-timers {
 
 @media (min-width: 900px) {
   .recipes-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.theme-title {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.picker-group {
+  display: grid;
+  gap: 8px;
 }
 
 .recipe-card {

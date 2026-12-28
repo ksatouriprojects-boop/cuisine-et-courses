@@ -6,7 +6,10 @@ const STORAGE_KEY = 'cuisine_courses_pwa_v2';
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STORES = ['NaturéO', 'Costco', 'Picard', 'Dépannage'];
-const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'bouquet', 'tranches', 'u'];
+// Thèmes, dans l'ordre d'affichage. Une recette est rangée sous son premier thème.
+const THEMES = ['Quotidien', 'Équilibré', 'Soupes', 'Végétarien', 'Cuisine française', 'Tunisie', 'Thaïlande', 'Corée', 'Cuisines du monde', 'Desserts & goûters'];
+const NO_THEME = 'Mes recettes';
+const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'bouquet', 'tranches', 'feuilles', 'pincée', 'u'];
 const FRIDGE_CHIPS = [
   'Potimarron', 'Poulet', 'Saumon', 'Brocoli', 'Lentilles corail',
   'Courgette', 'Cabillaud', 'Patate douce', 'Bœuf', 'Dinde', 'Épinards', 'Riz'
@@ -20,12 +23,11 @@ const FALLBACK_RECIPES = [
     title: 'Poulet rôti & velouté de potimarron',
     activeTimeMin: 20,
     totalTimeMin: 25,
-    servings: '2 adultes + 1 enfant (2 ans)',
+    servings: '3 personnes',
     devices: ['TM6', 'OL750EU'],
     source: 'Maison',
     isFavorite: true,
     defrostTip: 'Si les blancs de poulet sont congelés, passez-les au frigo ce matin.',
-    toddlerNote: 'Prélever le velouté nature avant de saler. Couper le poulet en petits dés.',
     ingredients: [
       { name: 'Potimarron bio', qty: 600, unit: 'g', store: 'NaturéO' },
       { name: 'Blancs de poulet', qty: 450, unit: 'g', store: 'Costco' }
@@ -64,6 +66,7 @@ const defaultState = {
   fridgeSelected: ['Potimarron', 'Poulet', 'Saumon', 'Brocoli'],
   recipeSearch: '',
   recipeFilter: 'all',
+  recipeTheme: 'all',
   coursesFilterStore: 'all',
   checkedIngredients: {}, // clé -> quantité déjà achetée (true pour les anciennes données)
   checkedTonightIngs: {},
@@ -144,12 +147,24 @@ function allRecipes() {
     ...r,
     image: r.image || '',
     devices: Array.isArray(r.devices) ? r.devices : [],
+    themes: Array.isArray(r.themes) ? r.themes.filter((t) => THEMES.includes(t)) : [],
     ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
     steps: Array.isArray(r.steps) ? r.steps : [],
     isFavorite: Object.prototype.hasOwnProperty.call(state.favoriteOverrides, r.id)
       ? !!state.favoriteOverrides[r.id]
       : !!r.isFavorite
   }));
+}
+
+function mainTheme(r) {
+  return r.themes[0] || NO_THEME;
+}
+
+// [{ theme, recipes }] dans l'ordre des thèmes, recettes personnelles d'abord
+function groupByTheme(recipes) {
+  return [NO_THEME, ...THEMES]
+    .map((theme) => ({ theme, recipes: recipes.filter((r) => mainTheme(r) === theme) }))
+    .filter((g) => g.recipes.length);
 }
 
 function getRecipeById(id) {
@@ -212,6 +227,7 @@ function scaledQtyText(qty, unit, scale = state.servingsScale) {
 function timeLabel(r) {
   const active = r.activeTimeMin || r.totalTimeMin;
   const total = r.totalTimeMin || active;
+  if (total >= 120) return `${active} min actif · ${formatQty(total / 60)} h en tout`;
   return total - active >= 10 ? `${active} min actif · ${total} min en tout` : `${active} min actif`;
 }
 
@@ -916,12 +932,6 @@ function renderTonight() {
           </div>
         ` : ''}
 
-        ${(step.toddlerTip || recipe.toddlerNote) ? `
-          <div class="toddler-box">
-            <strong>Enfant 2 ans</strong>
-            ${escapeHtml(step.toddlerTip || recipe.toddlerNote)}
-          </div>
-        ` : ''}
       </div>
 
       <div class="step-bar">
@@ -977,13 +987,6 @@ function renderTonight() {
           </div>
         `).join('')}
       </div>
-
-      ${recipe.toddlerNote ? `
-        <div class="toddler-box">
-          <strong>Enfant 2 ans</strong>
-          ${escapeHtml(recipe.toddlerNote)}
-        </div>
-      ` : ''}
     `;
   }
 
@@ -1034,7 +1037,8 @@ function toggleFridgeChip(chip) {
 }
 
 function autoProposeWeek() {
-  const pool = allRecipes();
+  // Dîners de semaine : ni desserts, ni accompagnements, ni plats de plus d'une heure
+  const pool = allRecipes().filter((r) => !r.course && (r.totalTimeMin || 0) <= 60);
   if (!pool.length) return;
   const scored = pool.map((r) => {
     const hay = searchText(`${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`);
@@ -1076,8 +1080,12 @@ function openMealPicker(dayIdx) {
       </div>
       <span class="tag tag-neutral">${currentId === REST_ID ? 'Choisi' : 'Choisir'}</span>
     </button>
-    ${allRecipes().map((r) => `
-      <button type="button" class="picker-item ${currentId === r.id ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${escapeAttr(r.id)}')">
+    <input id="picker-search" type="search" class="input" placeholder="Rechercher un plat, un thème, un ingrédient…" oninput="filterPicker(this.value)" />
+    ${groupByTheme(allRecipes()).map((g) => `
+      <section class="picker-group">
+        <h4 class="theme-title">${escapeHtml(g.theme)}</h4>
+        ${g.recipes.map((r) => `
+      <button type="button" data-search="${escapeHtml(searchText(`${r.title} ${r.themes.join(' ')} ${r.ingredients.map((x) => x.name).join(' ')}`))}" class="picker-item ${currentId === r.id ? 'selected' : ''}" onclick="setDayRecipe(${dayIdx}, '${escapeAttr(r.id)}')">
         <div class="picker-thumb">${renderPhoto(r)}</div>
         <div style="min-width:0;">
           <strong style="display:block;font-size:0.95rem;">${escapeHtml(r.title)}</strong>
@@ -1086,8 +1094,23 @@ function openMealPicker(dayIdx) {
         <span class="tag ${currentId === r.id ? 'tag-tm6' : 'tag-neutral'}">${currentId === r.id ? 'Choisi' : 'Choisir'}</span>
       </button>
     `).join('')}
+      </section>
+    `).join('')}
   `;
   openModal('modal-picker');
+}
+
+function filterPicker(value) {
+  const q = searchText(value.trim());
+  document.querySelectorAll('#picker-list .picker-group').forEach((group) => {
+    let visible = 0;
+    group.querySelectorAll('.picker-item').forEach((el) => {
+      const match = el.dataset.search.includes(q);
+      el.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    group.classList.toggle('hidden', !visible);
+  });
 }
 
 function setDayRecipe(dayIdx, recipeId) {
@@ -1168,9 +1191,11 @@ function getFilteredRecipes() {
   const q = searchText(state.recipeSearch.trim());
   return allRecipes().filter((r) => {
     if (q) {
-      const hay = searchText(`${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`);
+      const hay = searchText(`${r.title} ${r.themes.join(' ')} ${r.ingredients.map((i) => i.name).join(' ')}`);
       if (!hay.includes(q)) return false;
     }
+    if (state.recipeTheme === NO_THEME && r.themes.length) return false;
+    if (THEMES.includes(state.recipeTheme) && !r.themes.includes(state.recipeTheme)) return false;
     if (state.recipeFilter === 'fast' && (r.totalTimeMin || r.activeTimeMin) > 25) return false;
     if (state.recipeFilter === 'both' && r.devices.length < 2) return false;
     if (state.recipeFilter === 'tm6' && !(r.devices.length === 1 && r.devices[0] === 'TM6')) return false;
@@ -1192,11 +1217,22 @@ function renderRecipesGridOnly() {
     return;
   }
 
-  grid.innerHTML = filtered.map((r) => `
+  // Un thème choisi : liste simple. Sinon, une section par thème.
+  const groups = state.recipeTheme === 'all'
+    ? groupByTheme(filtered)
+    : [{ theme: state.recipeTheme, recipes: filtered }];
+  grid.innerHTML = groups.map((g) => `
+    <h3 class="theme-title">${escapeHtml(g.theme)} <span class="muted tabular">${g.recipes.length}</span></h3>
+    ${g.recipes.map(renderRecipeCard).join('')}
+  `).join('');
+}
+
+function renderRecipeCard(r) {
+  return `
     <article class="card recipe-card">
-      <button type="button" class="recipe-card-img" onclick="openRecipeDetail('${escapeAttr(r.id)}')">
+      ${r.image ? `<button type="button" class="recipe-card-img" onclick="openRecipeDetail('${escapeAttr(r.id)}')">
         ${renderPhoto(r)}
-      </button>
+      </button>` : ''}
       <div class="recipe-card-body">
         <div class="recipe-card-head">
           <button type="button" class="recipe-card-title" onclick="openRecipeDetail('${escapeAttr(r.id)}')">${escapeHtml(r.title)}</button>
@@ -1214,7 +1250,14 @@ function renderRecipesGridOnly() {
         </div>
       </div>
     </article>
-  `).join('');
+  `;
+}
+
+function setRecipeTheme(theme) {
+  state.recipeTheme = theme;
+  saveState();
+  document.querySelectorAll('#recipe-theme-pills .pill').forEach((p) => p.classList.toggle('active', p.dataset.theme === theme));
+  renderRecipesGridOnly();
 }
 
 function toggleFavorite(id) {
@@ -1235,6 +1278,9 @@ function renderRecipes() {
     { k: 'ninja', label: 'Ninja' },
     { k: 'fav', label: 'Favoris' }
   ];
+  const recipes = allRecipes();
+  const themes = ['all', ...(recipes.some((r) => !r.themes.length) ? [NO_THEME] : []), ...THEMES.filter((t) => recipes.some((r) => r.themes.includes(t)))];
+  if (!themes.includes(state.recipeTheme)) state.recipeTheme = 'all';
 
   el.innerHTML = `
     <div class="page-head">
@@ -1249,6 +1295,12 @@ function renderRecipes() {
       <input id="recipe-search-input" type="search" class="input" value="${escapeHtml(state.recipeSearch)}"
         oninput="state.recipeSearch=this.value;renderRecipesGridOnly();"
         placeholder="Rechercher un plat ou un ingrédient…" />
+      <div class="scroll-pills" id="recipe-theme-pills" aria-label="Thèmes">
+        ${themes.map((t) => `
+          <button type="button" class="pill ${state.recipeTheme === t ? 'active' : ''}" data-theme="${escapeHtml(t)}"
+            onclick="setRecipeTheme(this.dataset.theme)">${t === 'all' ? 'Tous les thèmes' : escapeHtml(t)}</button>
+        `).join('')}
+      </div>
       <div class="scroll-pills" id="recipe-filter-pills">
         ${filters.map((f) => `
           <button type="button" class="pill ${state.recipeFilter === f.k ? 'active' : ''}" data-filter="${f.k}"
@@ -1269,7 +1321,7 @@ function renderRecipes() {
 function openRecipeDetail(id) {
   const r = getRecipeById(id);
   if (!r) return;
-  document.getElementById('detail-kicker').textContent = `${timeLabel(r)} · ${r.devices.join(' + ')}`;
+  document.getElementById('detail-kicker').textContent = `${[mainTheme(r), r.servings, timeLabel(r), r.devices.join(' + ')].filter(Boolean).join(' · ')}`;
   document.getElementById('detail-title').textContent = r.title;
 
   const isUser = isUserRecipe(r.id);
@@ -1287,7 +1339,6 @@ function openRecipeDetail(id) {
     </div>
 
     ${r.defrostTip ? `<div class="defrost-bar"><span>❄</span><span>${escapeHtml(r.defrostTip)}</span></div>` : ''}
-    ${r.toddlerNote ? `<div class="toddler-box"><strong>Enfant 2 ans</strong>${escapeHtml(r.toddlerNote)}</div>` : ''}
 
     <div>
       <h4 style="margin:0 0 6px;font-size:0.95rem;">Ingrédients (${r.ingredients.length})</h4>
@@ -1356,7 +1407,7 @@ function duplicateRecipe(id) {
   state.userRecipes.unshift(copy);
   saveState();
   closeModal('modal-recipe-detail');
-  renderRecipesGridOnly();
+  renderActiveTab();
   showToast('Recette dupliquée');
 }
 
@@ -1395,7 +1446,7 @@ function openRecipeEditor(id) {
       devices: ['TM6', 'OL750EU'],
       image: '',
       defrostTip: '',
-      toddlerNote: '',
+      themes: [],
       ingredients: [{ name: '', qty: '', unit: 'g', store: 'NaturéO' }],
       steps: [{ title: 'Préparation', bullets: [''], tm6: null, ninja: null }]
     };
@@ -1413,7 +1464,7 @@ function syncEditorHeaderFields() {
   const active = document.getElementById('ed-active');
   const img = document.getElementById('ed-image');
   const defrost = document.getElementById('ed-defrost');
-  const toddler = document.getElementById('ed-toddler');
+  const theme = document.getElementById('ed-theme');
   const hasTm6 = document.getElementById('ed-dev-tm6');
   const hasNinja = document.getElementById('ed-dev-ninja');
 
@@ -1424,7 +1475,11 @@ function syncEditorHeaderFields() {
   }
   if (img) editorDraft.image = img.value;
   if (defrost) editorDraft.defrostTip = defrost.value;
-  if (toddler) editorDraft.toddlerNote = toddler.value;
+  if (theme) {
+    // Garder les thèmes secondaires, seul le thème principal est modifiable
+    const others = (editorDraft.themes || []).slice(1).filter((t) => t !== theme.value);
+    editorDraft.themes = theme.value ? [theme.value, ...others] : [];
+  }
   if (hasTm6 || hasNinja) {
     const devs = [];
     if (hasTm6?.checked) devs.push('TM6');
@@ -1527,8 +1582,11 @@ function renderRecipeEditorBody() {
         <input id="ed-defrost" class="input" type="text" value="${escapeHtml(d.defrostTip || '')}" placeholder="Ex : Sortir le poulet ce matin" />
       </div>
       <div>
-        <label class="field-label">Note enfant 2 ans (optionnel)</label>
-        <input id="ed-toddler" class="input" type="text" value="${escapeHtml(d.toddlerNote || '')}" placeholder="Ex : Prélever avant de saler" />
+        <label class="field-label">Thème</label>
+        <select id="ed-theme" class="select">
+          <option value="">${NO_THEME}</option>
+          ${THEMES.map((t) => `<option value="${t}" ${(d.themes || [])[0] === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
       </div>
     </div>
 
@@ -1658,11 +1716,11 @@ function saveRecipeFromEditor() {
     title,
     activeTimeMin: editorDraft.activeTimeMin || 20,
     totalTimeMin: editorDraft.totalTimeMin || editorDraft.activeTimeMin || 20,
-    servings: editorDraft.servings || '2 adultes + 1 enfant (2 ans)',
+    servings: editorDraft.servings || '3 personnes',
     devices: editorDraft.devices.length ? editorDraft.devices : ['TM6'],
     image: (editorDraft.image || '').trim(),
     defrostTip: (editorDraft.defrostTip || '').trim(),
-    toddlerNote: (editorDraft.toddlerNote || '').trim(),
+    themes: editorDraft.themes || [],
     ingredients: cleanIngredients.length ? cleanIngredients : [{ name: 'Ingrédient principal', qty: 1, unit: 'u', store: 'NaturéO' }],
     steps: cleanSteps.length ? cleanSteps : [{ title: 'Préparation', bullets: ['Préparer et cuire.'] }]
   };
