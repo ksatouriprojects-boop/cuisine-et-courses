@@ -5,7 +5,7 @@
 const STORAGE_KEY = 'cuisine_courses_pwa_v2';
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const MAX_PEOPLE = 10;
+const MAX_PEOPLE = 6;
 // Thèmes, dans l'ordre d'affichage. Une recette est rangée sous son premier thème.
 const THEMES = ['Quotidien', 'Équilibré', 'Soupes', 'Végétarien', 'Cuisine française', 'Tunisie', 'Thaïlande', 'Corée', 'Cuisines du monde', 'Desserts & goûters'];
 const NO_THEME = 'Mes recettes';
@@ -226,7 +226,7 @@ function clampPeople(n) {
 
 // Nombre de personnes pour lequel la recette est écrite
 function basePeople(r) {
-  return clampPeople(r.people || parseInt(r.servings, 10) || 3);
+  return Math.max(1, Math.round(Number(r.people || parseInt(r.servings, 10))) || 3);
 }
 
 function peopleOf(r) {
@@ -1502,7 +1502,7 @@ function renderPeopleSelect() {
       <span>Tous les plats pour</span>
       <select id="people-all" class="select" onchange="setDefaultPeople(this.value)">
         <option value="">Quantités d’origine</option>
-        ${Array.from({ length: MAX_PEOPLE }, (_, i) => `<option value="${i + 1}" ${state.defaultPeople === i + 1 ? 'selected' : ''}>${peopleLabel(i + 1)}</option>`).join('')}
+        ${Array.from({ length: MAX_PEOPLE }, (_, i) => `<option value="${i + 1}" ${state.defaultPeople && clampPeople(state.defaultPeople) === i + 1 ? 'selected' : ''}>${peopleLabel(i + 1)}</option>`).join('')}
       </select>
     </label>
   `;
@@ -1884,7 +1884,7 @@ function syncEditorHeaderFields() {
     editorDraft.activeTimeMin = Math.max(1, parseInt(active.value, 10) || 20);
     editorDraft.totalTimeMin = Math.max(editorDraft.activeTimeMin, editorDraft.totalTimeMin || editorDraft.activeTimeMin);
   }
-  if (people) editorDraft.people = clampPeople(people.value);
+  if (people) editorDraft.people = Math.min(20, basePeople({ people: people.value }));
   if (defrost) editorDraft.defrostTip = defrost.value;
   if (theme) {
     // Garder les thèmes secondaires, seul le thème principal est modifiable
@@ -2002,7 +2002,7 @@ function renderRecipeEditorBody() {
     <div class="form-grid-2">
       <div>
         <label class="field-label" for="ed-people">Quantités pour (personnes)</label>
-        <input id="ed-people" class="input tabular" type="number" min="1" max="${MAX_PEOPLE}" value="${basePeople(d)}" />
+        <input id="ed-people" class="input tabular" type="number" min="1" max="20" value="${basePeople(d)}" />
       </div>
       <div>
         <label class="field-label">Temps actif (min)</label>

@@ -1,5 +1,5 @@
 /* Service Worker — Cuisine (PWA hors-ligne + cache images) */
-const CACHE_NAME = 'cuisine-courses-v7';
+const CACHE_NAME = 'cuisine-courses-v8';
 const IMAGE_CACHE = 'cuisine-images-v2';
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
