@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-31",
   "devices": {
     "tm6": {
       "label": "Thermomix TM6",
@@ -26,15 +26,15 @@
       "isFavorite": true,
       "lactoseFree": true,
       "refinedSugarFree": true,
-      "defrostTip": "Si vos blancs de poulet sont congelés (Costco), passez-les du congélateur au frigo ce matin.",
+      "defrostTip": "Si vos blancs de poulet sont congelés, passez-les du congélateur au frigo ce matin.",
       "tags": ["Automne", "Sans lactose", "Rapide", "Favori"],
       "ingredients": [
-        { "name": "Potimarron bio", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 500, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Potimarron bio", "qty": 600, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "aisle": "Viandes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 500, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -126,15 +126,15 @@
       "isFavorite": true,
       "lactoseFree": true,
       "refinedSugarFree": true,
-      "defrostTip": "Sortir les pavés de saumon Picard du congélateur vers le frigo dès ce matin.",
+      "defrostTip": "Sortir les pavés de saumon du congélateur vers le frigo dès ce matin.",
       "tags": ["Poisson", "Sans lactose", "Combi-vapeur", "Favori"],
       "ingredients": [
-        { "name": "Brocoli frais", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pommes de terre", "qty": 300, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "store": "Picard", "aisle": "Surgelés" },
-        { "name": "Lait de coco", "qty": 150, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" }
+        { "name": "Brocoli frais", "qty": 400, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 300, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "aisle": "Surgelés" },
+        { "name": "Lait de coco", "qty": 150, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" }
       ],
       "steps": [
         {
@@ -229,14 +229,14 @@
       "defrostTip": "Rien à décongeler — tout est en épicerie et légumes frais.",
       "tags": ["Végé", "Économique", "Sans lactose", "TM6 seul"],
       "ingredients": [
-        { "name": "Lentilles corail", "qty": 250, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Carottes bio", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Lentilles corail", "qty": 250, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Carottes bio", "qty": 2, "unit": "pièces", "aisle": "Fruits & Légumes" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -311,12 +311,12 @@
       "defrostTip": "Si les aiguillettes de dinde sont congelées, les passer au frigo ce matin.",
       "tags": ["Express", "Sans lactose", "Protéiné"],
       "ingredients": [
-        { "name": "Aiguillettes de dinde", "qty": 400, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Courgettes", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Sauce soja douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Aiguillettes de dinde", "qty": 400, "unit": "g", "aisle": "Viandes" },
+        { "name": "Courgettes", "qty": 2, "unit": "pièces", "aisle": "Fruits & Légumes" },
+        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Sauce soja douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -394,13 +394,13 @@
       "isFavorite": true,
       "lactoseFree": true,
       "refinedSugarFree": true,
-      "defrostTip": "Sortir les filets de cabillaud Picard du congélateur vers le frigo ce matin.",
+      "defrostTip": "Sortir les filets de cabillaud du congélateur vers le frigo ce matin.",
       "tags": ["Poisson", "Confort", "Sans lactose", "Favori"],
       "ingredients": [
-        { "name": "Patates douces", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Filets de cabillaud", "qty": 400, "unit": "g", "store": "Picard", "aisle": "Surgelés" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Patates douces", "qty": 600, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Filets de cabillaud", "qty": 400, "unit": "g", "aisle": "Surgelés" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -505,15 +505,15 @@
       "isFavorite": false,
       "lactoseFree": true,
       "refinedSugarFree": true,
-      "defrostTip": "Passer les blancs de poulet au frigo ce matin s’ils sont congelés. Les épinards Picard vont directement surgelés.",
+      "defrostTip": "Passer les blancs de poulet au frigo ce matin s’ils sont congelés. Les épinards vont directement surgelés.",
       "tags": ["Autocuiseur", "Sans lactose", "OL750EU seul", "Rapide"],
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Épinards hachés surgelés", "qty": 300, "unit": "g", "store": "Picard", "aisle": "Surgelés" },
-        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "aisle": "Viandes" },
+        { "name": "Épinards hachés surgelés", "qty": 300, "unit": "g", "aisle": "Surgelés" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -605,6 +605,7 @@
       "activeTimeMin": 18,
       "totalTimeMin": 26,
       "servings": "3 personnes",
+      "scaleAlso": ["12 petites boulettes", "12 boulettes"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": true,
@@ -613,11 +614,11 @@
       "defrostTip": "Sortir le bœuf haché du congélateur vers le frigo ce matin si nécessaire.",
       "tags": ["Famille", "Sans lactose", "Favori"],
       "ingredients": [
-        { "name": "Bœuf haché 5%", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Bœuf haché 5%", "qty": 450, "unit": "g", "aisle": "Viandes" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -696,10 +697,10 @@
       "defrostTip": "Rien à décongeler — légumes frais et placards.",
       "tags": ["Express", "Végé", "Sans lactose"],
       "ingredients": [
-        { "name": "Courgettes", "qty": 3, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Tagliatelles", "qty": 300, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Basilic frais", "qty": 1, "unit": "bouquet", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Courgettes", "qty": 3, "unit": "pièces", "aisle": "Fruits & Légumes" },
+        { "name": "Tagliatelles", "qty": 300, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Basilic frais", "qty": 1, "unit": "bouquet", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -790,13 +791,13 @@
       "defrostTip": "Rien à décongeler : légumes frais et placards.",
       "tags": ["Hiver", "Végé", "Sans lactose", "TM6 seul"],
       "ingredients": [
-        { "name": "Carottes bio", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Lentilles corail", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Pain complet", "qty": 4, "unit": "tranches", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Carottes bio", "qty": 400, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Lentilles corail", "qty": 150, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Pain complet", "qty": 4, "unit": "tranches", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -879,13 +880,13 @@
       "defrostTip": "Passer les pavés de saumon du congélateur au frigo dès ce matin.",
       "tags": ["Hiver", "Poisson", "Sans lactose", "Combi-vapeur"],
       "ingredients": [
-        { "name": "Riz à risotto (arborio)", "qty": 240, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Poireaux", "qty": 2, "unit": "pièces", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 660, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "store": "Picard", "aisle": "Surgelés" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" }
+        { "name": "Riz à risotto (arborio)", "qty": 240, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Poireaux", "qty": 2, "unit": "pièces", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 660, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "aisle": "Surgelés" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" }
       ],
       "steps": [
         {
@@ -987,15 +988,15 @@
       "isFavorite": false,
       "lactoseFree": true,
       "refinedSugarFree": true,
-      "defrostTip": "Passer le cabillaud Picard du congélateur au frigo dès ce matin.",
+      "defrostTip": "Passer le cabillaud du congélateur au frigo dès ce matin.",
       "tags": ["Hiver", "Poisson", "Sans lactose", "Combi-vapeur"],
       "ingredients": [
-        { "name": "Pavés de cabillaud", "qty": 3, "unit": "pièces", "store": "Picard", "aisle": "Surgelés" },
-        { "name": "Carottes bio", "qty": 300, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pommes de terre", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Pavés de cabillaud", "qty": 3, "unit": "pièces", "aisle": "Surgelés" },
+        { "name": "Carottes bio", "qty": 300, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 400, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1088,14 +1089,14 @@
       "defrostTip": "Passer le bœuf au frigo la veille au soir s’il est congelé.",
       "tags": ["Hiver", "Week-end", "Sans lactose", "Ninja seul"],
       "ingredients": [
-        { "name": "Bœuf à braiser en morceaux", "qty": 600, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Carottes bio", "qty": 500, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pommes de terre", "qty": 300, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 300, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Concentré de tomate sans sucre ajouté", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Bœuf à braiser en morceaux", "qty": 600, "unit": "g", "aisle": "Viandes" },
+        { "name": "Carottes bio", "qty": 500, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 300, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 300, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Concentré de tomate sans sucre ajouté", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1195,14 +1196,14 @@
       "defrostTip": "Passer le bœuf haché au frigo ce matin s’il est congelé.",
       "tags": ["Hiver", "Sans lactose", "Autocuiseur"],
       "ingredients": [
-        { "name": "Bœuf haché 5%", "qty": 400, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Haricots rouges cuits (égouttés)", "qty": 250, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
-        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Bœuf haché 5%", "qty": 400, "unit": "g", "aisle": "Viandes" },
+        { "name": "Haricots rouges cuits (égouttés)", "qty": 250, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -1293,12 +1294,12 @@
       "defrostTip": "Passer les pilons au frigo la veille au soir s’ils sont congelés.",
       "tags": ["Hiver", "Sans lactose", "Combi-vapeur"],
       "ingredients": [
-        { "name": "Pilons de poulet", "qty": 900, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Courge butternut", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pommes de terre", "qty": 200, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Pilons de poulet", "qty": 900, "unit": "g", "aisle": "Viandes" },
+        { "name": "Courge butternut", "qty": 600, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 200, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1381,6 +1382,7 @@
       "activeTimeMin": 20,
       "totalTimeMin": 40,
       "servings": "3 personnes",
+      "scaleAlso": ["16 petites boulettes"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
@@ -1389,14 +1391,14 @@
       "defrostTip": "Passer la dinde hachée au frigo ce matin si elle est congelée.",
       "tags": ["Sans lactose"],
       "ingredients": [
-        { "name": "Dinde hachée", "qty": 450, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Carottes bio", "qty": 100, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Œufs", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Chapelure sans sucre ajouté", "qty": 40, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Coquillettes", "qty": 250, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Coulis de tomate sans sucre ajouté", "qty": 300, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Dinde hachée", "qty": 450, "unit": "g", "aisle": "Viandes" },
+        { "name": "Carottes bio", "qty": 100, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Œufs", "qty": 1, "unit": "pièce", "aisle": "Épicerie" },
+        { "name": "Chapelure sans sucre ajouté", "qty": 40, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Coquillettes", "qty": 250, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Coulis de tomate sans sucre ajouté", "qty": 300, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1499,12 +1501,12 @@
       "defrostTip": "Rien à décongeler : légumes frais et placards.",
       "tags": ["Hiver", "Végé", "Sans lactose"],
       "ingredients": [
-        { "name": "Chou-fleur", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pois chiches cuits (égouttés)", "qty": 250, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco", "aisle": "Épicerie" },
-        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Curry doux", "qty": 2, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Chou-fleur", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Pois chiches cuits (égouttés)", "qty": 250, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Curry doux", "qty": 2, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1595,14 +1597,14 @@
       "defrostTip": "Rien à décongeler : légumes frais et placards.",
       "tags": ["Hiver", "Végé", "Économique", "TM6 seul"],
       "ingredients": [
-        { "name": "Poireaux", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Carottes bio", "qty": 200, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pommes de terre", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Haricots blancs cuits (égouttés)", "qty": 200, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Petites pâtes à potage", "qty": 60, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Poireaux", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Carottes bio", "qty": 200, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pommes de terre", "qty": 150, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Haricots blancs cuits (égouttés)", "qty": 200, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Petites pâtes à potage", "qty": 60, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1685,14 +1687,14 @@
       "defrostTip": "Passer les hauts de cuisse au frigo ce matin s’ils sont congelés.",
       "tags": ["Hiver", "Sans lactose", "Ninja seul"],
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Carottes bio", "qty": 400, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Abricots secs", "qty": 80, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 300, "unit": "ml", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Ras el-hanout doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Semoule fine", "qty": 200, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" }
+        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g", "aisle": "Viandes" },
+        { "name": "Carottes bio", "qty": 400, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Abricots secs", "qty": 80, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 300, "unit": "ml", "aisle": "Épicerie" },
+        { "name": "Ras el-hanout doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Semoule fine", "qty": 200, "unit": "g", "aisle": "Épicerie" }
       ],
       "steps": [
         {
@@ -1767,6 +1769,7 @@
       "activeTimeMin": 20,
       "totalTimeMin": 40,
       "servings": "3 personnes",
+      "scaleAlso": ["3 steaks"],
       "devices": ["OL750EU"],
       "source": "Maison",
       "isFavorite": false,
@@ -1775,14 +1778,14 @@
       "defrostTip": "Passer le bœuf haché au frigo ce matin s’il est congelé.",
       "tags": ["Week-end", "Sans lactose", "Ninja seul"],
       "ingredients": [
-        { "name": "Bœuf haché 5%", "qty": 400, "unit": "g", "store": "Costco", "aisle": "Viandes" },
-        { "name": "Patates douces", "qty": 600, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Pains à burger sans lactose", "qty": 3, "unit": "pièces", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Avocat", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Salade verte", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Bœuf haché 5%", "qty": 400, "unit": "g", "aisle": "Viandes" },
+        { "name": "Patates douces", "qty": 600, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Pains à burger sans lactose", "qty": 3, "unit": "pièces", "aisle": "Épicerie" },
+        { "name": "Avocat", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Salade verte", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1819,7 +1822,7 @@
         {
           "title": "Cuire les steaks",
           "bullets": [
-            "Déposer les 3 steaks côte à côte dans le panier chaud. Pendant ce temps, écraser l’avocat avec un filet de citron."
+            "Déposer les steaks côte à côte dans le panier chaud. Pendant ce temps, écraser l’avocat avec un filet de citron."
           ],
           "ninja": {
             "slider": "right",
@@ -1865,13 +1868,13 @@
       "defrostTip": "Rien à décongeler : légumes frais et placards.",
       "tags": ["Végé", "Économique", "Sans lactose", "TM6 seul"],
       "ingredients": [
-        { "name": "Lentilles corail", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Épicerie" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Carottes bio", "qty": 150, "unit": "g", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO", "aisle": "Fruits & Légumes" },
-        { "name": "Tagliatelles", "qty": 300, "unit": "g", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage", "aisle": "Épicerie" },
-        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "store": "Dépannage", "aisle": "Épices" }
+        { "name": "Lentilles corail", "qty": 150, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Carottes bio", "qty": 150, "unit": "g", "aisle": "Fruits & Légumes" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "aisle": "Fruits & Légumes" },
+        { "name": "Tagliatelles", "qty": 300, "unit": "g", "aisle": "Épicerie" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "aisle": "Épicerie" },
+        { "name": "Herbes de Provence", "qty": 1, "unit": "c.à.c", "aisle": "Épices" }
       ],
       "steps": [
         {
@@ -1934,12 +1937,12 @@
       "isFavorite": false,
       "defrostTip": "Passer le saumon au frigo dès ce matin.",
       "ingredients": [
-        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces", "store": "Picard" },
-        { "name": "Brocoli frais", "qty": 400, "unit": "g", "store": "NaturéO" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" }
+        { "name": "Pavés de saumon", "qty": 3, "unit": "pièces" },
+        { "name": "Brocoli frais", "qty": 400, "unit": "g" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" }
       ],
       "steps": [
         {
@@ -2007,15 +2010,15 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 400, "unit": "g", "store": "Costco" },
-        { "name": "Patates douces", "qty": 500, "unit": "g", "store": "NaturéO" },
-        { "name": "Pois chiches cuits (égouttés)", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g", "store": "NaturéO" },
-        { "name": "Avocat", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Curcuma moulu", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Tahini", "qty": 2, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Blancs de poulet", "qty": 400, "unit": "g" },
+        { "name": "Patates douces", "qty": 500, "unit": "g" },
+        { "name": "Pois chiches cuits (égouttés)", "qty": 250, "unit": "g" },
+        { "name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g" },
+        { "name": "Avocat", "qty": 1, "unit": "pièce" },
+        { "name": "Curcuma moulu", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Tahini", "qty": 2, "unit": "c.à.s" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
@@ -2106,15 +2109,15 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Lentilles corail", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Épinards hachés surgelés", "qty": 300, "unit": "g", "store": "Picard" },
-        { "name": "Lait de coco", "qty": 200, "unit": "ml", "store": "NaturéO" },
-        { "name": "Tomates concassées", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Gingembre frais", "qty": 1, "unit": "c.à.c", "store": "NaturéO" },
-        { "name": "Curry doux", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Lentilles corail", "qty": 250, "unit": "g" },
+        { "name": "Épinards hachés surgelés", "qty": 300, "unit": "g" },
+        { "name": "Lait de coco", "qty": 200, "unit": "ml" },
+        { "name": "Tomates concassées", "qty": 200, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Gingembre frais", "qty": 1, "unit": "c.à.c" },
+        { "name": "Curry doux", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -2195,13 +2198,13 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Aubergines", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Quinoa", "qty": 120, "unit": "g", "store": "NaturéO" },
-        { "name": "Tomates cerises", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Feta", "qty": 150, "unit": "g", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Origan séché", "qty": 1, "unit": "c.à.c", "store": "Dépannage" }
+        { "name": "Aubergines", "qty": 2, "unit": "pièces" },
+        { "name": "Quinoa", "qty": 120, "unit": "g" },
+        { "name": "Tomates cerises", "qty": 250, "unit": "g" },
+        { "name": "Feta", "qty": 150, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Origan séché", "qty": 1, "unit": "c.à.c" }
       ],
       "steps": [
         {
@@ -2285,19 +2288,20 @@
       "activeTimeMin": 15,
       "totalTimeMin": 720,
       "servings": "6 portions",
+      "people": 6,
       "devices": ["OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Lait entier", "qty": 1, "unit": "L", "store": "NaturéO" },
-        { "name": "Yaourt nature entier", "qty": 125, "unit": "g", "store": "NaturéO" },
-        { "name": "Flocons d’avoine", "qty": 200, "unit": "g", "store": "NaturéO" },
-        { "name": "Noix", "qty": 80, "unit": "g", "store": "Costco" },
-        { "name": "Miel", "qty": 3, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Huile de coco", "qty": 2, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c", "store": "Dépannage" }
+        { "name": "Lait entier", "qty": 1, "unit": "L" },
+        { "name": "Yaourt nature entier", "qty": 125, "unit": "g" },
+        { "name": "Flocons d’avoine", "qty": 200, "unit": "g" },
+        { "name": "Noix", "qty": 80, "unit": "g" },
+        { "name": "Miel", "qty": 3, "unit": "c.à.s" },
+        { "name": "Huile de coco", "qty": 2, "unit": "c.à.s" },
+        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c" }
       ],
       "steps": [
         {
@@ -2375,12 +2379,12 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Potiron", "qty": 600, "unit": "g", "store": "NaturéO" },
-        { "name": "Carottes bio", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Gingembre frais", "qty": 2, "unit": "c.à.c", "store": "NaturéO" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 600, "unit": "ml", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Potiron", "qty": 600, "unit": "g" },
+        { "name": "Carottes bio", "qty": 250, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Gingembre frais", "qty": 2, "unit": "c.à.c" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 600, "unit": "ml" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -2454,13 +2458,13 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Courgettes rondes", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Thon au naturel (égoutté)", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Riz complet", "qty": 120, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Œufs", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Courgettes rondes", "qty": 4, "unit": "pièces" },
+        { "name": "Thon au naturel (égoutté)", "qty": 200, "unit": "g" },
+        { "name": "Riz complet", "qty": 120, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Œufs", "qty": 1, "unit": "pièce" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -2539,13 +2543,13 @@
       "isFavorite": false,
       "defrostTip": "Passer la dinde au frigo ce matin si elle est congelée.",
       "ingredients": [
-        { "name": "Filets de dinde", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Courgettes", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Oignon rouge", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Origan séché", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Filets de dinde", "qty": 450, "unit": "g" },
+        { "name": "Courgettes", "qty": 2, "unit": "pièces" },
+        { "name": "Poivron rouge", "qty": 1, "unit": "pièce" },
+        { "name": "Oignon rouge", "qty": 1, "unit": "pièce" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Origan séché", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -2617,22 +2621,23 @@
       "activeTimeMin": 10,
       "totalTimeMin": 25,
       "servings": "6 portions",
+      "people": 6,
       "devices": ["TM6"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Pommes", "qty": 600, "unit": "g", "store": "NaturéO" },
-        { "name": "Poires", "qty": 400, "unit": "g", "store": "NaturéO" },
-        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Pommes", "qty": 600, "unit": "g" },
+        { "name": "Poires", "qty": 400, "unit": "g" },
+        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
           "title": "Préparer les fruits",
           "bullets": [
-            "Éplucher et épépiner les fruits, puis les couper en quartiers. Les mettre dans le bol avec le jus d’un demi-citron, la cannelle et 50 g d’eau."
+            "Éplucher et épépiner les fruits, puis les couper en quartiers. Les mettre dans le bol avec la moitié du jus de citron, la cannelle et 50 g d’eau."
           ]
         },
         {
@@ -2683,16 +2688,17 @@
       "activeTimeMin": 20,
       "totalTimeMin": 480,
       "servings": "4 portions",
+      "people": 4,
       "devices": ["OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Pommes", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Betterave crue", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Panais", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Pommes", "qty": 2, "unit": "pièces" },
+        { "name": "Betterave crue", "qty": 1, "unit": "pièce" },
+        { "name": "Panais", "qty": 1, "unit": "pièce" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
@@ -2746,15 +2752,15 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Penne", "qty": 300, "unit": "g", "store": "Dépannage" },
-        { "name": "Blancs de poulet", "qty": 350, "unit": "g", "store": "Costco" },
-        { "name": "Tomates séchées", "qty": 80, "unit": "g", "store": "Dépannage" },
-        { "name": "Crème liquide entière", "qty": 150, "unit": "ml", "store": "NaturéO" },
-        { "name": "Parmesan", "qty": 60, "unit": "g", "store": "Dépannage" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Bouillon de volaille", "qty": 650, "unit": "ml", "store": "NaturéO" },
-        { "name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Penne", "qty": 300, "unit": "g" },
+        { "name": "Blancs de poulet", "qty": 350, "unit": "g" },
+        { "name": "Tomates séchées", "qty": 80, "unit": "g" },
+        { "name": "Crème liquide entière", "qty": 150, "unit": "ml" },
+        { "name": "Parmesan", "qty": 60, "unit": "g" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Bouillon de volaille", "qty": 650, "unit": "ml" },
+        { "name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -2843,13 +2849,13 @@
       "isFavorite": false,
       "defrostTip": "Passer le cabillaud au frigo dès ce matin.",
       "ingredients": [
-        { "name": "Pavés de cabillaud", "qty": 3, "unit": "pièces", "store": "Picard" },
-        { "name": "Haricots verts surgelés", "qty": 400, "unit": "g", "store": "Picard" },
-        { "name": "Chapelure", "qty": 50, "unit": "g", "store": "Dépannage" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Pavés de cabillaud", "qty": 3, "unit": "pièces" },
+        { "name": "Haricots verts surgelés", "qty": 400, "unit": "g" },
+        { "name": "Chapelure", "qty": 50, "unit": "g" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
@@ -2929,12 +2935,12 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Aiguillettes de poulet", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Pommes de terre", "qty": 600, "unit": "g", "store": "NaturéO" },
-        { "name": "Miel", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Moutarde à l’ancienne", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage" }
+        { "name": "Aiguillettes de poulet", "qty": 450, "unit": "g" },
+        { "name": "Pommes de terre", "qty": 600, "unit": "g" },
+        { "name": "Miel", "qty": 1, "unit": "c.à.s" },
+        { "name": "Moutarde à l’ancienne", "qty": 2, "unit": "c.à.s" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c" }
       ],
       "steps": [
         {
@@ -3012,16 +3018,16 @@
       "isFavorite": false,
       "defrostTip": "Passer le bœuf haché au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Bœuf haché 5%", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Haricots rouges cuits (égouttés)", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Maïs en grains (égoutté)", "qty": 150, "unit": "g", "store": "Dépannage" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Cumin moulu", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Paprika fumé", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Piment doux moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Bœuf haché 5%", "qty": 450, "unit": "g" },
+        { "name": "Haricots rouges cuits (égouttés)", "qty": 250, "unit": "g" },
+        { "name": "Maïs en grains (égoutté)", "qty": 150, "unit": "g" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Cumin moulu", "qty": 2, "unit": "c.à.c" },
+        { "name": "Paprika fumé", "qty": 1, "unit": "c.à.c" },
+        { "name": "Piment doux moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -3110,12 +3116,12 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Gnocchis frais", "qty": 500, "unit": "g", "store": "Dépannage" },
-        { "name": "Gorgonzola", "qty": 150, "unit": "g", "store": "Dépannage" },
-        { "name": "Crème liquide entière", "qty": 150, "unit": "ml", "store": "NaturéO" },
-        { "name": "Jeunes pousses d’épinards", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Noix", "qty": 50, "unit": "g", "store": "Costco" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Gnocchis frais", "qty": 500, "unit": "g" },
+        { "name": "Gorgonzola", "qty": 150, "unit": "g" },
+        { "name": "Crème liquide entière", "qty": 150, "unit": "ml" },
+        { "name": "Jeunes pousses d’épinards", "qty": 150, "unit": "g" },
+        { "name": "Noix", "qty": 50, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -3181,21 +3187,21 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Poivrons (rouge et jaune)", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Oignon rouge", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Tortillas de blé", "qty": 8, "unit": "pièces", "store": "Dépannage" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Paprika fumé", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Citron vert", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Avocat", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g" },
+        { "name": "Poivrons (rouge et jaune)", "qty": 2, "unit": "pièces" },
+        { "name": "Oignon rouge", "qty": 1, "unit": "pièce" },
+        { "name": "Tortillas de blé", "qty": 8, "unit": "pièces" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Paprika fumé", "qty": 2, "unit": "c.à.c" },
+        { "name": "Citron vert", "qty": 1, "unit": "pièce" },
+        { "name": "Avocat", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
           "title": "Préparer",
           "bullets": [
-            "Couper le poulet, les poivrons et l’oignon en lanières de 1 cm. Mélanger avec l’huile, le cumin, le paprika et le jus d’un demi-citron vert."
+            "Couper le poulet, les poivrons et l’oignon en lanières de 1 cm. Mélanger avec l’huile, le cumin, le paprika et la moitié du jus de citron vert."
           ]
         },
         {
@@ -3243,13 +3249,13 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Riz à risotto (arborio)", "qty": 240, "unit": "g", "store": "NaturéO" },
-        { "name": "Champignons de Paris", "qty": 300, "unit": "g", "store": "NaturéO" },
-        { "name": "Échalotes", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 660, "unit": "ml", "store": "NaturéO" },
-        { "name": "Parmesan", "qty": 50, "unit": "g", "store": "Dépannage" },
-        { "name": "Beurre", "qty": 20, "unit": "g", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Riz à risotto (arborio)", "qty": 240, "unit": "g" },
+        { "name": "Champignons de Paris", "qty": 300, "unit": "g" },
+        { "name": "Échalotes", "qty": 2, "unit": "pièces" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 660, "unit": "ml" },
+        { "name": "Parmesan", "qty": 50, "unit": "g" },
+        { "name": "Beurre", "qty": 20, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -3350,17 +3356,17 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet avec os", "qty": 900, "unit": "g", "store": "Costco" },
-        { "name": "Couscous moyen", "qty": 300, "unit": "g", "store": "Dépannage" },
-        { "name": "Carottes bio", "qty": 300, "unit": "g", "store": "NaturéO" },
-        { "name": "Courgettes", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Potiron", "qty": 300, "unit": "g", "store": "NaturéO" },
-        { "name": "Pois chiches cuits (égouttés)", "qty": 200, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Harissa", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Hauts de cuisse de poulet avec os", "qty": 900, "unit": "g" },
+        { "name": "Couscous moyen", "qty": 300, "unit": "g" },
+        { "name": "Carottes bio", "qty": 300, "unit": "g" },
+        { "name": "Courgettes", "qty": 2, "unit": "pièces" },
+        { "name": "Potiron", "qty": 300, "unit": "g" },
+        { "name": "Pois chiches cuits (égouttés)", "qty": 200, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s" },
+        { "name": "Harissa", "qty": 1, "unit": "c.à.c" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -3451,20 +3457,21 @@
       "activeTimeMin": 15,
       "totalTimeMin": 30,
       "servings": "3 personnes",
+      "scaleAlso": ["4 puits"],
       "devices": ["OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Merguez", "qty": 6, "unit": "pièces", "store": "Costco" },
-        { "name": "Poivrons verts", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Concentré de tomate", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Harissa", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Merguez", "qty": 6, "unit": "pièces" },
+        { "name": "Poivrons verts", "qty": 2, "unit": "pièces" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g" },
+        { "name": "Œufs", "qty": 4, "unit": "pièces" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Concentré de tomate", "qty": 1, "unit": "c.à.s" },
+        { "name": "Harissa", "qty": 1, "unit": "c.à.c" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -3553,19 +3560,20 @@
       "activeTimeMin": 15,
       "totalTimeMin": 25,
       "servings": "4 pièces",
+      "people": 4,
       "devices": ["OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Feuilles de brick", "qty": 4, "unit": "pièces", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Thon à l’huile (égoutté)", "qty": 160, "unit": "g", "store": "Costco" },
-        { "name": "Câpres", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Parmesan râpé", "qty": 30, "unit": "g", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Feuilles de brick", "qty": 4, "unit": "pièces" },
+        { "name": "Œufs", "qty": 4, "unit": "pièces" },
+        { "name": "Thon à l’huile (égoutté)", "qty": 160, "unit": "g" },
+        { "name": "Câpres", "qty": 1, "unit": "c.à.s" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Parmesan râpé", "qty": 30, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
@@ -3577,7 +3585,7 @@
         {
           "title": "Former les briks",
           "bullets": [
-            "Déposer un quart de la farce au centre d’une feuille, former un puits, y casser un œuf, puis replier en triangle ou en carré en pressant les bords.",
+            "Déposer une part de farce au centre d’une feuille, former un puits, y casser un œuf, puis replier en triangle ou en carré en pressant les bords.",
             "Les glisser aussitôt dans le panier : la feuille se détrempe vite."
           ]
         },
@@ -3594,7 +3602,7 @@
             "program": "Frire sans huile (Air Fry)",
             "tempOrPressure": "200 °C",
             "time": "7 min",
-            "releaseOrWait": "Pas de pression : jaune coulant à 7 min, ferme vers 9 min. Relancer pour les 2 autres.",
+            "releaseOrWait": "Pas de pression : jaune coulant à 7 min, ferme vers 9 min. Relancer pour les autres.",
             "probeNote": "Thermosonde non utilisée : bouchon bien remis sur le côté.",
             "timerSec": 420,
             "checklist": [
@@ -3626,14 +3634,14 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Bœuf à braiser en morceaux", "qty": 700, "unit": "g", "store": "Costco" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 4, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Harissa", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" }
+        { "name": "Bœuf à braiser en morceaux", "qty": 700, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 4, "unit": "gousse" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.s" },
+        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s" },
+        { "name": "Harissa", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" }
       ],
       "steps": [
         {
@@ -3723,19 +3731,21 @@
       "activeTimeMin": 20,
       "totalTimeMin": 120,
       "servings": "4 pains",
+      "people": 4,
+      "scaleAlso": ["Diviser en 4"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "course": "accompagnement",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Semoule de blé fine", "qty": 250, "unit": "g", "store": "Dépannage" },
-        { "name": "Farine de blé T55", "qty": 250, "unit": "g", "store": "Dépannage" },
-        { "name": "Levure boulangère sèche", "qty": 7, "unit": "g", "store": "Dépannage" },
-        { "name": "Sel", "qty": 8, "unit": "g", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Graines de nigelle", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Semoule de blé fine", "qty": 250, "unit": "g" },
+        { "name": "Farine de blé T55", "qty": 250, "unit": "g" },
+        { "name": "Levure boulangère sèche", "qty": 7, "unit": "g" },
+        { "name": "Sel", "qty": 8, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Graines de nigelle", "qty": 1, "unit": "c.à.s" },
+        { "name": "Œufs", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
@@ -3825,16 +3835,16 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Pois chiches cuits (égouttés)", "qty": 500, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 4, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Harissa", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Pain rassis", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Câpres", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Pois chiches cuits (égouttés)", "qty": 500, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 4, "unit": "gousse" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.s" },
+        { "name": "Harissa", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Pain rassis", "qty": 200, "unit": "g" },
+        { "name": "Œufs", "qty": 3, "unit": "pièces" },
+        { "name": "Câpres", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -3903,16 +3913,16 @@
       "course": "accompagnement",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Poivrons verts", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Tomates", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Thon à l’huile (égoutté)", "qty": 160, "unit": "g", "store": "Costco" },
-        { "name": "Œufs", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Olives noires", "qty": 50, "unit": "g", "store": "Dépannage" }
+        { "name": "Poivrons verts", "qty": 4, "unit": "pièces" },
+        { "name": "Tomates", "qty": 4, "unit": "pièces" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Thon à l’huile (égoutté)", "qty": 160, "unit": "g" },
+        { "name": "Œufs", "qty": 2, "unit": "pièces" },
+        { "name": "Olives noires", "qty": 50, "unit": "g" }
       ],
       "steps": [
         {
@@ -3979,19 +3989,21 @@
       "activeTimeMin": 20,
       "totalTimeMin": 50,
       "servings": "4 pièces",
+      "people": 4,
+      "scaleAlso": ["Diviser en 4", "4 fines omelettes"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Farine de blé T55", "qty": 300, "unit": "g", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sel", "qty": 6, "unit": "g", "store": "Dépannage" },
-        { "name": "Thon à l’huile (égoutté)", "qty": 160, "unit": "g", "store": "Costco" },
-        { "name": "Œufs", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Harissa", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Emmental râpé", "qty": 80, "unit": "g", "store": "Dépannage" },
-        { "name": "Olives noires", "qty": 40, "unit": "g", "store": "Dépannage" }
+        { "name": "Farine de blé T55", "qty": 300, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" },
+        { "name": "Sel", "qty": 6, "unit": "g" },
+        { "name": "Thon à l’huile (égoutté)", "qty": 160, "unit": "g" },
+        { "name": "Œufs", "qty": 4, "unit": "pièces" },
+        { "name": "Harissa", "qty": 2, "unit": "c.à.c" },
+        { "name": "Emmental râpé", "qty": 80, "unit": "g" },
+        { "name": "Olives noires", "qty": 40, "unit": "g" }
       ],
       "steps": [
         {
@@ -4074,21 +4086,21 @@
       "themes": ["Tunisie"],
       "activeTimeMin": 20,
       "totalTimeMin": 50,
-      "servings": "2 à 3 personnes",
+      "servings": "3 personnes",
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Dorade vidée et écaillée", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Pommes de terre", "qty": 600, "unit": "g", "store": "NaturéO" },
-        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Ail", "qty": 4, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Cumin moulu", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 5, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Dorade vidée et écaillée", "qty": 2, "unit": "pièces" },
+        { "name": "Pommes de terre", "qty": 600, "unit": "g" },
+        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Ail", "qty": 4, "unit": "gousse" },
+        { "name": "Cumin moulu", "qty": 2, "unit": "c.à.c" },
+        { "name": "Paprika doux", "qty": 1, "unit": "c.à.c" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 5, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -4177,14 +4189,14 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Bœuf à braiser en gros morceaux", "qty": 700, "unit": "g", "store": "Costco" },
-        { "name": "Poudre de mloukhia (corète)", "qty": 60, "unit": "g", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 150, "unit": "ml", "store": "Dépannage" },
-        { "name": "Concentré de tomate", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Ail", "qty": 4, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Harissa", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Laurier", "qty": 2, "unit": "feuilles", "store": "Dépannage" }
+        { "name": "Bœuf à braiser en gros morceaux", "qty": 700, "unit": "g" },
+        { "name": "Poudre de mloukhia (corète)", "qty": 60, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 150, "unit": "ml" },
+        { "name": "Concentré de tomate", "qty": 1, "unit": "c.à.s" },
+        { "name": "Ail", "qty": 4, "unit": "gousse" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c" },
+        { "name": "Harissa", "qty": 1, "unit": "c.à.c" },
+        { "name": "Laurier", "qty": 2, "unit": "feuilles" }
       ],
       "steps": [
         {
@@ -4255,14 +4267,14 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet avec os", "qty": 800, "unit": "g", "store": "Costco" },
-        { "name": "Spaghetti", "qty": 350, "unit": "g", "store": "Dépannage" },
-        { "name": "Concentré de tomate", "qty": 4, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Harissa", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Hauts de cuisse de poulet avec os", "qty": 800, "unit": "g" },
+        { "name": "Spaghetti", "qty": 350, "unit": "g" },
+        { "name": "Concentré de tomate", "qty": 4, "unit": "c.à.s" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Harissa", "qty": 1, "unit": "c.à.c" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -4354,15 +4366,15 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 350, "unit": "g", "store": "Costco" },
-        { "name": "Œufs", "qty": 7, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Persil frais", "qty": 2, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Pommes de terre", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Emmental râpé", "qty": 120, "unit": "g", "store": "Dépannage" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Curcuma moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Blancs de poulet", "qty": 350, "unit": "g" },
+        { "name": "Œufs", "qty": 7, "unit": "pièces" },
+        { "name": "Persil frais", "qty": 2, "unit": "bouquet" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Pommes de terre", "qty": 250, "unit": "g" },
+        { "name": "Emmental râpé", "qty": 120, "unit": "g" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c" },
+        { "name": "Curcuma moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -4451,14 +4463,14 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Épaule d’agneau en morceaux", "qty": 700, "unit": "g", "store": "Costco" },
-        { "name": "Petits pois surgelés", "qty": 500, "unit": "g", "store": "Picard" },
-        { "name": "Pommes de terre", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Épaule d’agneau en morceaux", "qty": 700, "unit": "g" },
+        { "name": "Petits pois surgelés", "qty": 500, "unit": "g" },
+        { "name": "Pommes de terre", "qty": 2, "unit": "pièces" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -4553,16 +4565,16 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet avec os", "qty": 500, "unit": "g", "store": "Costco" },
-        { "name": "Frik (blé vert concassé)", "qty": 120, "unit": "g", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Céleri branche", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Pois chiches cuits (égouttés)", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" }
+        { "name": "Hauts de cuisse de poulet avec os", "qty": 500, "unit": "g" },
+        { "name": "Frik (blé vert concassé)", "qty": 120, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Céleri branche", "qty": 1, "unit": "pièce" },
+        { "name": "Pois chiches cuits (égouttés)", "qty": 150, "unit": "g" },
+        { "name": "Concentré de tomate", "qty": 2, "unit": "c.à.s" },
+        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" }
       ],
       "steps": [
         {
@@ -4629,21 +4641,22 @@
       "activeTimeMin": 20,
       "totalTimeMin": 45,
       "servings": "4 personnes",
+      "scaleAlso": ["16 boulettes allongées"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo ce matin si elle est congelée.",
       "ingredients": [
-        { "name": "Bœuf haché 15%", "qty": 500, "unit": "g", "store": "Costco" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Tomates concassées", "qty": 400, "unit": "g", "store": "Dépannage" },
-        { "name": "Concentré de tomate", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Harissa", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Bœuf haché 15%", "qty": 500, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Tabel (coriandre-carvi)", "qty": 1, "unit": "c.à.c" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Tomates concassées", "qty": 400, "unit": "g" },
+        { "name": "Concentré de tomate", "qty": 1, "unit": "c.à.s" },
+        { "name": "Harissa", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -4722,17 +4735,17 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Épaule de veau en morceaux", "qty": 800, "unit": "g", "store": "Costco" },
-        { "name": "Carottes bio", "qty": 300, "unit": "g", "store": "NaturéO" },
-        { "name": "Champignons de Paris", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Bouquet garni", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Beurre", "qty": 40, "unit": "g", "store": "NaturéO" },
-        { "name": "Farine de blé T55", "qty": 40, "unit": "g", "store": "Dépannage" },
-        { "name": "Crème fraîche épaisse", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Œufs", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" }
+        { "name": "Épaule de veau en morceaux", "qty": 800, "unit": "g" },
+        { "name": "Carottes bio", "qty": 300, "unit": "g" },
+        { "name": "Champignons de Paris", "qty": 250, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Bouquet garni", "qty": 1, "unit": "pièce" },
+        { "name": "Beurre", "qty": 40, "unit": "g" },
+        { "name": "Farine de blé T55", "qty": 40, "unit": "g" },
+        { "name": "Crème fraîche épaisse", "qty": 150, "unit": "g" },
+        { "name": "Œufs", "qty": 1, "unit": "pièce" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" }
       ],
       "steps": [
         {
@@ -4848,13 +4861,13 @@
       "isFavorite": false,
       "defrostTip": "Sortir le poulet du congélateur 24 à 36 h avant, au frigo.",
       "ingredients": [
-        { "name": "Poulet entier (environ 2 kg)", "qty": 1, "unit": "pièce", "store": "Costco" },
-        { "name": "Pommes de terre grenailles", "qty": 800, "unit": "g", "store": "NaturéO" },
-        { "name": "Beurre", "qty": 30, "unit": "g", "store": "NaturéO" },
-        { "name": "Thym et romarin frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Ail", "qty": 6, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Poulet entier (environ 2 kg)", "qty": 1, "unit": "pièce" },
+        { "name": "Pommes de terre grenailles", "qty": 800, "unit": "g" },
+        { "name": "Beurre", "qty": 30, "unit": "g" },
+        { "name": "Thym et romarin frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Ail", "qty": 6, "unit": "gousse" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -4932,14 +4945,14 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Aubergines", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Courgettes", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Tomates", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Herbes de Provence", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 4, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Aubergines", "qty": 1, "unit": "pièce" },
+        { "name": "Courgettes", "qty": 2, "unit": "pièces" },
+        { "name": "Poivron rouge", "qty": 1, "unit": "pièce" },
+        { "name": "Tomates", "qty": 4, "unit": "pièces" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Herbes de Provence", "qty": 2, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 4, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5029,17 +5042,19 @@
       "activeTimeMin": 12,
       "totalTimeMin": 25,
       "servings": "4 pièces",
+      "people": 4,
+      "scaleAlso": ["4 ramequins beurrés", "4 ramequins"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Chocolat noir 70 %", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Beurre", "qty": 100, "unit": "g", "store": "NaturéO" },
-        { "name": "Œufs", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Sucre", "qty": 70, "unit": "g", "store": "Dépannage" },
-        { "name": "Farine de blé T55", "qty": 40, "unit": "g", "store": "Dépannage" }
+        { "name": "Chocolat noir 70 %", "qty": 150, "unit": "g" },
+        { "name": "Beurre", "qty": 100, "unit": "g" },
+        { "name": "Œufs", "qty": 3, "unit": "pièces" },
+        { "name": "Sucre", "qty": 70, "unit": "g" },
+        { "name": "Farine de blé T55", "qty": 40, "unit": "g" }
       ],
       "steps": [
         {
@@ -5124,12 +5139,12 @@
       "course": "accompagnement",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Pommes de terre à chair ferme", "qty": 900, "unit": "g", "store": "NaturéO" },
-        { "name": "Crème liquide entière", "qty": 300, "unit": "ml", "store": "NaturéO" },
-        { "name": "Lait entier", "qty": 300, "unit": "ml", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Noix de muscade", "qty": 1, "unit": "pincée", "store": "Dépannage" },
-        { "name": "Beurre", "qty": 10, "unit": "g", "store": "NaturéO" }
+        { "name": "Pommes de terre à chair ferme", "qty": 900, "unit": "g" },
+        { "name": "Crème liquide entière", "qty": 300, "unit": "ml" },
+        { "name": "Lait entier", "qty": 300, "unit": "ml" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Noix de muscade", "qty": 1, "unit": "pincée" },
+        { "name": "Beurre", "qty": 10, "unit": "g" }
       ],
       "steps": [
         {
@@ -5202,16 +5217,16 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Bœuf à pot-au-feu (paleron, gîte)", "qty": 1, "unit": "kg", "store": "Costco" },
-        { "name": "Os à moelle", "qty": 3, "unit": "pièces", "store": "Costco" },
-        { "name": "Carottes bio", "qty": 400, "unit": "g", "store": "NaturéO" },
-        { "name": "Poireaux", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Navets", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Pommes de terre", "qty": 500, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Clous de girofle", "qty": 2, "unit": "pièces", "store": "Dépannage" },
-        { "name": "Bouquet garni", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Gros sel", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Bœuf à pot-au-feu (paleron, gîte)", "qty": 1, "unit": "kg" },
+        { "name": "Os à moelle", "qty": 3, "unit": "pièces" },
+        { "name": "Carottes bio", "qty": 400, "unit": "g" },
+        { "name": "Poireaux", "qty": 3, "unit": "pièces" },
+        { "name": "Navets", "qty": 3, "unit": "pièces" },
+        { "name": "Pommes de terre", "qty": 500, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Clous de girofle", "qty": 2, "unit": "pièces" },
+        { "name": "Bouquet garni", "qty": 1, "unit": "pièce" },
+        { "name": "Gros sel", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5284,11 +5299,11 @@
       "isFavorite": false,
       "defrostTip": "Passer les magrets au frigo la veille s’ils sont congelés.",
       "ingredients": [
-        { "name": "Magret de canard", "qty": 2, "unit": "pièces", "store": "Costco" },
-        { "name": "Pommes de terre à chair ferme", "qty": 700, "unit": "g", "store": "NaturéO" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Graisse de canard", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Magret de canard", "qty": 2, "unit": "pièces" },
+        { "name": "Pommes de terre à chair ferme", "qty": 700, "unit": "g" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Graisse de canard", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5377,19 +5392,21 @@
       "activeTimeMin": 25,
       "totalTimeMin": 240,
       "servings": "8 parts",
+      "people": 8,
+      "scaleAlso": ["6 boules", "2 jaunes d’œufs"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Farine de blé T45", "qty": 350, "unit": "g", "store": "Dépannage" },
-        { "name": "Lait entier", "qty": 140, "unit": "g", "store": "NaturéO" },
-        { "name": "Levure boulangère sèche", "qty": 6, "unit": "g", "store": "Dépannage" },
-        { "name": "Sucre", "qty": 60, "unit": "g", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Beurre", "qty": 90, "unit": "g", "store": "NaturéO" },
-        { "name": "Sel", "qty": 6, "unit": "g", "store": "Dépannage" }
+        { "name": "Farine de blé T45", "qty": 350, "unit": "g" },
+        { "name": "Lait entier", "qty": 140, "unit": "g" },
+        { "name": "Levure boulangère sèche", "qty": 6, "unit": "g" },
+        { "name": "Sucre", "qty": 60, "unit": "g" },
+        { "name": "Œufs", "qty": 3, "unit": "pièces" },
+        { "name": "Beurre", "qty": 90, "unit": "g" },
+        { "name": "Sel", "qty": 6, "unit": "g" }
       ],
       "steps": [
         {
@@ -5518,17 +5535,17 @@
       "isFavorite": false,
       "defrostTip": "Passer les crevettes au frigo ce matin.",
       "ingredients": [
-        { "name": "Nouilles de riz plates", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Crevettes crues décortiquées", "qty": 300, "unit": "g", "store": "Picard" },
-        { "name": "Œufs", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Pousses de soja", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Cébettes", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Pâte de tamarin", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Nuoc-mâm (sauce poisson)", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre de coco", "qty": 2, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Cacahuètes grillées", "qty": 50, "unit": "g", "store": "Dépannage" },
-        { "name": "Citron vert", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Nouilles de riz plates", "qty": 200, "unit": "g" },
+        { "name": "Crevettes crues décortiquées", "qty": 300, "unit": "g" },
+        { "name": "Œufs", "qty": 2, "unit": "pièces" },
+        { "name": "Pousses de soja", "qty": 150, "unit": "g" },
+        { "name": "Cébettes", "qty": 3, "unit": "pièces" },
+        { "name": "Pâte de tamarin", "qty": 2, "unit": "c.à.s" },
+        { "name": "Nuoc-mâm (sauce poisson)", "qty": 3, "unit": "c.à.s" },
+        { "name": "Sucre de coco", "qty": 2, "unit": "c.à.s" },
+        { "name": "Cacahuètes grillées", "qty": 50, "unit": "g" },
+        { "name": "Citron vert", "qty": 1, "unit": "pièce" },
+        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5618,16 +5635,16 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Pâte de curry rouge", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Lait de coco", "qty": 400, "unit": "ml", "store": "NaturéO" },
-        { "name": "Pousses de bambou (égouttées)", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Nuoc-mâm (sauce poisson)", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Basilic thaï", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Huile neutre", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g" },
+        { "name": "Pâte de curry rouge", "qty": 2, "unit": "c.à.s" },
+        { "name": "Lait de coco", "qty": 400, "unit": "ml" },
+        { "name": "Pousses de bambou (égouttées)", "qty": 200, "unit": "g" },
+        { "name": "Poivron rouge", "qty": 1, "unit": "pièce" },
+        { "name": "Nuoc-mâm (sauce poisson)", "qty": 2, "unit": "c.à.s" },
+        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.s" },
+        { "name": "Basilic thaï", "qty": 1, "unit": "bouquet" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" },
+        { "name": "Huile neutre", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5716,16 +5733,16 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 350, "unit": "g", "store": "Costco" },
-        { "name": "Lait de coco", "qty": 400, "unit": "ml", "store": "NaturéO" },
-        { "name": "Bouillon de volaille", "qty": 500, "unit": "ml", "store": "NaturéO" },
-        { "name": "Citronnelle", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Galanga ou gingembre frais", "qty": 30, "unit": "g", "store": "NaturéO" },
-        { "name": "Champignons de Paris", "qty": 200, "unit": "g", "store": "NaturéO" },
-        { "name": "Feuilles de combava", "qty": 4, "unit": "feuilles", "store": "Dépannage" },
-        { "name": "Nuoc-mâm (sauce poisson)", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron vert", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" }
+        { "name": "Blancs de poulet", "qty": 350, "unit": "g" },
+        { "name": "Lait de coco", "qty": 400, "unit": "ml" },
+        { "name": "Bouillon de volaille", "qty": 500, "unit": "ml" },
+        { "name": "Citronnelle", "qty": 2, "unit": "pièces" },
+        { "name": "Galanga ou gingembre frais", "qty": 30, "unit": "g" },
+        { "name": "Champignons de Paris", "qty": 200, "unit": "g" },
+        { "name": "Feuilles de combava", "qty": 4, "unit": "feuilles" },
+        { "name": "Nuoc-mâm (sauce poisson)", "qty": 3, "unit": "c.à.s" },
+        { "name": "Citron vert", "qty": 1, "unit": "pièce" },
+        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet" }
       ],
       "steps": [
         {
@@ -5788,17 +5805,17 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Bavette ou rumsteck", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Concombre", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Tomates cerises", "qty": 200, "unit": "g", "store": "NaturéO" },
-        { "name": "Échalotes", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Menthe fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Nuoc-mâm (sauce poisson)", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Citron vert", "qty": 2, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.c", "store": "NaturéO" },
-        { "name": "Piment rouge frais", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Bavette ou rumsteck", "qty": 450, "unit": "g" },
+        { "name": "Concombre", "qty": 1, "unit": "pièce" },
+        { "name": "Tomates cerises", "qty": 200, "unit": "g" },
+        { "name": "Échalotes", "qty": 2, "unit": "pièces" },
+        { "name": "Menthe fraîche", "qty": 1, "unit": "bouquet" },
+        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet" },
+        { "name": "Nuoc-mâm (sauce poisson)", "qty": 2, "unit": "c.à.s" },
+        { "name": "Citron vert", "qty": 2, "unit": "pièce" },
+        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.c" },
+        { "name": "Piment rouge frais", "qty": 1, "unit": "pièce" },
+        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5859,16 +5876,16 @@
       "isFavorite": false,
       "defrostTip": "Passer les crevettes au frigo ce matin.",
       "ingredients": [
-        { "name": "Crevettes crues décortiquées", "qty": 400, "unit": "g", "store": "Picard" },
-        { "name": "Pâte de curry vert", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Lait de coco", "qty": 400, "unit": "ml", "store": "NaturéO" },
-        { "name": "Haricots verts surgelés", "qty": 150, "unit": "g", "store": "Picard" },
-        { "name": "Courgettes", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Nuoc-mâm (sauce poisson)", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Basilic thaï", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Huile neutre", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Crevettes crues décortiquées", "qty": 400, "unit": "g" },
+        { "name": "Pâte de curry vert", "qty": 2, "unit": "c.à.s" },
+        { "name": "Lait de coco", "qty": 400, "unit": "ml" },
+        { "name": "Haricots verts surgelés", "qty": 150, "unit": "g" },
+        { "name": "Courgettes", "qty": 1, "unit": "pièce" },
+        { "name": "Nuoc-mâm (sauce poisson)", "qty": 2, "unit": "c.à.s" },
+        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.s" },
+        { "name": "Basilic thaï", "qty": 1, "unit": "bouquet" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" },
+        { "name": "Huile neutre", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -5957,18 +5974,18 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Blancs de poulet", "qty": 450, "unit": "g", "store": "Costco" },
-        { "name": "Noix de cajou non salées", "qty": 80, "unit": "g", "store": "Costco" },
-        { "name": "Poivron rouge", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Sauce soja", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sauce d’huître", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.c", "store": "NaturéO" },
-        { "name": "Fécule de maïs", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Cébettes", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Blancs de poulet", "qty": 450, "unit": "g" },
+        { "name": "Noix de cajou non salées", "qty": 80, "unit": "g" },
+        { "name": "Poivron rouge", "qty": 1, "unit": "pièce" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Sauce soja", "qty": 2, "unit": "c.à.s" },
+        { "name": "Sauce d’huître", "qty": 2, "unit": "c.à.s" },
+        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.c" },
+        { "name": "Fécule de maïs", "qty": 1, "unit": "c.à.s" },
+        { "name": "Cébettes", "qty": 3, "unit": "pièces" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" },
+        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6057,17 +6074,17 @@
       "isFavorite": false,
       "defrostTip": "Cuire 200 g de riz jasmin la veille, le refroidir vite et le garder au frigo.",
       "ingredients": [
-        { "name": "Riz jasmin cuit de la veille", "qty": 500, "unit": "g", "store": "Costco" },
-        { "name": "Blancs de poulet", "qty": 300, "unit": "g", "store": "Costco" },
-        { "name": "Ananas frais en dés", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Œufs", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Petits pois surgelés", "qty": 80, "unit": "g", "store": "Picard" },
-        { "name": "Curry doux", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Nuoc-mâm (sauce poisson)", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Noix de cajou non salées", "qty": 50, "unit": "g", "store": "Costco" },
-        { "name": "Cébettes", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Huile neutre", "qty": 3, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Riz jasmin cuit de la veille", "qty": 500, "unit": "g" },
+        { "name": "Blancs de poulet", "qty": 300, "unit": "g" },
+        { "name": "Ananas frais en dés", "qty": 250, "unit": "g" },
+        { "name": "Œufs", "qty": 2, "unit": "pièces" },
+        { "name": "Petits pois surgelés", "qty": 80, "unit": "g" },
+        { "name": "Curry doux", "qty": 2, "unit": "c.à.c" },
+        { "name": "Nuoc-mâm (sauce poisson)", "qty": 1, "unit": "c.à.s" },
+        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s" },
+        { "name": "Noix de cajou non salées", "qty": 50, "unit": "g" },
+        { "name": "Cébettes", "qty": 3, "unit": "pièces" },
+        { "name": "Huile neutre", "qty": 3, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6161,16 +6178,16 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet désossés", "qty": 500, "unit": "g", "store": "Costco" },
-        { "name": "Lait de coco", "qty": 250, "unit": "ml", "store": "NaturéO" },
-        { "name": "Curcuma moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Curry doux", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Beurre de cacahuète", "qty": 100, "unit": "g", "store": "NaturéO" },
-        { "name": "Pâte de curry rouge", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Citron vert", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Piques en bois", "qty": 8, "unit": "pièces", "store": "Dépannage" }
+        { "name": "Hauts de cuisse de poulet désossés", "qty": 500, "unit": "g" },
+        { "name": "Lait de coco", "qty": 250, "unit": "ml" },
+        { "name": "Curcuma moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Curry doux", "qty": 1, "unit": "c.à.c" },
+        { "name": "Beurre de cacahuète", "qty": 100, "unit": "g" },
+        { "name": "Pâte de curry rouge", "qty": 1, "unit": "c.à.s" },
+        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s" },
+        { "name": "Sucre de coco", "qty": 1, "unit": "c.à.s" },
+        { "name": "Citron vert", "qty": 1, "unit": "pièce" },
+        { "name": "Piques en bois", "qty": 8, "unit": "pièces" }
       ],
       "steps": [
         {
@@ -6232,18 +6249,19 @@
       "activeTimeMin": 15,
       "totalTimeMin": 300,
       "servings": "4 portions",
+      "people": 4,
       "devices": ["TM6"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "Mettre le riz gluant à tremper la veille ou au moins 4 h avant.",
       "ingredients": [
-        { "name": "Riz gluant thaï", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Lait de coco", "qty": 280, "unit": "ml", "store": "NaturéO" },
-        { "name": "Sucre", "qty": 70, "unit": "g", "store": "Dépannage" },
-        { "name": "Mangue", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Fécule de maïs", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Riz gluant thaï", "qty": 200, "unit": "g" },
+        { "name": "Lait de coco", "qty": 280, "unit": "ml" },
+        { "name": "Sucre", "qty": 70, "unit": "g" },
+        { "name": "Mangue", "qty": 2, "unit": "pièces" },
+        { "name": "Fécule de maïs", "qty": 1, "unit": "c.à.c" },
+        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6323,16 +6341,16 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g", "store": "Costco" },
-        { "name": "Fécule de pomme de terre", "qty": 80, "unit": "g", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Gochujang (pâte de piment)", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Ketchup", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Miel", "qty": 2, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Sauce soja", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g" },
+        { "name": "Fécule de pomme de terre", "qty": 80, "unit": "g" },
+        { "name": "Œufs", "qty": 1, "unit": "pièce" },
+        { "name": "Gochujang (pâte de piment)", "qty": 2, "unit": "c.à.s" },
+        { "name": "Ketchup", "qty": 2, "unit": "c.à.s" },
+        { "name": "Miel", "qty": 2, "unit": "c.à.s" },
+        { "name": "Sauce soja", "qty": 2, "unit": "c.à.s" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s" },
+        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6422,19 +6440,19 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Rumsteck en fines lamelles", "qty": 400, "unit": "g", "store": "Costco" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Carottes bio", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Courgettes", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Jeunes pousses d’épinards", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Pousses de soja", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Œufs", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Sauce soja", "qty": 4, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Huile de sésame", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Miel", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Gochujang (pâte de piment)", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Rumsteck en fines lamelles", "qty": 400, "unit": "g" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" },
+        { "name": "Carottes bio", "qty": 150, "unit": "g" },
+        { "name": "Courgettes", "qty": 1, "unit": "pièce" },
+        { "name": "Jeunes pousses d’épinards", "qty": 150, "unit": "g" },
+        { "name": "Pousses de soja", "qty": 150, "unit": "g" },
+        { "name": "Œufs", "qty": 3, "unit": "pièces" },
+        { "name": "Sauce soja", "qty": 4, "unit": "c.à.s" },
+        { "name": "Huile de sésame", "qty": 2, "unit": "c.à.s" },
+        { "name": "Miel", "qty": 1, "unit": "c.à.s" },
+        { "name": "Gochujang (pâte de piment)", "qty": 2, "unit": "c.à.s" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6542,17 +6560,17 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Vermicelles de patate douce", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Bœuf en lanières", "qty": 250, "unit": "g", "store": "Costco" },
-        { "name": "Carottes bio", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Champignons shiitaké", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Jeunes pousses d’épinards", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Sauce soja", "qty": 4, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Huile de sésame", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Vermicelles de patate douce", "qty": 200, "unit": "g" },
+        { "name": "Bœuf en lanières", "qty": 250, "unit": "g" },
+        { "name": "Carottes bio", "qty": 150, "unit": "g" },
+        { "name": "Champignons shiitaké", "qty": 150, "unit": "g" },
+        { "name": "Jeunes pousses d’épinards", "qty": 150, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Sauce soja", "qty": 4, "unit": "c.à.s" },
+        { "name": "Huile de sésame", "qty": 2, "unit": "c.à.s" },
+        { "name": "Sucre", "qty": 1, "unit": "c.à.s" },
+        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s" },
+        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6644,14 +6662,14 @@
       "isFavorite": false,
       "defrostTip": "",
       "ingredients": [
-        { "name": "Tteok (gâteaux de riz)", "qty": 500, "unit": "g", "store": "Dépannage" },
-        { "name": "Gochujang (pâte de piment)", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sucre", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Bouillon de légumes bio sans sucre", "qty": 500, "unit": "ml", "store": "NaturéO" },
-        { "name": "Mozzarella râpée", "qty": 120, "unit": "g", "store": "Dépannage" },
-        { "name": "Cébettes", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.c", "store": "Dépannage" }
+        { "name": "Tteok (gâteaux de riz)", "qty": 500, "unit": "g" },
+        { "name": "Gochujang (pâte de piment)", "qty": 3, "unit": "c.à.s" },
+        { "name": "Sauce soja", "qty": 1, "unit": "c.à.s" },
+        { "name": "Sucre", "qty": 1, "unit": "c.à.s" },
+        { "name": "Bouillon de légumes bio sans sucre", "qty": 500, "unit": "ml" },
+        { "name": "Mozzarella râpée", "qty": 120, "unit": "g" },
+        { "name": "Cébettes", "qty": 3, "unit": "pièces" },
+        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.c" }
       ],
       "steps": [
         {
@@ -6723,22 +6741,24 @@
       "activeTimeMin": 35,
       "totalTimeMin": 60,
       "servings": "24 pièces",
+      "people": 4,
+      "scaleAlso": ["24 mandu"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Feuilles à raviolis rondes", "qty": 24, "unit": "pièces", "store": "Dépannage" },
-        { "name": "Poulet haché", "qty": 300, "unit": "g", "store": "Costco" },
-        { "name": "Chou chinois", "qty": 200, "unit": "g", "store": "NaturéO" },
-        { "name": "Tofu ferme", "qty": 100, "unit": "g", "store": "NaturéO" },
-        { "name": "Cébettes", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Gingembre frais", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Sauce soja", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Huile de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Huile neutre", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Vinaigre de riz", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Feuilles à raviolis rondes", "qty": 24, "unit": "pièces" },
+        { "name": "Poulet haché", "qty": 300, "unit": "g" },
+        { "name": "Chou chinois", "qty": 200, "unit": "g" },
+        { "name": "Tofu ferme", "qty": 100, "unit": "g" },
+        { "name": "Cébettes", "qty": 3, "unit": "pièces" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Gingembre frais", "qty": 1, "unit": "c.à.s" },
+        { "name": "Sauce soja", "qty": 3, "unit": "c.à.s" },
+        { "name": "Huile de sésame", "qty": 1, "unit": "c.à.s" },
+        { "name": "Huile neutre", "qty": 1, "unit": "c.à.s" },
+        { "name": "Vinaigre de riz", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6824,16 +6844,16 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet désossés", "qty": 500, "unit": "g", "store": "Costco" },
-        { "name": "Chou blanc", "qty": 300, "unit": "g", "store": "NaturéO" },
-        { "name": "Patates douces", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Gochujang (pâte de piment)", "qty": 3, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Sauce soja", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Miel", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Mozzarella râpée", "qty": 120, "unit": "g", "store": "Dépannage" },
-        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Hauts de cuisse de poulet désossés", "qty": 500, "unit": "g" },
+        { "name": "Chou blanc", "qty": 300, "unit": "g" },
+        { "name": "Patates douces", "qty": 250, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Gochujang (pâte de piment)", "qty": 3, "unit": "c.à.s" },
+        { "name": "Sauce soja", "qty": 2, "unit": "c.à.s" },
+        { "name": "Miel", "qty": 1, "unit": "c.à.s" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Mozzarella râpée", "qty": 120, "unit": "g" },
+        { "name": "Huile neutre", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -6927,18 +6947,18 @@
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo ce matin s’il est congelé.",
       "ingredients": [
-        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g", "store": "Costco" },
-        { "name": "Yaourt nature entier", "qty": 125, "unit": "g", "store": "NaturéO" },
-        { "name": "Garam masala", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Curcuma moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Paprika doux", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Gingembre frais", "qty": 1, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Coulis de tomate", "qty": 400, "unit": "g", "store": "Dépannage" },
-        { "name": "Beurre", "qty": 40, "unit": "g", "store": "NaturéO" },
-        { "name": "Crème liquide entière", "qty": 150, "unit": "ml", "store": "NaturéO" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" }
+        { "name": "Hauts de cuisse de poulet désossés", "qty": 600, "unit": "g" },
+        { "name": "Yaourt nature entier", "qty": 125, "unit": "g" },
+        { "name": "Garam masala", "qty": 1, "unit": "c.à.s" },
+        { "name": "Curcuma moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Paprika doux", "qty": 2, "unit": "c.à.c" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Gingembre frais", "qty": 1, "unit": "c.à.s" },
+        { "name": "Coulis de tomate", "qty": 400, "unit": "g" },
+        { "name": "Beurre", "qty": 40, "unit": "g" },
+        { "name": "Crème liquide entière", "qty": 150, "unit": "ml" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" }
       ],
       "steps": [
         {
@@ -7042,16 +7062,16 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Épaule d’agneau en morceaux", "qty": 800, "unit": "g", "store": "Costco" },
-        { "name": "Pruneaux", "qty": 150, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 2, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Miel", "qty": 2, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Amandes", "qty": 50, "unit": "g", "store": "Costco" },
-        { "name": "Ras el-hanout doux", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Gingembre moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Épaule d’agneau en morceaux", "qty": 800, "unit": "g" },
+        { "name": "Pruneaux", "qty": 150, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 2, "unit": "pièces" },
+        { "name": "Miel", "qty": 2, "unit": "c.à.s" },
+        { "name": "Amandes", "qty": 50, "unit": "g" },
+        { "name": "Ras el-hanout doux", "qty": 2, "unit": "c.à.c" },
+        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c" },
+        { "name": "Gingembre moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" },
+        { "name": "Graines de sésame", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -7146,20 +7166,20 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Paleron de bœuf", "qty": 900, "unit": "g", "store": "Costco" },
-        { "name": "Tortillas de maïs", "qty": 12, "unit": "pièces", "store": "Dépannage" },
-        { "name": "Piments séchés doux (ancho, guajillo)", "qty": 4, "unit": "pièces", "store": "Dépannage" },
-        { "name": "Tomates concassées", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 4, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Origan séché", "qty": 1, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Vinaigre de cidre", "qty": 1, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Bouillon de bœuf", "qty": 400, "unit": "ml", "store": "NaturéO" },
-        { "name": "Mozzarella râpée", "qty": 150, "unit": "g", "store": "Dépannage" },
-        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Citron vert", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Paleron de bœuf", "qty": 900, "unit": "g" },
+        { "name": "Tortillas de maïs", "qty": 12, "unit": "pièces" },
+        { "name": "Piments séchés doux (ancho, guajillo)", "qty": 4, "unit": "pièces" },
+        { "name": "Tomates concassées", "qty": 200, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 4, "unit": "gousse" },
+        { "name": "Cumin moulu", "qty": 1, "unit": "c.à.c" },
+        { "name": "Origan séché", "qty": 1, "unit": "c.à.c" },
+        { "name": "Vinaigre de cidre", "qty": 1, "unit": "c.à.s" },
+        { "name": "Bouillon de bœuf", "qty": 400, "unit": "ml" },
+        { "name": "Mozzarella râpée", "qty": 150, "unit": "g" },
+        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet" },
+        { "name": "Citron vert", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 2, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -7272,17 +7292,17 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo ce matin si elle est congelée.",
       "ingredients": [
-        { "name": "Feuilles de lasagne sans précuisson", "qty": 200, "unit": "g", "store": "Dépannage" },
-        { "name": "Bœuf haché 15%", "qty": 400, "unit": "g", "store": "Costco" },
-        { "name": "Coulis de tomate", "qty": 600, "unit": "g", "store": "Dépannage" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Carottes bio", "qty": 100, "unit": "g", "store": "NaturéO" },
-        { "name": "Ail", "qty": 2, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Lait entier", "qty": 500, "unit": "ml", "store": "NaturéO" },
-        { "name": "Beurre", "qty": 40, "unit": "g", "store": "NaturéO" },
-        { "name": "Farine de blé T55", "qty": 40, "unit": "g", "store": "Dépannage" },
-        { "name": "Parmesan râpé", "qty": 80, "unit": "g", "store": "Dépannage" },
-        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Feuilles de lasagne sans précuisson", "qty": 200, "unit": "g" },
+        { "name": "Bœuf haché 15%", "qty": 400, "unit": "g" },
+        { "name": "Coulis de tomate", "qty": 600, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Carottes bio", "qty": 100, "unit": "g" },
+        { "name": "Ail", "qty": 2, "unit": "gousse" },
+        { "name": "Lait entier", "qty": 500, "unit": "ml" },
+        { "name": "Beurre", "qty": 40, "unit": "g" },
+        { "name": "Farine de blé T55", "qty": 40, "unit": "g" },
+        { "name": "Parmesan râpé", "qty": 80, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 1, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -7389,15 +7409,15 @@
       "isFavorite": false,
       "defrostTip": "Passer la viande au frigo la veille au soir si elle est congelée.",
       "ingredients": [
-        { "name": "Cuisses de poulet", "qty": 4, "unit": "pièces", "store": "Costco" },
-        { "name": "Oignon jaune", "qty": 5, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 3, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Moutarde de Dijon", "qty": 2, "unit": "c.à.s", "store": "Dépannage" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Olives vertes", "qty": 60, "unit": "g", "store": "Dépannage" },
-        { "name": "Laurier", "qty": 2, "unit": "feuilles", "store": "Dépannage" },
-        { "name": "Riz basmati", "qty": 200, "unit": "g", "store": "Costco" },
-        { "name": "Huile d’olive douce", "qty": 4, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Cuisses de poulet", "qty": 4, "unit": "pièces" },
+        { "name": "Oignon jaune", "qty": 5, "unit": "pièces" },
+        { "name": "Citron jaune bio", "qty": 3, "unit": "pièces" },
+        { "name": "Moutarde de Dijon", "qty": 2, "unit": "c.à.s" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Olives vertes", "qty": 60, "unit": "g" },
+        { "name": "Laurier", "qty": 2, "unit": "feuilles" },
+        { "name": "Riz basmati", "qty": 200, "unit": "g" },
+        { "name": "Huile d’olive douce", "qty": 4, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -7506,21 +7526,22 @@
       "activeTimeMin": 20,
       "totalTimeMin": 50,
       "servings": "3 personnes",
+      "scaleAlso": ["18 petits palets"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "Mettre les pois chiches secs à tremper la veille (12 h).",
       "ingredients": [
-        { "name": "Pois chiches secs", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Oignon jaune", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO" },
-        { "name": "Persil frais", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet", "store": "NaturéO" },
-        { "name": "Cumin moulu", "qty": 2, "unit": "c.à.c", "store": "Dépannage" },
-        { "name": "Farine de pois chiches", "qty": 2, "unit": "c.à.s", "store": "NaturéO" },
-        { "name": "Tahini", "qty": 80, "unit": "g", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s", "store": "Dépannage" }
+        { "name": "Pois chiches secs", "qty": 250, "unit": "g" },
+        { "name": "Oignon jaune", "qty": 1, "unit": "pièce" },
+        { "name": "Ail", "qty": 3, "unit": "gousse" },
+        { "name": "Persil frais", "qty": 1, "unit": "bouquet" },
+        { "name": "Coriandre fraîche", "qty": 1, "unit": "bouquet" },
+        { "name": "Cumin moulu", "qty": 2, "unit": "c.à.c" },
+        { "name": "Farine de pois chiches", "qty": 2, "unit": "c.à.s" },
+        { "name": "Tahini", "qty": 80, "unit": "g" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Huile d’olive douce", "qty": 3, "unit": "c.à.s" }
       ],
       "steps": [
         {
@@ -7600,20 +7621,22 @@
       "activeTimeMin": 20,
       "totalTimeMin": 60,
       "servings": "10 pièces",
+      "people": 5,
+      "scaleAlso": ["4 jaunes d’œufs", "10 tronçons"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "course": "dessert",
       "defrostTip": "",
       "ingredients": [
-        { "name": "Pâte feuilletée", "qty": 1, "unit": "pièce", "store": "Dépannage" },
-        { "name": "Lait entier", "qty": 250, "unit": "g", "store": "NaturéO" },
-        { "name": "Crème liquide entière", "qty": 125, "unit": "ml", "store": "NaturéO" },
-        { "name": "Sucre", "qty": 110, "unit": "g", "store": "Dépannage" },
-        { "name": "Farine de blé T55", "qty": 35, "unit": "g", "store": "Dépannage" },
-        { "name": "Œufs", "qty": 4, "unit": "pièces", "store": "NaturéO" },
-        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce", "store": "NaturéO" },
-        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c", "store": "Dépannage" }
+        { "name": "Pâte feuilletée", "qty": 1, "unit": "pièce" },
+        { "name": "Lait entier", "qty": 250, "unit": "g" },
+        { "name": "Crème liquide entière", "qty": 125, "unit": "ml" },
+        { "name": "Sucre", "qty": 110, "unit": "g" },
+        { "name": "Farine de blé T55", "qty": 35, "unit": "g" },
+        { "name": "Œufs", "qty": 4, "unit": "pièces" },
+        { "name": "Citron jaune bio", "qty": 1, "unit": "pièce" },
+        { "name": "Cannelle moulue", "qty": 1, "unit": "c.à.c" }
       ],
       "steps": [
         {
@@ -7680,28 +7703,29 @@
       "activeTimeMin": 25,
       "totalTimeMin": 55,
       "servings": "3 personnes",
+      "scaleAlso": ["3 grands bols"],
       "devices": ["TM6", "OL750EU"],
       "source": "Maison",
       "isFavorite": false,
       "defrostTip": "Passer le poulet au frigo la veille au soir s’il est congelé.",
       "ingredients": [
-        {"name": "Hauts de cuisse de poulet avec os", "qty": 700, "unit": "g", "store": "Costco"},
-        {"name": "Nouilles à ramen sèches", "qty": 270, "unit": "g", "store": "Dépannage"},
-        {"name": "Œufs", "qty": 3, "unit": "pièces", "store": "NaturéO"},
-        {"name": "Miso blanc ou brun", "qty": 3, "unit": "c.à.s", "store": "Dépannage"},
-        {"name": "Sauce soja", "qty": 3, "unit": "c.à.s", "store": "Dépannage"},
-        {"name": "Huile de sésame", "qty": 1, "unit": "c.à.s", "store": "Dépannage"},
-        {"name": "Gingembre frais", "qty": 30, "unit": "g", "store": "NaturéO"},
-        {"name": "Ail", "qty": 3, "unit": "gousse", "store": "NaturéO"},
-        {"name": "Cébettes", "qty": 4, "unit": "pièces", "store": "NaturéO"},
-        {"name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g", "store": "NaturéO"},
-        {"name": "Maïs en grains (égoutté)", "qty": 150, "unit": "g", "store": "Dépannage"}
+        {"name": "Hauts de cuisse de poulet avec os", "qty": 700, "unit": "g"},
+        {"name": "Nouilles à ramen sèches", "qty": 270, "unit": "g"},
+        {"name": "Œufs", "qty": 3, "unit": "pièces"},
+        {"name": "Miso blanc ou brun", "qty": 3, "unit": "c.à.s"},
+        {"name": "Sauce soja", "qty": 3, "unit": "c.à.s"},
+        {"name": "Huile de sésame", "qty": 1, "unit": "c.à.s"},
+        {"name": "Gingembre frais", "qty": 30, "unit": "g"},
+        {"name": "Ail", "qty": 3, "unit": "gousse"},
+        {"name": "Cébettes", "qty": 4, "unit": "pièces"},
+        {"name": "Jeunes pousses d’épinards", "qty": 100, "unit": "g"},
+        {"name": "Maïs en grains (égoutté)", "qty": 150, "unit": "g"}
       ],
       "steps": [
         {
           "title": "Bouillon de poulet au Ninja",
           "bullets": [
-            "Mettre dans la cuve le poulet, la moitié du gingembre en rondelles, 1 gousse d’ail écrasée et le vert des cébettes. Verser 1,3 L d’eau, sans saler.",
+            "Mettre dans la cuve le poulet, la moitié du gingembre en rondelles, un tiers de l’ail écrasé et le vert des cébettes. Verser 1,3 L d’eau, sans saler.",
             "Lancer sous pression, puis passer à l’étape suivante pendant la cuisson."
           ],
           "ninja": {
@@ -7726,10 +7750,10 @@
         {
           "title": "Hacher les aromates au TM6",
           "bullets": [
-            "Mettre dans le bol le reste du gingembre pelé et les 2 autres gousses d’ail."
+            "Mettre dans le bol le reste du gingembre pelé et le reste de l’ail."
           ],
           "tm6": {
-            "ingredient": "Gingembre + 2 gousses d’ail",
+            "ingredient": "Gingembre + reste de l’ail",
             "time": "5 sec",
             "temp": "— (sans chauffe)",
             "speed": "V7",
@@ -7789,7 +7813,7 @@
           "title": "Dresser les bols",
           "bullets": [
             "Répartir les nouilles et les épinards dans 3 grands bols, puis verser le bouillon brûlant : il fait tomber les épinards.",
-            "Ajouter le poulet, le maïs, un œuf coupé en deux et le blanc des cébettes émincé. Goûter avant de resaler : le miso et le soja le sont déjà."
+            "Ajouter le poulet, le maïs, un œuf coupé en deux par bol et le blanc des cébettes émincé. Goûter avant de resaler : le miso et le soja le sont déjà."
           ]
         }
       ]

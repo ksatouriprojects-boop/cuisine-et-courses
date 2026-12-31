@@ -5,7 +5,7 @@
 const STORAGE_KEY = 'cuisine_courses_pwa_v2';
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const STORES = ['NaturéO', 'Costco', 'Picard', 'Dépannage'];
+const MAX_PEOPLE = 10;
 // Thèmes, dans l'ordre d'affichage. Une recette est rangée sous son premier thème.
 const THEMES = ['Quotidien', 'Équilibré', 'Soupes', 'Végétarien', 'Cuisine française', 'Tunisie', 'Thaïlande', 'Corée', 'Cuisines du monde', 'Desserts & goûters'];
 const NO_THEME = 'Mes recettes';
@@ -29,8 +29,8 @@ const FALLBACK_RECIPES = [
     isFavorite: true,
     defrostTip: 'Si les blancs de poulet sont congelés, passez-les au frigo ce matin.',
     ingredients: [
-      { name: 'Potimarron bio', qty: 600, unit: 'g', store: 'NaturéO' },
-      { name: 'Blancs de poulet', qty: 450, unit: 'g', store: 'Costco' }
+      { name: 'Potimarron bio', qty: 600, unit: 'g' },
+      { name: 'Blancs de poulet', qty: 450, unit: 'g' }
     ],
     steps: [
       {
@@ -59,7 +59,8 @@ const defaultState = {
   cookingId: null, // plat en cuisson, même s’il n’est pas au menu
   currentStep: 0,
   stepFor: null, // plat auquel currentStep se rapporte
-  servingsScale: 1,
+  defaultPeople: null, // « toute la semaine pour N » ; null = quantités d’origine
+  peopleFor: {}, // nombre de personnes choisi pour un plat, par recette
   fridgeOpen: false,
   weeklyPlan: ['r1', 'r2', 'r3', 'r4', 'r5', REST_ID, REST_ID],
   userRecipes: [],
@@ -69,11 +70,10 @@ const defaultState = {
   recipeSearch: '',
   recipeFilter: 'all',
   recipeTheme: 'all',
-  coursesFilterStore: 'all',
   checkedIngredients: {}, // clé -> quantité déjà achetée (true pour les anciennes données)
   checkedTonightIngs: {},
   checkedHardware: {},
-  extraCourses: [], // { id, name, qty, unit, store }
+  extraCourses: [], // { id, name, qty, unit }
   timers: {}, // persisted Date.now()-based timers
   settings: {
     compactDevices: true, // Mode habitué : checklists repliées
@@ -219,17 +219,188 @@ function formatQty(num) {
   return String(Math.round(n * factor) / factor).replace('.', ',');
 }
 
-function scaledQtyText(qty, unit, scale = state.servingsScale) {
+/* ================= NOMBRE DE PERSONNES ================= */
+function clampPeople(n) {
+  return Math.min(MAX_PEOPLE, Math.max(1, Math.round(Number(n)) || 1));
+}
+
+// Nombre de personnes pour lequel la recette est écrite
+function basePeople(r) {
+  return clampPeople(r.people || parseInt(r.servings, 10) || 3);
+}
+
+function peopleOf(r) {
+  return clampPeople(state.peopleFor[r.id] || state.defaultPeople || basePeople(r));
+}
+
+function peopleScale(r) {
+  return peopleOf(r) / basePeople(r);
+}
+
+function peopleLabel(n) {
+  return `${n} personne${n > 1 ? 's' : ''}`;
+}
+
+// « 24 pièces », « 4 pains » : ce que donne la recette, si ce n'est pas un nombre de personnes
+function yieldLabel(r) {
+  const m = String(r.servings || '').match(/^(\d+) (?!personne|portion)(.+)$/);
+  if (!m) return '';
+  const n = Math.max(1, Math.round(Number(m[1]) * peopleScale(r)));
+  return `${n} ${n > 1 ? m[2] : m[2].replace(/s$/, '')}`;
+}
+
+function setPeople(id, n) {
+  state.peopleFor[id] = clampPeople(n);
+  refreshPeople();
+}
+
+function setDefaultPeople(value) {
+  state.defaultPeople = value ? clampPeople(value) : null;
+  state.peopleFor = {};
+  refreshPeople();
+}
+
+function refreshPeople() {
+  const focusId = document.activeElement?.id;
+  saveState();
+  renderActiveTab();
+  updateCoursesBadges();
+  const isOpen = (modalId) => !document.getElementById(modalId).classList.contains('hidden');
+  if (isOpen('modal-ingredients')) renderIngredientsModalContent();
+  if (isOpen('modal-recipe-detail')) renderRecipeDetailBody();
+  if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
+}
+
+function renderPeopleStepper(r, place) {
+  const n = peopleOf(r);
+  const id = escapeAttr(r.id);
+  const extra = yieldLabel(r);
+  return `
+    <div class="people" role="group" aria-label="Nombre de personnes">
+      <button type="button" id="people-less-${place}" onclick="setPeople('${id}', ${n - 1})" ${n <= 1 ? 'disabled' : ''} aria-label="Une personne de moins">−</button>
+      <span class="people-count tabular" aria-live="polite">${peopleLabel(n)}${extra ? `<small>${escapeHtml(extra)}</small>` : ''}</span>
+      <button type="button" id="people-more-${place}" onclick="setPeople('${id}', ${n + 1})" ${n >= MAX_PEOPLE ? 'disabled' : ''} aria-label="Une personne de plus">+</button>
+    </div>
+  `;
+}
+
+// Les temps et la contenance des appareils ne suivent pas les quantités
+function peopleNote(r) {
+  const k = peopleScale(r);
+  if (k >= 1.5) return 'Grande quantité : cuisez en plusieurs fois si besoin. Ne dépassez ni le repère 2,2 L du bol TM6, ni le repère MAX de la cuve Ninja. Les temps affichés restent ceux de la recette d’origine : prolongez si nécessaire.';
+  if (k <= 0.5) return 'Petite quantité : les temps affichés restent ceux de la recette d’origine. Surveillez, la cuisson peut être plus rapide.';
+  return '';
+}
+
+function renderPeopleNote(r) {
+  const note = peopleNote(r);
+  return note ? `<p class="people-note">${note}</p>` : '';
+}
+
+const FRACTIONS = [[0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾']];
+
+function fractionText(n) {
+  const whole = Math.floor(n + 0.001);
+  const f = FRACTIONS.find(([v]) => Math.abs(n - whole - v) < 0.01);
+  return f ? `${whole || ''}${f[1]}` : formatQty(n);
+}
+
+function roundToFraction(n) {
+  if (n >= 3) return Math.round(n * 2) / 2;
+  const whole = Math.floor(n);
+  const steps = [...(whole ? [0] : []), ...FRACTIONS.map(([v]) => v), 1];
+  return whole + steps.reduce((a, b) => (Math.abs(n - whole - b) < Math.abs(n - whole - a) ? b : a));
+}
+
+// Ce qui ne se coupe pas : on arrondit à l'unité
+const WHOLE_NAMES = /oeuf|pave|feuille|brick|tortilla|pain|pique|cuisse|merguez|laurier|entier|garni|clou|os a moelle/;
+
+// Quantité adaptée, arrondie à ce qu'on peut vraiment peser ou mesurer
+function scaleQty(qty, unit, k, name = '') {
+  if (k === 1) return qty;
+  const n = qty * k;
+  const u = String(unit || '').trim().toLowerCase();
+  if (['g', 'ml'].includes(u)) return n >= 50 ? Math.round(n / 5) * 5 : n >= 10 ? Math.round(n) : Math.max(0.5, Math.round(n * 2) / 2);
+  if (['kg', 'l'].includes(u)) return Math.round(n * 200) / 200;
+  if (u === 'cl') return Math.max(0.5, Math.round(n * 2) / 2);
+  if (['feuilles', 'tranches', 'pincée', 'gousse'].includes(u) || WHOLE_NAMES.test(searchText(name))) return Math.max(1, Math.round(n));
+  if (u.startsWith('c.')) return roundToFraction(n);
+  return n < 1 ? roundToFraction(n) : Math.round(n * 2) / 2;
+}
+
+function scaledQtyText(qty, unit, scale = 1, name = '') {
   if (qty === '' || qty === null || qty === undefined) return '';
   const n = Number(qty);
   if (!Number.isFinite(n)) return `${qty} ${unit || ''}`.trim();
-  const scaled = n * scale;
+  const scaled = scaleQty(n, unit, scale, name);
   const u = (unit || '').trim();
   if (u === 'g' && scaled >= 1000) return `${formatQty(scaled / 1000)} kg`;
   if (u === 'ml' && scaled >= 1000) return `${formatQty(scaled / 1000)} L`;
+  if (u === 'kg' && scaled < 1) return `${formatQty(scaled * 1000)} g`;
+  if (u === 'L' && scaled < 1) return `${formatQty(scaled * 1000)} ml`;
   if (!u || u === 'u') return formatQty(scaled);
-  if (u === 'pièce' || u === 'pièces') return `${formatQty(scaled)} ${scaled >= 2 ? 'pièces' : 'pièce'}`;
-  return `${formatQty(scaled)} ${u}`;
+  if (u === 'pièce' || u === 'pièces') return `${fractionText(scaled)} ${scaled >= 2 ? 'pièces' : 'pièce'}`;
+  if (['gousse', 'bouquet', 'pincée'].includes(u)) return `${fractionText(scaled)} ${u}${scaled >= 2 ? 's' : ''}`;
+  return `${['g', 'kg', 'ml', 'cl', 'L'].includes(u) ? formatQty(scaled) : fractionText(scaled)} ${u}`;
+}
+
+// Eau de vapeur, contenance des appareils, cuillère par ravioli : ne dépend pas du nombre de personnes
+const FIXED_AFTER = /^ d’eau, poser|^ (?:d’)?eau(?: froide)? (?:\(bol\)|dans le bol|versés au fond|au fond|dans la cuve(?: 7,5 L)?(?:,|$))|^ bombée/;
+const FIXED_BEFORE = /(?:cuve|crousti|repère|au moins) $/i;
+const TEXT_QTY = /(\d+(?:,\d+)?) (kg|g|ml|cl|L|c\. à s\.|c\. à c\.|c\.à\.s|c\.à\.c)(?![\wÀ-ÿ])/g;
+const TEXT_COUNT = /(\d+) (oignon|carotte|poireau|bouquet|œuf)[sx]?(?: (haché|entier)s?)?(?![\wÀ-ÿ])/g;
+
+// Adapte les quantités écrites dans une consigne. `counts` : autres nombres à
+// adapter dans cette recette (« 12 boulettes »), écrits tels quels.
+function scaleText(text, k, counts = []) {
+  let out = String(text ?? '');
+  if (k === 1) return out;
+  out = out.replace(TEXT_QTY, (all, num, unit, at) => {
+    if (FIXED_BEFORE.test(out.slice(0, at)) || FIXED_AFTER.test(out.slice(at + all.length))) return all;
+    const n = Number(num.replace(',', '.'));
+    if (unit === 'L') return scaledQtyText(n * 1000, 'ml', k);
+    if (unit === 'kg') return scaledQtyText(n * 1000, 'g', k);
+    return scaledQtyText(n, unit, k);
+  });
+  out = out.replace(TEXT_COUNT, (all, num, noun, adj) => {
+    const n = scaleQty(Number(num), 'pièce', k, noun);
+    const end = n >= 2 ? 's' : '';
+    return `${fractionText(n)} ${noun}${noun === 'poireau' && end ? 'x' : end}${adj ? ` ${adj}${end}` : ''}`;
+  });
+  counts.forEach((phrase) => {
+    const n = Math.max(1, Math.round(parseInt(phrase.match(/\d+/)[0], 10) * k));
+    let next = phrase.replace(/\d+/, n);
+    if (n === 1) next = next.replace(/([a-zà-ÿœ]{3,}(?<!puit))s(?![a-zà-ÿ])/g, '$1');
+    out = out.replace(phrase, next === 'Diviser en 1' ? 'Garder en une seule boule' : next);
+  });
+  return out;
+}
+
+function liquidMl(text) {
+  return [...text.matchAll(/(\d+(?:,\d+)?) (ml|L)(?![\wÀ-ÿ])/g)]
+    .reduce((sum, m) => sum + Number(m[1].replace(',', '.')) * (m[2] === 'L' ? 1000 : 1), 0);
+}
+
+// Étapes de la recette, prêtes à afficher pour le nombre de personnes choisi
+function scaledSteps(r) {
+  const k = peopleScale(r);
+  if (k === 1) return r.steps;
+  const counts = Array.isArray(r.scaleAlso) ? r.scaleAlso : [];
+  const fit = (t) => (t ? scaleText(t, k, counts) : t);
+  const device = (d) => d && {
+    ...d,
+    ingredient: fit(d.ingredient),
+    liquid: fit(d.liquid),
+    accessory: fit(d.accessory),
+    checklist: Array.isArray(d.checklist) ? d.checklist.map(fit) : d.checklist
+  };
+  return r.steps.map((s) => {
+    const ninja = device(s.ninja);
+    if (ninja && k < 1 && /OBLIGATOIRE/.test(ninja.liquid || '') && liquidMl(ninja.liquid) < 250) {
+      ninja.liquid += '. Minimum 250 ml en tout : complétez avec de l’eau si besoin.';
+    }
+    return { ...s, title: fit(s.title), bullets: (s.bullets || []).map(fit), tm6: device(s.tm6), ninja };
+  });
 }
 
 // Les plats qui mijotent annoncent aussi leur durée totale
@@ -757,12 +928,6 @@ function quitCooking() {
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
-function setServingsScale(scale) {
-  state.servingsScale = scale;
-  saveState();
-  renderTonight();
-}
-
 function goToStep(idx) {
   const recipe = tonightRecipe();
   if (!recipe || idx < 0 || idx >= recipe.steps.length) return;
@@ -813,15 +978,8 @@ function renderIngredientsModalContent() {
   if (titleEl) titleEl.textContent = recipe.title;
 
   body.innerHTML = `
-    <div class="row-between">
-      <span class="muted">Quantités pour ${escapeHtml(recipe.servings || '3 personnes')}</span>
-      <div class="portions-row" title="Multiplier les quantités">
-        ${[0.5, 1, 1.5, 2].map((s) => `
-          <button type="button" class="${state.servingsScale === s ? 'active' : ''}"
-            onclick="setServingsScale(${s});renderIngredientsModalContent();">×${String(s).replace('.', ',')}</button>
-        `).join('')}
-      </div>
-    </div>
+    ${renderPeopleStepper(recipe, 'ing')}
+    ${renderPeopleNote(recipe)}
     <div>
       ${recipe.ingredients.map((ing) => {
         const k = `${recipe.id}_${ing.name.toLowerCase()}`;
@@ -832,7 +990,7 @@ function renderIngredientsModalContent() {
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTonightIng('${escapeAttr(k)}');" />
               <span class="ing-name ${checked ? 'done' : ''}">${escapeHtml(ing.name)}</span>
             </label>
-            <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit))}</span>
+            <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit, peopleScale(recipe), ing.name))}</span>
           </div>
         `;
       }).join('')}
@@ -1025,6 +1183,7 @@ function renderTonight() {
           <p class="hero-day">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}</p>
           <h2 class="hero-title">${escapeHtml(recipe.title)}</h2>
           <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(recipe)}</span>${deviceTags(recipe)}</p>
+          ${renderPeopleStepper(recipe, 'home')}
           <button type="button" class="btn btn-go" onclick="startCooking()">${icon('play', 22)}${started ? `Reprendre à l’étape ${state.currentStep + 1}` : 'Cuisiner'}</button>
           <div class="hero-actions">
             <button type="button" class="btn" onclick="openIngredientsModal()">${icon('basket')}Ingrédients (${recipe.ingredients.length})</button>
@@ -1032,7 +1191,7 @@ function renderTonight() {
           </div>
         </div>
       </div>
-      ${recipe.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(recipe.defrostTip)}</span></div>` : ''}
+      ${recipe.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(scaleText(recipe.defrostTip, peopleScale(recipe)))}</span></div>` : ''}
     ` : `
       <div class="rest-card">
         <span class="plate-empty plate-big"></span>
@@ -1056,7 +1215,8 @@ function renderCookingScreen(recipe) {
   const totalSteps = Math.max(1, recipe.steps.length);
   const safeIdx = Math.min(state.currentStep, totalSteps - 1);
   state.currentStep = safeIdx;
-  const step = recipe.steps[safeIdx] || { title: 'Préparation', bullets: [] };
+  const steps = scaledSteps(recipe);
+  const step = steps[safeIdx] || { title: 'Préparation', bullets: [] };
   const keyPrefix = `${recipe.id}_s${safeIdx}`;
 
   return `
@@ -1072,13 +1232,13 @@ function renderCookingScreen(recipe) {
     </div>
 
     <div class="step-dots" aria-label="Étapes">
-      ${recipe.steps.map((s, i) => `<button type="button" class="${i < safeIdx ? 'past' : ''} ${i === safeIdx ? 'active' : ''}" onclick="goToStep(${i})" aria-label="Étape ${i + 1} : ${escapeHtml(s.title)}"></button>`).join('')}
+      ${steps.map((s, i) => `<button type="button" class="${i < safeIdx ? 'past' : ''} ${i === safeIdx ? 'active' : ''}" onclick="goToStep(${i})" aria-label="Étape ${i + 1} : ${escapeHtml(s.title)}"></button>`).join('')}
     </div>
 
     <div class="step-body">
       <div class="step-meta-row">
         <span class="step-counter">Étape ${safeIdx + 1} sur ${totalSteps}</span>
-        <button type="button" class="btn btn-sm btn-ghost" onclick="openIngredientsModal()">${icon('basket', 17)}Ingrédients (${recipe.ingredients.length})</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="openIngredientsModal()">${icon('basket', 17)}Ingrédients, ${peopleOf(recipe)} pers.</button>
       </div>
       <h2 class="step-title">${escapeHtml(step.title)}</h2>
       ${step.bullets && step.bullets.length ? `
@@ -1087,6 +1247,7 @@ function renderCookingScreen(recipe) {
         </ul>
       ` : ''}
       ${(step.tm6 || step.ninja) ? `
+        ${renderPeopleNote(recipe)}
         <div class="devices-grid ${step.tm6 && step.ninja ? 'cols-2' : ''}">
           ${renderTm6Card(step.tm6, keyPrefix)}
           ${renderNinjaCard(step.ninja, keyPrefix)}
@@ -1267,7 +1428,7 @@ function shareWeeklyMenu() {
   const lines = ['MENU DE LA SEMAINE'];
   DAYS.forEach((d, idx) => {
     const r = getRecipeById(state.weeklyPlan[idx]);
-    lines.push(`• ${d} : ${r ? `${r.title} (${timeLabel(r)})` : 'Restes / Libre'}`);
+    lines.push(`• ${d} : ${r ? `${r.title} (${timeLabel(r)}, ${peopleLabel(peopleOf(r))})` : 'Restes / Libre'}`);
   });
   shareOrCopy(lines.join('\n'), 'Menu de la semaine', 'Menu copié');
 }
@@ -1334,6 +1495,19 @@ function setDayRecipe(dayIdx, recipeId) {
   planRecipe(dayIdx, recipeId);
 }
 
+// Même nombre de personnes pour tous les plats
+function renderPeopleSelect() {
+  return `
+    <label class="people-all">
+      <span>Tous les plats pour</span>
+      <select id="people-all" class="select" onchange="setDefaultPeople(this.value)">
+        <option value="">Quantités d’origine</option>
+        ${Array.from({ length: MAX_PEOPLE }, (_, i) => `<option value="${i + 1}" ${state.defaultPeople === i + 1 ? 'selected' : ''}>${peopleLabel(i + 1)}</option>`).join('')}
+      </select>
+    </label>
+  `;
+}
+
 function renderWeek() {
   const el = document.getElementById('tab-week');
   const todayIdx = getTodayIndex();
@@ -1348,6 +1522,8 @@ function renderWeek() {
         <button type="button" class="icon-btn" onclick="shareWeeklyMenu()" aria-label="Partager le menu" title="Partager le menu">${icon('share')}</button>
       </div>
     </div>
+
+    ${renderPeopleSelect()}
 
     ${state.fridgeOpen ? `
       <div class="card fridge-panel">
@@ -1375,7 +1551,7 @@ function renderWeek() {
             </button>
             <div class="week-foot">
               <div class="week-title">${r ? escapeHtml(r.title) : 'Restes / Libre'}</div>
-              ${r ? `<div class="muted tabular">${timeLabel(r)}</div>` : ''}
+              ${r ? `<div class="muted tabular">${timeLabel(r)} · ${peopleOf(r)} pers.</div>` : ''}
               <button type="button" class="btn btn-sm" onclick="openMealPicker(${idx})">${r ? 'Changer' : 'Choisir'}</button>
             </div>
           </article>
@@ -1538,9 +1714,19 @@ function renderRecipes() {
 }
 
 /* ================= FICHE RECETTE ================= */
+let detailId = null;
+
 function openRecipeDetail(id) {
-  const r = getRecipeById(id);
+  if (!getRecipeById(id)) return;
+  detailId = id;
+  renderRecipeDetailBody();
+  openModal('modal-recipe-detail');
+}
+
+function renderRecipeDetailBody() {
+  const r = getRecipeById(detailId);
   if (!r) return;
+  const k = peopleScale(r);
   document.getElementById('detail-title').textContent = r.title;
 
   const isUser = isUserRecipe(r.id);
@@ -1552,7 +1738,8 @@ function openRecipeDetail(id) {
     <div class="detail-intro">
       <p class="hero-day">${escapeHtml(mainTheme(r))}</p>
       <h2 class="hero-title">${escapeHtml(r.title)}</h2>
-      <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(r)}</span>${deviceTags(r)}<span>${escapeHtml(r.servings || '')}</span></p>
+      <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(r)}</span>${deviceTags(r)}</p>
+      ${renderPeopleStepper(r, 'detail')}
       <button type="button" class="btn btn-go btn-full" onclick="cookRecipeNow('${escapeAttr(r.id)}')">${icon('play', 22)}Cuisiner maintenant</button>
       <div class="plan-days">
         <span class="muted">Mettre au menu :</span>
@@ -1562,15 +1749,16 @@ function openRecipeDetail(id) {
       </div>
     </div>
 
-    ${r.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(r.defrostTip)}</span></div>` : ''}
+    ${r.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(scaleText(r.defrostTip, k))}</span></div>` : ''}
 
     <section>
-      <h3 class="block-title">Ingrédients</h3>
+      <h3 class="block-title">Ingrédients pour ${peopleLabel(peopleOf(r))}</h3>
+      ${renderPeopleNote(r)}
       <div class="ing-columns">
         ${r.ingredients.map((ing) => `
           <div class="ing-row">
             <span class="ing-name">${escapeHtml(ing.name)}</span>
-            <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit, 1))}</span>
+            <span class="ing-qty">${escapeHtml(scaledQtyText(ing.qty, ing.unit, k, ing.name))}</span>
           </div>
         `).join('')}
       </div>
@@ -1579,7 +1767,7 @@ function openRecipeDetail(id) {
     <section>
       <h3 class="block-title">Les étapes</h3>
       <ol class="overview">
-        ${r.steps.map((s) => `
+        ${scaledSteps(r).map((s) => `
           <li class="overview-step">
             <h4>${escapeHtml(s.title)}</h4>
             ${(s.bullets || []).map((b) => `<p>${escapeHtml(b)}</p>`).join('')}
@@ -1605,7 +1793,6 @@ function openRecipeDetail(id) {
 
     ${credit ? `<p class="photo-credit">Photo d’illustration : <a href="${escapeHtml(credit.link)}" target="_blank" rel="noopener">« ${escapeHtml(credit.title || 'Sans titre')} »</a> par ${escapeHtml(credit.author)}, recadrée, <a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>.</p>` : ''}
   `;
-  openModal('modal-recipe-detail');
 }
 
 // Cuisiner un plat ne change pas le menu de la semaine
@@ -1671,7 +1858,7 @@ function openRecipeEditor(id) {
       image: '',
       defrostTip: '',
       themes: [],
-      ingredients: [{ name: '', qty: '', unit: 'g', store: 'NaturéO' }],
+      ingredients: [{ name: '', qty: '', unit: 'g' }],
       steps: [{ title: 'Préparation', bullets: [''], tm6: null, ninja: null }]
     };
   }
@@ -1686,6 +1873,7 @@ function syncEditorHeaderFields() {
   if (!editorDraft) return;
   const title = document.getElementById('ed-title');
   const active = document.getElementById('ed-active');
+  const people = document.getElementById('ed-people');
   const defrost = document.getElementById('ed-defrost');
   const theme = document.getElementById('ed-theme');
   const hasTm6 = document.getElementById('ed-dev-tm6');
@@ -1696,6 +1884,7 @@ function syncEditorHeaderFields() {
     editorDraft.activeTimeMin = Math.max(1, parseInt(active.value, 10) || 20);
     editorDraft.totalTimeMin = Math.max(editorDraft.activeTimeMin, editorDraft.totalTimeMin || editorDraft.activeTimeMin);
   }
+  if (people) editorDraft.people = clampPeople(people.value);
   if (defrost) editorDraft.defrostTip = defrost.value;
   if (theme) {
     // Garder les thèmes secondaires, seul le thème principal est modifiable
@@ -1744,7 +1933,7 @@ function edRemovePhoto() {
 
 function edAddIng() {
   syncEditorHeaderFields();
-  editorDraft.ingredients.push({ name: '', qty: '', unit: 'g', store: 'NaturéO' });
+  editorDraft.ingredients.push({ name: '', qty: '', unit: 'g' });
   renderRecipeEditorBody();
 }
 
@@ -1752,7 +1941,7 @@ function edRemoveIng(idx) {
   syncEditorHeaderFields();
   editorDraft.ingredients.splice(idx, 1);
   if (!editorDraft.ingredients.length) {
-    editorDraft.ingredients.push({ name: '', qty: '', unit: 'g', store: 'NaturéO' });
+    editorDraft.ingredients.push({ name: '', qty: '', unit: 'g' });
   }
   renderRecipeEditorBody();
 }
@@ -1812,6 +2001,10 @@ function renderRecipeEditorBody() {
 
     <div class="form-grid-2">
       <div>
+        <label class="field-label" for="ed-people">Quantités pour (personnes)</label>
+        <input id="ed-people" class="input tabular" type="number" min="1" max="${MAX_PEOPLE}" value="${basePeople(d)}" />
+      </div>
+      <div>
         <label class="field-label">Temps actif (min)</label>
         <input id="ed-active" class="input tabular" type="number" min="5" max="180" value="${escapeHtml(d.activeTimeMin || 20)}" />
       </div>
@@ -1868,9 +2061,6 @@ function renderRecipeEditorBody() {
             oninput="editorDraft.ingredients[${i}].qty=this.value" />
           <select class="select" onchange="editorDraft.ingredients[${i}].unit=this.value">
             ${(UNITS.includes(ing.unit || 'g') ? UNITS : [...UNITS, ing.unit]).map((u) => `<option value="${escapeHtml(u)}" ${(ing.unit || 'g') === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
-          </select>
-          <select class="select editor-ing-store" onchange="editorDraft.ingredients[${i}].store=this.value">
-            ${STORES.map((s) => `<option value="${s}" ${(ing.store || 'NaturéO') === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
           <button type="button" class="icon-btn danger" onclick="edRemoveIng(${i})" aria-label="Retirer">✕</button>
         </div>
@@ -1959,8 +2149,7 @@ function saveRecipeFromEditor() {
     .map((i) => ({
       name: i.name.trim(),
       qty: Number(i.qty) || '', // sans quantité : « sel », « poivre »…
-      unit: i.unit || 'u',
-      store: STORES.includes(i.store) ? i.store : 'NaturéO'
+      unit: i.unit || 'u'
     }));
 
   const cleanSteps = editorDraft.steps
@@ -1976,12 +2165,13 @@ function saveRecipeFromEditor() {
     title,
     activeTimeMin: editorDraft.activeTimeMin || 20,
     totalTimeMin: editorDraft.totalTimeMin || editorDraft.activeTimeMin || 20,
-    servings: editorDraft.servings || '3 personnes',
+    people: basePeople(editorDraft),
+    servings: yieldLabel({ ...editorDraft, id: '' }) ? editorDraft.servings : peopleLabel(basePeople(editorDraft)),
     devices: editorDraft.devices.length ? editorDraft.devices : ['TM6'],
     image: (editorDraft.image || '').trim(),
     defrostTip: (editorDraft.defrostTip || '').trim(),
     themes: editorDraft.themes || [],
-    ingredients: cleanIngredients.length ? cleanIngredients : [{ name: 'Ingrédient principal', qty: 1, unit: 'u', store: 'NaturéO' }],
+    ingredients: cleanIngredients.length ? cleanIngredients : [{ name: 'Ingrédient principal', qty: 1, unit: 'u' }],
     steps: cleanSteps.length ? cleanSteps : [{ title: 'Préparation', bullets: ['Préparer et cuire.'] }]
   };
 
@@ -2041,10 +2231,11 @@ function getConsolidatedGroceries() {
   state.weeklyPlan.forEach((rid, dayIdx) => {
     const r = getRecipeById(rid);
     if (!r) return;
+    const k = peopleScale(r);
     r.ingredients.forEach((ing) => {
       const unitRaw = (ing.unit || '').trim().toLowerCase();
       // Normalize g/kg and ml/L for merging
-      let qty = Number(ing.qty) || 0; // 0 = sans quantité précisée
+      let qty = (Number(ing.qty) || 0) * k; // 0 = sans quantité précisée
       let unit = ing.unit || '';
       let unitKey = unitRaw;
       if (unitRaw === 'kg') { qty *= 1000; unit = 'g'; unitKey = 'g'; }
@@ -2059,7 +2250,6 @@ function getConsolidatedGroceries() {
           name: ing.name,
           qty,
           unit,
-          store: STORES.includes(ing.store) ? ing.store : 'Dépannage',
           days: [DAYS_SHORT[dayIdx]],
           recipeIds: [r.id],
           isExtra: false
@@ -2081,14 +2271,23 @@ function getConsolidatedGroceries() {
       name: ex.note ? `${ex.name} (${ex.note})` : ex.name,
       qty: Number(ex.qty) || 0,
       unit: ex.unit || 'u',
-      store: STORES.includes(ex.store) ? ex.store : 'Dépannage',
       days: ['Ajouté'],
       recipeIds: [],
       isExtra: true
     });
   });
 
-  return Array.from(map.values());
+  return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+// À l'achat, on arrondit au-dessus : un demi-oignon s'achète entier
+function groceryQtyText(item) {
+  if (!item.qty) return '';
+  if (item.isExtra) return scaledQtyText(item.qty, item.unit);
+  const q = Math.round(item.qty * 1000) / 1000;
+  if (['g', 'ml'].includes(item.unit)) return scaledQtyText(Number.isInteger(q) ? q : Math.ceil(q / 5) * 5, item.unit);
+  if (item.unit.startsWith('c.')) return scaledQtyText(Number.isInteger(q) ? q : roundToFraction(q), item.unit);
+  return scaledQtyText(Math.ceil(q), item.unit);
 }
 
 function toggleCourseCheck(key, inputEl) {
@@ -2147,43 +2346,29 @@ function removeExtraCourse(extraId) {
 function addExtraCourse() {
   const inp = document.getElementById('extra-course-name');
   const qtyInp = document.getElementById('extra-course-qty');
-  const store = document.getElementById('extra-course-store')?.value || 'Dépannage';
   const name = (inp?.value || '').trim();
   if (!name) return;
   state.extraCourses.push({
     id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     name,
-    ...parseQtyInput(qtyInp?.value),
-    store
+    ...parseQtyInput(qtyInp?.value)
   });
   saveState();
   renderCourses();
-  // Garder le magasin choisi et le clavier ouvert pour enchaîner les ajouts
-  document.getElementById('extra-course-store').value = store;
+  // Garder le clavier ouvert pour enchaîner les ajouts
   document.getElementById('extra-course-name').focus();
   updateCoursesBadges();
   showToast(`${name} ajouté`);
 }
 
-function shareGroceryList(onlyStore = null) {
+function shareGroceryList() {
   const items = getConsolidatedGroceries().filter((i) => !isCourseChecked(i));
-  const stores = onlyStore ? [onlyStore] : STORES;
-  const lines = [onlyStore ? onlyStore.toUpperCase() : 'LISTE DE COURSES'];
-  let count = 0;
-
-  stores.forEach((st) => {
-    const stItems = items.filter((i) => i.store === st);
-    if (!stItems.length) return;
-    if (!onlyStore) lines.push('', `${st}`);
-    stItems.forEach((i) => {
-      count++;
-      const q = scaledQtyText(i.qty || '', i.unit, 1);
-      lines.push(`- ${i.name}${q ? ` (${q})` : ''}`);
-    });
+  if (!items.length) return showToast('Tout est déjà coché');
+  const lines = items.map((i) => {
+    const q = groceryQtyText(i);
+    return `- ${i.name}${q ? ` (${q})` : ''}`;
   });
-
-  if (!count) return showToast('Tout est déjà coché');
-  shareOrCopy(lines.join('\n'), 'Liste de courses', onlyStore ? `Liste ${onlyStore} copiée` : 'Liste copiée');
+  shareOrCopy(['LISTE DE COURSES', '', ...lines].join('\n'), 'Liste de courses', 'Liste copiée');
 }
 
 function renderCourses() {
@@ -2193,28 +2378,9 @@ function renderCourses() {
   const done = items.filter((i) => isCourseChecked(i)).length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
-  const storePills = ['all', ...STORES].map((st) => {
-    const count = st === 'all' ? items.length : items.filter((i) => i.store === st).length;
-    return `
-      <button type="button" class="pill ${state.coursesFilterStore === st ? 'active' : ''}"
-        onclick="state.coursesFilterStore='${st}';renderCourses();">
-        ${st === 'all' ? 'Tous' : st} (${count})
-      </button>
-    `;
-  }).join('');
-
-  const storesToShow = state.coursesFilterStore === 'all' ? STORES : [state.coursesFilterStore];
-  const cardsHtml = storesToShow.map((st) => {
-    const stItems = items.filter((i) => i.store === st);
-    if (!stItems.length) return '';
-    return `
-      <div class="card store-card">
-        <div class="store-head">
-          <h3 class="store-name">${st}</h3>
-          <button type="button" class="btn-link" style="font-size:0.8rem;" onclick="shareGroceryList('${st}')">Copier</button>
-        </div>
-        <div>
-          ${stItems.map((item) => {
+  const listHtml = items.length ? `
+      <div class="card grocery-list">
+          ${items.map((item) => {
             const checked = isCourseChecked(item);
             return `
               <div class="ing-row">
@@ -2227,16 +2393,14 @@ function renderCourses() {
                 </label>
                 <div class="row" style="gap:6px;">
                   <span class="for-dishes" aria-hidden="true">${item.recipeIds.slice(0, 3).map((id) => `<span>${renderPhoto(getRecipeById(id))}</span>`).join('')}</span>
-                  <span class="ing-qty">${escapeHtml(scaledQtyText(item.qty || '', item.unit, 1))}</span>
+                  <span class="ing-qty">${escapeHtml(groceryQtyText(item))}</span>
                   ${item.isExtra && item.extraId ? `<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:0.82rem;" onclick="removeExtraCourse('${escapeAttr(item.extraId)}')" aria-label="Supprimer">✕</button>` : ''}
                 </div>
               </div>
             `;
           }).join('')}
-        </div>
       </div>
-    `;
-  }).join('');
+  ` : '<p class="muted">Rien à acheter : ajoutez un plat à la semaine.</p>';
 
   el.innerHTML = `
     <div class="page-head">
@@ -2260,24 +2424,18 @@ function renderCourses() {
         <input id="extra-course-qty" class="input" type="text" placeholder="1"
           onkeydown="if(event.key==='Enter') addExtraCourse();" />
       </div>
-      <div>
-        <label class="field-label">Magasin</label>
-        <select id="extra-course-store" class="select">
-          ${STORES.map((s) => `<option value="${s}">${s}</option>`).join('')}
-        </select>
-      </div>
       <button type="button" class="btn btn-primary" onclick="addExtraCourse()">Ajouter</button>
     </div>
 
     <div class="row-between">
-      <div class="scroll-pills">${storePills}</div>
+      ${renderPeopleSelect()}
       <div class="row-wrap">
         ${done > 0 ? `<button type="button" class="btn btn-sm" onclick="uncheckAllCourses()">Tout décocher</button>` : ''}
         ${state.extraCourses.length > 0 ? `<button type="button" class="btn btn-sm btn-danger" onclick="clearExtraCourses()">Vider ajouts</button>` : ''}
       </div>
     </div>
 
-    <div class="stores-grid">${cardsHtml || '<p class="muted">Aucun article pour ce filtre.</p>'}</div>
+    ${listHtml}
   `;
 }
 
