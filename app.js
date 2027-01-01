@@ -18,19 +18,19 @@ const REST_ID = '__rest__';
 
 const FALLBACK_RECIPES = [
   {
-    id: 'r1',
-    image: 'photos/r1.webp',
-    title: 'Poulet rôti & velouté de potimarron',
-    activeTimeMin: 20,
+    id: 'r2',
+    image: 'photos/r2.webp',
+    title: 'Saumon doré & purée de brocoli coco',
+    activeTimeMin: 18,
     totalTimeMin: 25,
     servings: '3 personnes',
     devices: ['TM6', 'OL750EU'],
     source: 'Maison',
     isFavorite: true,
-    defrostTip: 'Si les blancs de poulet sont congelés, passez-les au frigo ce matin.',
+    defrostTip: 'Si le saumon est congelé, passez-le au frigo ce matin.',
     ingredients: [
-      { name: 'Potimarron bio', qty: 600, unit: 'g' },
-      { name: 'Blancs de poulet', qty: 450, unit: 'g' }
+      { name: 'Brocoli frais', qty: 400, unit: 'g' },
+      { name: 'Pavés de saumon', qty: 3, unit: 'pièces' }
     ],
     steps: [
       {
@@ -62,7 +62,7 @@ const defaultState = {
   defaultPeople: null, // « toute la semaine pour N » ; null = quantités d’origine
   peopleFor: {}, // nombre de personnes choisi pour un plat, par recette
   fridgeOpen: false,
-  weeklyPlan: ['r1', 'r2', 'r3', 'r4', 'r5', REST_ID, REST_ID],
+  weeklyPlan: ['r2', 'r6', 'r12', 'r38', 'r10', REST_ID, REST_ID],
   userRecipes: [],
   recipeOverrides: {}, // edits to base recipes keyed by id
   favoriteOverrides: {},
@@ -111,7 +111,7 @@ function loadState() {
     // Ensure weeklyPlan always has 7 entries
     if (!Array.isArray(merged.weeklyPlan) || merged.weeklyPlan.length < 7) {
       const wp = Array.isArray(merged.weeklyPlan) ? merged.weeklyPlan.slice(0, 7) : [];
-      while (wp.length < 7) wp.push(wp.length < 5 ? (defaultState.weeklyPlan[wp.length] || 'r1') : REST_ID);
+      while (wp.length < 7) wp.push(wp.length < 5 ? (defaultState.weeklyPlan[wp.length] || 'r2') : REST_ID);
       merged.weeklyPlan = wp;
     }
     return merged;
