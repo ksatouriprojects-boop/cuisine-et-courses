@@ -1,4 +1,6 @@
-Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+mochiy.woff2 : Copyright 2020 The Mochiypop Project Authors (https://github.com/fontdasu/Mochiypop)
+mplus-*.woff2 : Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+manga-jp.woff2 (sous-ensemble) : Copyright 2020 The Reggae Project Authors (https://github.com/fontworks-fonts/Reggae)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

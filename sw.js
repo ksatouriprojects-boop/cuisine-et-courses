@@ -1,5 +1,5 @@
 /* Service Worker — Cuisine (PWA hors-ligne + cache images) */
-const CACHE_NAME = 'cuisine-courses-v10';
+const CACHE_NAME = 'cuisine-courses-v11';
 const IMAGE_CACHE = 'cuisine-images-v3';
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
@@ -9,9 +9,14 @@ const APP_SHELL = [
   './app.js',
   './recipes.json',
   './manifest.json',
-  './fonts/bricolage.woff2',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './fonts/mochiy.woff2',
+  './fonts/mplus-500.woff2',
+  './fonts/mplus-700.woff2',
+  './fonts/mplus-800.woff2',
+  './fonts/manga-jp.woff2',
+  './icons/onigiri.svg',
+  './icons/onigiri-192.png',
+  './icons/onigiri-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -112,8 +117,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: './icons/icon-192.png',
-      badge: './icons/icon-192.png',
+      icon: './icons/onigiri-192.png',
+      badge: './icons/onigiri-192.png',
       vibrate: [150, 80, 150],
       tag: 'morning-brief',
       renotify: true,

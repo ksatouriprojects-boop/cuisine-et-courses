@@ -3,31 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2B1233" />
+  <meta name="theme-color" content="#1F0912" />
   <meta name="description" content="Assistant cuisine pratique pour Thermomix TM6 (manuel) et Ninja Foodi MAX SmartLid OL750EU." />
   <title>Cuisine — TM6 &amp; OL750EU</title>
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/onigiri.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/onigiri-192.png" />
+  <link rel="apple-touch-icon" href="./icons/onigiri-192.png" />
 
-  <link rel="preload" href="./fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/mochiy.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
 
   <!-- NOTIFICATION TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-face" class="toast-face" aria-hidden="true"></span>
     <span id="toast-text"></span>
     <button id="toast-action" type="button" class="hidden"></button>
   </div>
+
+  <!-- PLEINE PAGE DE MANGA, UN INSTANT (début et fin de cuisson) -->
+  <div id="splash" class="splash hidden" aria-hidden="true"></div>
 
   <!-- EN-TÊTE -->
   <header class="app-header">
     <div class="header-inner">
       <a href="#tonight" class="brand" onclick="event.preventDefault();switchTab('tonight')">
-        <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#FFC53D"/><circle cx="15" cy="15" r="9.5" fill="#2B1233"/><circle cx="15" cy="15" r="4" fill="#FFC53D"/></svg>
+        <img class="brand-mark" src="./icons/onigiri.svg" width="38" height="38" alt="" />
         <span class="brand-name">Cuisine</span>
       </a>
 
