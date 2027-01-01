@@ -1731,7 +1731,6 @@ function renderRecipeDetailBody() {
 
   const isUser = isUserRecipe(r.id);
   const hasOverride = !!state.recipeOverrides[r.id];
-  const credit = r.photo && String(r.image).startsWith('photos/') ? r.photo : null;
 
   document.getElementById('recipe-detail-body').innerHTML = `
     <div class="detail-photo">${renderPhoto(r, { large: true })}</div>
@@ -1791,7 +1790,6 @@ function renderRecipeDetailBody() {
       }
     </div>
 
-    ${credit ? `<p class="photo-credit">Photo d’illustration : <a href="${escapeHtml(credit.link)}" target="_blank" rel="noopener">« ${escapeHtml(credit.title || 'Sans titre')} »</a> par ${escapeHtml(credit.author)}, recadrée, <a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>.</p>` : ''}
   `;
 }
 
@@ -2485,8 +2483,8 @@ function openSettingsModal() {
 
       <div class="setting-row">
         <div>
-          <strong style="display:block;">Photos des plats</strong>
-          <span class="muted">Photos d’illustration sous licence CC BY 2.0. L’auteur est indiqué en bas de chaque fiche.</span>
+          <strong style="display:block;">Images des plats</strong>
+          <span class="muted">Plats dessinés en style manga pour cette appli.</span>
         </div>
       </div>
 
