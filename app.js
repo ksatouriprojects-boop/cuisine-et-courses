@@ -10,10 +10,6 @@ const MAX_PEOPLE = 6;
 const THEMES = ['Quotidien', 'Équilibré', 'Soupes', 'Végétarien', 'Cuisine française', 'Tunisie', 'Thaïlande', 'Corée', 'Cuisines du monde', 'Desserts & goûters'];
 const NO_THEME = 'Mes recettes';
 const UNITS = ['g', 'kg', 'ml', 'cl', 'L', 'pièce', 'pièces', 'c.à.s', 'c.à.c', 'gousse', 'boîte', 'bouquet', 'tranches', 'feuilles', 'pincée', 'u'];
-const FRIDGE_CHIPS = [
-  'Potimarron', 'Poulet', 'Saumon', 'Brocoli', 'Lentilles corail',
-  'Courgette', 'Cabillaud', 'Patate douce', 'Bœuf', 'Dinde', 'Épinards', 'Riz'
-];
 const REST_ID = '__rest__';
 
 const FALLBACK_RECIPES = [
@@ -66,7 +62,7 @@ const defaultState = {
   userRecipes: [],
   recipeOverrides: {}, // edits to base recipes keyed by id
   favoriteOverrides: {},
-  fridgeSelected: ['Potimarron', 'Poulet', 'Saumon', 'Brocoli'],
+  fridgeSelected: [], // ce qu’il y a dans le frigo, écrit à la main
   recipeSearch: '',
   recipeFilter: 'all',
   recipeTheme: 'all',
@@ -108,6 +104,8 @@ function loadState() {
       settings: { ...defaultState.settings, ...(parsed.settings || {}) },
       timers: parsed.timers && typeof parsed.timers === 'object' ? parsed.timers : {}
     };
+    // Ancienne sélection d'exemple du frigo, jamais choisie par personne
+    if (!Array.isArray(merged.fridgeSelected) || merged.fridgeSelected.join() === 'Potimarron,Poulet,Saumon,Brocoli') merged.fridgeSelected = [];
     // Ensure weeklyPlan always has 7 entries
     if (!Array.isArray(merged.weeklyPlan) || merged.weeklyPlan.length < 7) {
       const wp = Array.isArray(merged.weeklyPlan) ? merged.weeklyPlan.slice(0, 7) : [];
@@ -434,6 +432,7 @@ function showToast(msg, action = null) {
   const btn = document.getElementById('toast-action');
   if (!el || !txt) return;
   txt.textContent = msg;
+  document.getElementById('toast-face').innerHTML = mascot(action ? 'wow' : 'happy', 44);
   btn.classList.toggle('hidden', !action);
   btn.textContent = action ? action.label : '';
   btn.onclick = action ? () => { el.classList.remove('show'); action.run(); } : null;
@@ -797,6 +796,49 @@ function icon(name, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
 
+// Onigiri, la mascotte : une boulette de riz au bandeau rouge, qui change d'humeur
+const MOODS = {
+  happy: '<path d="M30 54q6-8 12 0M58 54q6-8 12 0" class="l"/><path d="M42 61h16q-1 10-8 10t-8-10z" fill="#D9202E" class="l"/>',
+  hungry: '<circle cx="36" cy="53" r="5.5" class="k"/><circle cx="64" cy="53" r="5.5" class="k"/><circle cx="34.2" cy="51" r="2" fill="#fff"/><circle cx="62.2" cy="51" r="2" fill="#fff"/><path d="M43 62q7 7 14 0" class="l"/><path d="M57 63q5 2 3 7-4 2-6-3z" fill="#F0606B" class="t"/>',
+  wow: '<path d="M36 44l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4zM64 44l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#FFD21F" class="t"/><ellipse cx="50" cy="66" rx="6" ry="6.5" fill="#D9202E" class="l"/>',
+  sleep: '<path d="M30 53q6 6 12 0M58 53q6 6 12 0" class="l"/><ellipse cx="50" cy="65" rx="4" ry="3.2" fill="#D9202E" class="t"/>',
+  cold: '<path d="M30 48l9 5-9 5M70 48l-9 5 9 5" class="l"/><path d="M41 66l4.500-3 4.500 3 4.500-3 4.500 3" class="l"/><path d="M84 44q7 10 0 14-7-4 0-14z" fill="#8FD3F4" class="t"/>'
+};
+
+function mascot(mood = 'happy', size = 92) {
+  const cold = mood === 'cold';
+  return `<svg class="mascot" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M50 7C59 7 65 14 71 25L93 66C100 80 93 92 78 92H22C7 92 0 80 7 66L29 25C35 14 41 7 50 7Z" fill="${cold ? '#E6F6FF' : '#FFFFFF'}" class="o"/>
+    <path d="M63 13q5 5 8 12l22 41c7 14 0 26-15 26H66q22-6 14-26z" fill="${cold ? '#B9E3F7' : '#F4DDE1'}"/>
+    <path d="M35 71h30v21H35z" fill="#1F3B2E" class="l"/>
+    <path d="M78 30l13-7-3 10 9 3-15 5z" fill="#B3141F" class="l"/>
+    <path d="M25 30q25 11 50 0l5 9q-30 14-60 0z" fill="#E8232F" class="l"/><circle cx="50" cy="40" r="4.5" fill="#fff"/>
+    <ellipse cx="25" cy="63" rx="5.5" ry="3.5" fill="#FF9AA5"/><ellipse cx="75" cy="63" rx="5.5" ry="3.5" fill="#FF9AA5"/>
+    ${MOODS[mood]}
+  </svg>`;
+}
+
+// La mascotte dit quelque chose dans une bulle
+function says(mood, text, cls = '') {
+  return `<div class="says ${cls}">${mascot(mood)}<p class="bubble">${escapeHtml(text)}</p></div>`;
+}
+
+// Une pleine page de manga, un instant : ne bloque jamais les touches
+function splash(japanese, french) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = document.getElementById('splash');
+  el.innerHTML = `<div class="splash-rays"></div><div class="splash-word"><span class="jp" lang="ja">${japanese}</span><span>${french}</span></div>`;
+  el.classList.add('hidden');
+  void el.offsetWidth; // relance l'animation
+  el.classList.remove('hidden');
+  clearTimeout(splash.timer);
+  splash.timer = setTimeout(() => el.classList.add('hidden'), 950);
+}
+
+function jp(word) {
+  return `<span class="jp" lang="ja" aria-hidden="true">${word}</span>`;
+}
+
 function switchTab(tabId) {
   leaveCookingScreen();
   state.activeTab = tabId;
@@ -827,6 +869,7 @@ function renderNavigation() {
   const activePanel = document.getElementById(`tab-${state.activeTab}`);
   if (activePanel) activePanel.classList.remove('hidden');
 
+  document.body.dataset.tab = state.activeTab; // chaque onglet a son papier
   document.body.classList.toggle('is-cooking', isCooking());
   updateCoursesBadges();
 }
@@ -907,6 +950,7 @@ function startCooking(id = state.weeklyPlan[state.selectedDayIndex]) {
   window.scrollTo({ top: 0, behavior: 'auto' });
   holdBackButton();
   if (state.settings.autoWakeLock) autoAcquireWakeLock();
+  if (!state.currentStep) splash('いただきます！', 'C’est parti !');
 }
 
 // Quitte l'écran de cuisson sans perdre l'étape en cours
@@ -953,6 +997,7 @@ function finishMeal() {
   state.currentStep = 0;
   quitCooking();
   playChime();
+  splash('ごちそうさま！', 'À table !');
   showToast('Plat terminé, bon appétit !');
 }
 
@@ -1150,7 +1195,7 @@ function renderDayStrip() {
         return `
           <button type="button" class="day-tile ${i === state.selectedDayIndex ? 'active' : ''} ${i === todayIdx ? 'is-today' : ''}"
             onclick="selectTonightDay(${i})" aria-label="${DAYS[i]} : ${escapeHtml(r ? r.title : 'restes ou libre')}" aria-pressed="${i === state.selectedDayIndex}">
-            <span class="day-plate">${r ? renderPhoto(r) : '<span class="plate-empty"></span>'}</span>
+            <span class="day-plate">${r ? renderPhoto(r) : mascot('sleep', 60)}</span>
             <span class="day-name">${d}</span>
           </button>
         `;
@@ -1180,7 +1225,7 @@ function renderTonight() {
           ${renderPhoto(recipe, { large: true })}
         </button>
         <div class="hero-text">
-          <p class="hero-day">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}</p>
+          <p class="caption">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}${jp('今夜のごはん')}</p>
           <h2 class="hero-title">${escapeHtml(recipe.title)}</h2>
           <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(recipe)}</span>${deviceTags(recipe)}</p>
           ${renderPeopleStepper(recipe, 'home')}
@@ -1191,11 +1236,11 @@ function renderTonight() {
           </div>
         </div>
       </div>
-      ${recipe.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(scaleText(recipe.defrostTip, peopleScale(recipe)))}</span></div>` : ''}
+      ${recipe.defrostTip ? says('cold', scaleText(recipe.defrostTip, peopleScale(recipe)), 'says-cold') : ''}
     ` : `
       <div class="rest-card">
-        <span class="plate-empty plate-big"></span>
-        <p class="hero-day">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}</p>
+        <p class="caption">${isToday ? `${dayName}, ce soir` : `${dayName} soir`}</p>
+        ${mascot('sleep', 170)}
         <h2 class="hero-title">Rien de prévu</h2>
         <p class="muted">Restes au frigo, ou une envie à trouver en images.</p>
         <button type="button" class="btn btn-go" onclick="openDeck(${dayIdx})">${icon('cards', 22)}Trouver une idée</button>
@@ -1237,7 +1282,7 @@ function renderCookingScreen(recipe) {
 
     <div class="step-body">
       <div class="step-meta-row">
-        <span class="step-counter">Étape ${safeIdx + 1} sur ${totalSteps}</span>
+        <span class="step-counter"><b data-n="${safeIdx + 1}" aria-hidden="true"></b><span>Étape ${safeIdx + 1} sur ${totalSteps}</span></span>
         <button type="button" class="btn btn-sm btn-ghost" onclick="openIngredientsModal()">${icon('basket', 17)}Ingrédients, ${peopleOf(recipe)} pers.</button>
       </div>
       <h2 class="step-title">${escapeHtml(step.title)}</h2>
@@ -1303,6 +1348,7 @@ function renderDeckCard(r, isTop) {
   return `
     <article class="deck-card ${isTop ? 'is-top' : ''}" ${isTop ? '' : 'aria-hidden="true"'}>
       ${renderPhoto(r, { large: true, eager: true })}
+      <span class="stamp stamp-yes" aria-hidden="true">${jp('うまい！')}Miam</span><span class="stamp stamp-no" aria-hidden="true">${jp('また今度')}Pas ce soir</span>
       <div class="deck-caption">
         <h3>${escapeHtml(r.title)}</h3>
         <p><span class="tabular">${timeLabel(r)}</span> · ${escapeHtml(mainTheme(r))}</p>
@@ -1326,6 +1372,7 @@ function renderDeck() {
     <div class="deck-stack">
       ${current ? `${next ? renderDeckCard(next, false) : ''}${renderDeckCard(current, true)}` : `
         <div class="deck-empty">
+          ${mascot(deck.ids.length ? 'wow' : 'sleep', 130)}
           <p>${deck.ids.length ? 'Vous avez tout vu.' : 'Aucun plat ici pour l’instant.'}</p>
           <button type="button" class="btn" onclick="setDeckFilter('${deck.ids.length ? deck.filter : 'all'}')">${deck.ids.length ? 'Recommencer' : 'Voir tous les plats'}</button>
         </div>
@@ -1371,6 +1418,8 @@ function enableSwipe(card) {
     if (startX === null) return;
     dx = e.clientX - startX;
     card.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+    card.style.setProperty('--yes', Math.min(1, Math.max(0, dx / 90)));
+    card.style.setProperty('--no', Math.min(1, Math.max(0, -dx / 90)));
   });
   const release = () => {
     if (startX === null) return;
@@ -1381,6 +1430,8 @@ function enableSwipe(card) {
       deckAnswer(dx > 0);
     } else {
       card.style.transform = '';
+      card.style.setProperty('--yes', 0);
+      card.style.setProperty('--no', 0);
     }
   };
   card.addEventListener('pointerup', release);
@@ -1388,32 +1439,225 @@ function enableSwipe(card) {
 }
 
 /* ================= TAB 2 : SEMAINE ================= */
-function toggleFridgeChip(chip) {
-  const idx = state.fridgeSelected.indexOf(chip);
-  if (idx >= 0) state.fridgeSelected.splice(idx, 1);
-  else state.fridgeSelected.push(chip);
+// Le frigo s'écrit : les premières lettres suffisent, l'appli propose la suite.
+// Chaque ingrédient de recette reçoit un nom court (« Blancs de poulet » → « Poulet »).
+const FOOD_FAMILIES = [
+  [/(poulet)/, 'Poulet'], [/boeuf|rumsteck|bavette|paleron/, 'Bœuf'], [/boeuf hache/, 'Bœuf haché'], [/agneau/, 'Agneau'], [/\bveau\b/, 'Veau'],
+  [/canard/, 'Canard'], [/dinde/, 'Dinde'], [/merguez/, 'Merguez'], [/saumon/, 'Saumon'], [/cabillaud/, 'Cabillaud'], [/\bthon\b/, 'Thon'],
+  [/saumon|cabillaud|\bthon\b/, 'Poisson'], [/crevette/, 'Crevettes'], [/^riz\b/, 'Riz'], [/^pommes de terre/, 'Pommes de terre'],
+  [/^patates? douces?/, 'Patate douce'], [/potiron|butternut/, 'Potimarron'], [/^brocoli/, 'Brocoli'], [/epinard/, 'Épinards'],
+  [/penne|tagliatelle|spaghetti|coquillette|petites pates/, 'Pâtes'], [/^nouilles|vermicelle/, 'Nouilles'], [/semoule|couscous/, 'Semoule'],
+  [/^champignon/, 'Champignons'], [/^poivron/, 'Poivron'], [/^tomates/, 'Tomates'], [/^citron (jaune|vert)/, 'Citron'], [/^olives/, 'Olives'],
+  [/^lentilles/, 'Lentilles'], [/^haricots/, 'Haricots'], [/^pois chiches/, 'Pois chiches'], [/^petits pois/, 'Petits pois'], [/^chou\b/, 'Chou'],
+  [/parmesan|emmental|mozzarella/, 'Fromage râpé'], [/^creme/, 'Crème'], [/^oignon/, 'Oignons'], [/^basilic/, 'Basilic'], [/^farine/, 'Farine'], [/^chocolat/, 'Chocolat'], [/^pain\b/, 'Pain']
+];
+const FOOD_PREPARED = /^(bouillon|graisse|huile|vinaigre|sauce|fecule|farine de pois|nuoc)/; // pas l'aliment lui-même
+const FOOD_DETAILS = /\s*(\(.*?\)|sans sucre ajouté|sans précuisson|crues? décortiquées|en (fins? |fines |gros )?(morceaux|lamelles|lanières|dés|grains)|non salées?|à braiser|à chair ferme|à l’huile|à potage|à risotto|cuit de la veille|désossés|avec os|\d+ ?%|T\d+|\b(bio|frais|fraîche|doux|moulue?|surgelés|cuits|entier|entière|hachés|rassis|moyen|épaisse|râpée?|séchées?|sèches?|crue|rondes|liquide|branche|grillées)\b)/gi;
+// Assaisonnements et fonds de placard : utiles, mais ils ne décident pas du plat
+const FOOD_STAPLE = /^(ail|oignon|echalote|huile|beurre|sel|gros sel|sucre|farine|miel|curry|cumin|paprika|harissa|tabel|ras el|curcuma|cannelle|herbes|laurier|bouquet|persil|coriandre|gingembre|sauce|nuoc|vinaigre|bouillon|concentre|fecule|levure|graines|moutarde|origan|garam|clous|noix de muscade|citron|pates? de|piment|cebette|thym|gochujang|capres|chapelure|pate de|ketchup)/;
+const FOOD_IGNORED = /^(sel|gros sel|piques)\b/;
+let foodCache = { from: null, list: [] };
+
+function foodKey(str) {
+  return searchText(str).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map((w) => w.replace(/(?<=..)[sx]$/, '')).join(' ');
+}
+
+function isStaple(label) {
+  return FOOD_STAPLE.test(searchText(label));
+}
+
+function foodLabels(name) {
+  const raw = searchText(name);
+  const short = name.replace(FOOD_DETAILS, '').replace(/\s+/g, ' ').trim() || name;
+  const labels = FOOD_PREPARED.test(raw) ? [] : FOOD_FAMILIES.filter(([test]) => test.test(raw)).map(([, label]) => label);
+  // « Blancs de poulet » est déjà rangé sous « Poulet » : le morceau exact reste proposé aussi
+  return [...new Map([...labels, short].map((l) => [foodKey(l), l])).values()];
+}
+
+// Tous les aliments connus des recettes, avec le nombre de plats qui les utilisent
+function knownFoods() {
+  const recipes = allRecipes();
+  const from = recipes.map((r) => r.id + r.ingredients.length + r.title).join();
+  if (foodCache.from === from) return foodCache.list;
+  const foods = new Map();
+  recipes.forEach((r) => {
+    new Map(r.ingredients.flatMap((i) => foodLabels(i.name)).map((l) => [foodKey(l), l])).forEach((label, key) => {
+      if (FOOD_IGNORED.test(searchText(label))) return;
+      if (!foods.has(key)) foods.set(key, { key, label, count: 0, staple: isStaple(label) });
+      foods.get(key).count += 1;
+    });
+  });
+  foodCache = { from, list: [...foods.values()] };
+  return foodCache.list;
+}
+
+function suggestFoods(typed) {
+  const q = searchText(typed).replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!q) return [];
+  const taken = state.fridgeSelected.map(foodKey);
+  const rank = (f) => {
+    const label = searchText(f.label).replace(/[^a-z0-9]+/g, ' ');
+    return label === q ? 0 : label.startsWith(q) ? 1 : label.includes(` ${q}`) ? 2 : 9;
+  };
+  return knownFoods()
+    .filter((f) => !taken.includes(f.key) && rank(f) < 9)
+    .sort((a, b) => rank(a) - rank(b) || Number(a.staple) - Number(b.staple) || b.count - a.count || a.label.length - b.label.length)
+    .slice(0, 5);
+}
+
+// Ce que ce plat prend dans le frigo
+function fridgeUsed(recipe) {
+  const names = recipe.ingredients.map((i) => i.name);
+  const keys = new Set(names.flatMap(foodLabels).map(foodKey));
+  return state.fridgeSelected.filter((item) => {
+    const key = foodKey(item);
+    if (keys.has(key)) return true;
+    // Mot inconnu des recettes : on le cherche tel quel au début des mots
+    return !knownFoods().some((f) => f.key === key) && names.some((n) => ` ${foodKey(n)}`.includes(` ${key}`));
+  });
+}
+
+function fridgeDishCount() {
+  return allRecipes().filter((r) => !r.course && fridgeUsed(r).some((f) => !isStaple(f))).length;
+}
+
+function toggleFridge() {
+  state.fridgeOpen = !state.fridgeOpen;
   saveState();
   renderWeek();
+  if (state.fridgeOpen) document.getElementById('fridge-input').focus();
+}
+
+function addFridgeItem(text) {
+  const key = foodKey(text);
+  if (!key) return;
+  const known = knownFoods().find((f) => f.key === key);
+  const label = known ? known.label : text.trim().charAt(0).toUpperCase() + text.trim().slice(1);
+  if (!state.fridgeSelected.some((f) => foodKey(f) === key)) state.fridgeSelected.push(label);
+  saveState();
+  const input = document.getElementById('fridge-input');
+  input.value = '';
+  input.focus();
+  fridgePick = -1;
+  renderFridgeSuggestions();
+  renderFridgeItems();
+}
+
+function removeFridgeItem(idx) {
+  state.fridgeSelected.splice(idx, 1);
+  saveState();
+  renderFridgeItems();
+}
+
+let fridgePick = -1; // suggestion choisie aux flèches du clavier
+
+function onFridgeInput(input) {
+  fridgePick = -1;
+  // « poulet, riz, » ou une liste collée : chaque virgule valide un ingrédient
+  const parts = input.value.split(/[,;\n]/);
+  if (parts.length > 1) {
+    const rest = parts.pop().trimStart();
+    parts.forEach((p) => {
+      const exact = knownFoods().some((f) => f.key === foodKey(p));
+      addFridgeItem(exact ? p : (suggestFoods(p)[0] || { label: p }).label);
+    });
+    input.value = rest;
+  }
+  renderFridgeSuggestions();
+}
+
+function onFridgeKey(e) {
+  const list = suggestFoods(e.target.value);
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const typed = e.target.value;
+    const exact = knownFoods().some((f) => f.key === foodKey(typed));
+    const choice = list[fridgePick] || (exact ? null : list[0]);
+    addFridgeItem(choice ? choice.label : typed);
+  } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && list.length) {
+    e.preventDefault();
+    fridgePick = (fridgePick + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    renderFridgeSuggestions();
+  } else if (e.key === 'Backspace' && !e.target.value && state.fridgeSelected.length) {
+    removeFridgeItem(state.fridgeSelected.length - 1);
+  }
+}
+
+function renderFridgeSuggestions() {
+  const input = document.getElementById('fridge-input');
+  const box = document.getElementById('fridge-suggest');
+  const typed = input.value.trim();
+  const list = suggestFoods(typed);
+  input.setAttribute('aria-expanded', String(list.length > 0));
+  if (fridgePick >= 0) input.setAttribute('aria-activedescendant', `food-${fridgePick}`);
+  else input.removeAttribute('aria-activedescendant');
+  // Garder le clavier ouvert : le doigt sur une proposition ne retire pas le focus
+  box.innerHTML = list.map((f, i) => {
+    const at = searchText(f.label).indexOf(searchText(typed));
+    const same = at >= 0 && searchText(f.label).length === f.label.length;
+    const name = same
+      ? `${escapeHtml(f.label.slice(0, at))}<mark>${escapeHtml(f.label.slice(at, at + typed.length))}</mark>${escapeHtml(f.label.slice(at + typed.length))}`
+      : escapeHtml(f.label);
+    return `<button type="button" id="food-${i}" role="option" tabindex="-1" aria-selected="${i === fridgePick}" class="suggest-item" data-food="${escapeHtml(f.label)}"
+      onpointerdown="event.preventDefault()" onclick="addFridgeItem(this.dataset.food)"><span>${name}</span><small>${f.count} plat${f.count > 1 ? 's' : ''}</small></button>`;
+  }).join('') || (typed ? `<p class="suggest-none">Aucune recette avec « ${escapeHtml(typed)} ».</p>` : '');
+}
+
+function renderFridgeItems() {
+  const box = document.getElementById('fridge-items');
+  const dishes = fridgeDishCount();
+  box.innerHTML = state.fridgeSelected.map((f, i) => `
+    <button type="button" class="fridge-item" onclick="removeFridgeItem(${i})" aria-label="Retirer ${escapeHtml(f)}">${escapeHtml(f)}${icon('close', 14)}</button>`).join('');
+  document.getElementById('fridge-says').textContent = !state.fridgeSelected.length
+    ? 'Qu’est-ce qu’il y a dans le frigo ?'
+    : dishes ? `${dishes} plat${dishes > 1 ? 's' : ''} possible${dishes > 1 ? 's' : ''} avec ça !` : 'Il me faut un ingrédient principal : viande, poisson, légume…';
+}
+
+function renderFridgePanel() {
+  return `
+    <div class="card fridge-panel">
+      <div class="says">
+        ${mascot('hungry')}
+        <p class="bubble" id="fridge-says" aria-live="polite"></p>
+      </div>
+      <div class="suggest">
+        <input id="fridge-input" type="text" class="input input-search" role="combobox" aria-autocomplete="list" aria-controls="fridge-suggest" aria-expanded="false"
+          aria-label="Ajouter un ingrédient du frigo" placeholder="Écrivez : pou, car, riz…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+          oninput="onFridgeInput(this)" onkeydown="onFridgeKey(event)" />
+        <div id="fridge-suggest" class="suggest-list" role="listbox" aria-label="Ingrédients proposés"></div>
+      </div>
+      <div id="fridge-items" class="row-wrap"></div>
+      <button type="button" class="btn btn-go" onclick="autoProposeWeek()">Proposer lundi à vendredi</button>
+      <p class="muted">Remplace les cinq dîners de la semaine.</p>
+    </div>
+  `;
 }
 
 function autoProposeWeek() {
   // Dîners de semaine : ni desserts, ni accompagnements, ni plats de plus d'une heure
-  const pool = allRecipes().filter((r) => !r.course && (r.totalTimeMin || 0) <= 60);
+  const pool = allRecipes().filter((r) => !r.course && (r.totalTimeMin || 0) <= 60)
+    .map((r) => ({ id: r.id, used: fridgeUsed(r), bonus: (r.isFavorite ? 0.3 : 0) + Math.random() * 0.25 }));
   if (!pool.length) return;
-  const scored = pool.map((r) => {
-    const hay = searchText(`${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`);
-    const matches = state.fridgeSelected.filter((c) => hay.includes(searchText(c))).length;
-    return { id: r.id, score: matches + (r.isFavorite ? 0.5 : 0) + Math.random() * 0.25 };
-  }).sort((a, b) => b.score - a.score);
-
   const previous = [...state.weeklyPlan];
+  const times = {}; // un ingrédient déjà pris compte moins, pour vider tout le frigo et varier
+  const score = (r) => r.bonus + r.used.reduce((sum, k) => sum + (isStaple(k) ? 0.15 : 1) * 0.5 ** (times[k] || 0), 0);
+  const rest = [...pool];
+  let withFridge = 0;
   for (let i = 0; i < 5; i++) {
-    state.weeklyPlan[i] = scored[i % scored.length].id;
+    if (!rest.length) rest.push(...pool);
+    rest.sort((a, b) => score(b) - score(a));
+    const best = rest.shift();
+    if (best.used.some((k) => !isStaple(k))) withFridge++;
+    best.used.forEach((k) => { times[k] = (times[k] || 0) + 1; });
+    state.weeklyPlan[i] = best.id;
   }
   saveState();
   renderWeek();
+  document.querySelector('.week-grid').scrollIntoView({ block: 'start' });
   updateCoursesBadges();
-  showToast('Menu proposé de lundi à vendredi', {
+  const message = !state.fridgeSelected.length ? 'Menu proposé de lundi à vendredi'
+    : withFridge ? `${withFridge} dîner${withFridge > 1 ? 's' : ''} sur 5 avec votre frigo` : 'Aucun plat rapide avec ce frigo : voici d’autres idées';
+  showToast(message, {
     label: 'Annuler',
     run: () => {
       state.weeklyPlan = previous;
@@ -1514,9 +1758,9 @@ function renderWeek() {
 
   el.innerHTML = `
     <div class="page-head">
-      <h2 class="page-title">La semaine</h2>
+      <h2 class="page-title">La semaine${jp('献立')}</h2>
       <div class="row">
-        <button type="button" class="btn" aria-expanded="${state.fridgeOpen}" onclick="state.fridgeOpen=!state.fridgeOpen;saveState();renderWeek();">
+        <button type="button" class="btn" aria-expanded="${state.fridgeOpen}" onclick="toggleFridge()">
           ${icon('fridge')}${state.fridgeOpen ? 'Fermer le frigo' : 'Selon mon frigo'}
         </button>
         <button type="button" class="icon-btn" onclick="shareWeeklyMenu()" aria-label="Partager le menu" title="Partager le menu">${icon('share')}</button>
@@ -1525,33 +1769,25 @@ function renderWeek() {
 
     ${renderPeopleSelect()}
 
-    ${state.fridgeOpen ? `
-      <div class="card fridge-panel">
-        <strong>Touchez ce que vous avez déjà</strong>
-        <div class="row-wrap">
-          ${FRIDGE_CHIPS.map((c) => {
-            const active = state.fridgeSelected.includes(c);
-            return `<button type="button" class="pill ${active ? 'active' : ''}" aria-pressed="${active}" onclick="toggleFridgeChip('${escapeAttr(c)}')">${escapeHtml(c)}</button>`;
-          }).join('')}
-        </div>
-        <div><button type="button" class="btn btn-go" onclick="autoProposeWeek()">Proposer lundi à vendredi</button></div>
-        <p class="muted">Remplace les cinq dîners de la semaine.</p>
-      </div>
-    ` : ''}
+    ${state.fridgeOpen ? renderFridgePanel() : ''}
 
     <div class="week-grid">
       ${DAYS.map((day, idx) => {
         const r = getRecipeById(state.weeklyPlan[idx]);
         const isToday = idx === todayIdx;
+        // Deux cases par bande, séparées par une coupe en biais
+        const side = isToday ? '' : ((idx - (idx > todayIdx ? 1 : 0)) % 2 ? 'cut-right' : 'cut-left');
+        const used = r && state.fridgeOpen ? fridgeUsed(r) : [];
         return `
-          <article class="week-card ${isToday ? 'is-today' : ''} ${r ? '' : 'is-free'}">
+          <article class="week-card ${isToday ? 'is-today' : side} ${r ? '' : 'is-free'}">
             <button type="button" class="week-photo" onclick="${r ? `openRecipeDetail('${escapeAttr(r.id)}')` : `openMealPicker(${idx})`}">
-              ${r ? renderPhoto(r, { large: isToday }) : '<span class="plate-empty plate-big"></span>'}
+              ${r ? renderPhoto(r, { large: isToday }) : `<span class="free-panel">${mascot('sleep', 104)}</span>`}
               <span class="week-day">${day}${isToday ? ', aujourd’hui' : ''}</span>
             </button>
             <div class="week-foot">
               <div class="week-title">${r ? escapeHtml(r.title) : 'Restes / Libre'}</div>
               ${r ? `<div class="muted tabular">${timeLabel(r)} · ${peopleOf(r)} pers.</div>` : ''}
+              ${used.length ? `<div class="from-fridge">${icon('fridge', 15)}${escapeHtml(used.join(', '))}</div>` : ''}
               <button type="button" class="btn btn-sm" onclick="openMealPicker(${idx})">${r ? 'Changer' : 'Choisir'}</button>
             </div>
           </article>
@@ -1561,6 +1797,7 @@ function renderWeek() {
 
     <button type="button" class="btn btn-lg btn-full" onclick="switchTab('courses')">${icon('basket')}Voir la liste de courses</button>
   `;
+  if (state.fridgeOpen) renderFridgeItems();
 }
 
 /* ================= TAB 3 : RECETTES (RECHERCHE SANS PERTE DE FOCUS) ================= */
@@ -1592,6 +1829,7 @@ function renderRecipesGridOnly() {
   if (!filtered.length) {
     grid.innerHTML = `
       <div class="empty-note">
+        ${mascot('cold', 110)}
         <p>Aucune recette ne correspond.</p>
         <button type="button" class="btn" onclick="clearRecipeFilters()">Tout afficher</button>
       </div>`;
@@ -1680,7 +1918,7 @@ function renderRecipes() {
   el.innerHTML = `
     <div class="page-head">
       <div>
-        <h2 class="page-title">Recettes</h2>
+        <h2 class="page-title">Recettes${jp('料理')}</h2>
         <p class="page-sub" id="recipes-count"></p>
       </div>
       <button type="button" class="btn" onclick="openRecipeEditor(null)">+ Ajouter</button>
@@ -1735,7 +1973,7 @@ function renderRecipeDetailBody() {
   document.getElementById('recipe-detail-body').innerHTML = `
     <div class="detail-photo">${renderPhoto(r, { large: true })}</div>
     <div class="detail-intro">
-      <p class="hero-day">${escapeHtml(mainTheme(r))}</p>
+      <p class="caption">${escapeHtml(mainTheme(r))}</p>
       <h2 class="hero-title">${escapeHtml(r.title)}</h2>
       <p class="hero-meta">${icon('clock', 17)}<span class="tabular">${timeLabel(r)}</span>${deviceTags(r)}</p>
       ${renderPeopleStepper(r, 'detail')}
@@ -1748,7 +1986,7 @@ function renderRecipeDetailBody() {
       </div>
     </div>
 
-    ${r.defrostTip ? `<div class="defrost-bar">${icon('snow')}<span>${escapeHtml(scaleText(r.defrostTip, k))}</span></div>` : ''}
+    ${r.defrostTip ? says('cold', scaleText(r.defrostTip, k), 'says-cold') : ''}
 
     <section>
       <h3 class="block-title">Ingrédients pour ${peopleLabel(peopleOf(r))}</h3>
@@ -2398,12 +2636,12 @@ function renderCourses() {
             `;
           }).join('')}
       </div>
-  ` : '<p class="muted">Rien à acheter : ajoutez un plat à la semaine.</p>';
+  ` : says('sleep', 'Rien à acheter : ajoutez un plat à la semaine.');
 
   el.innerHTML = `
     <div class="page-head">
       <div>
-        <h2 class="page-title">Courses</h2>
+        <h2 class="page-title">Courses${jp('買い物')}</h2>
         <p class="page-sub tabular" id="courses-progress-label">${done} / ${total} cochés</p>
       </div>
       <button type="button" class="btn" onclick="shareGroceryList()">${icon('share')}Partager</button>
@@ -2520,7 +2758,7 @@ async function testLocalNotification() {
   const r = getRecipeById(state.weeklyPlan[todayIdx]);
   const title = r ? `Ce soir : ${r.title}` : 'Cuisine : rien de prévu ce soir';
   const body = r ? `${timeLabel(r)} · ${r.defrostTip || 'Rien à décongeler.'}` : 'Choisissez un plat dans la semaine.';
-  const opts = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: `./index.html?tab=tonight&day=${todayIdx}` } };
+  const opts = { body, icon: './icons/onigiri-192.png', badge: './icons/onigiri-192.png', data: { url: `./index.html?tab=tonight&day=${todayIdx}` } };
 
   if (swRegistration && swRegistration.showNotification) await swRegistration.showNotification(title, opts);
   else new Notification(title, opts);
