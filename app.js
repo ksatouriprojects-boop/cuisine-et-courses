@@ -2574,6 +2574,14 @@ function renderAll() {
   startTimerTicker();
 }
 
+// Lien direct vers une fiche : ?recette=r12
+function openLinkedRecipe() {
+  const id = new URLSearchParams(window.location.search).get('recette');
+  if (!id) return;
+  window.history.replaceState(window.history.state, '', window.location.pathname);
+  openRecipeDetail(id);
+}
+
 function applyUrlParams() {
   const params = new URLSearchParams(window.location.search);
   const tab = params.get('tab');
@@ -2635,6 +2643,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     holdBackButton();
     if (state.settings.autoWakeLock) autoAcquireWakeLock();
   }
+  openLinkedRecipe();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     try {
