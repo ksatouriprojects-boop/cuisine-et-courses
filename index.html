@@ -120,6 +120,22 @@
     </div>
   </div>
 
+  <!-- LES PLATS PROCHES DU FRIGO -->
+  <div id="modal-fridge" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-fridge')">
+    <div class="modal-sheet modal-lg fridge-sheet" role="dialog" aria-modal="true" aria-labelledby="fridge-title">
+      <div class="modal-head">
+        <h3 class="modal-title" id="fridge-title">Avec votre frigo</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-fridge')" aria-label="Fermer">✕</button>
+      </div>
+      <div id="fridge-week" class="day-strip fridge-week"></div>
+      <div id="fridge-dishes" class="modal-body"></div>
+      <div class="fridge-foot">
+        <button type="button" class="btn btn-lg" onclick="leaveFridgeDishes('week')">La semaine</button>
+        <button type="button" class="btn btn-go" onclick="leaveFridgeDishes('courses')">Voir les courses</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FICHE RECETTE -->
   <div id="modal-recipe-detail" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-recipe-detail')">
     <div class="modal-sheet modal-lg detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">

@@ -66,6 +66,7 @@ const defaultState = {
   recipeSearch: '',
   recipeFilter: 'all',
   recipeTheme: 'all',
+  fridgeUnchecked: {}, // courses décochées à la main alors que le frigo les couvre
   checkedIngredients: {}, // clé -> quantité déjà achetée (true pour les anciennes données)
   checkedTonightIngs: {},
   checkedHardware: {},
@@ -1466,12 +1467,17 @@ function isStaple(label) {
   return FOOD_STAPLE.test(searchText(label));
 }
 
+function shortFood(name) {
+  if (/risotto/i.test(name)) return 'Riz à risotto';
+  return name.replace(FOOD_DETAILS, '').replace(/\s+/g, ' ').trim() || name;
+}
+
 function foodLabels(name) {
   const raw = searchText(name);
-  const short = name.replace(FOOD_DETAILS, '').replace(/\s+/g, ' ').trim() || name;
+  const short = shortFood(name);
   const labels = FOOD_PREPARED.test(raw) ? [] : FOOD_FAMILIES.filter(([test]) => test.test(raw)).map(([, label]) => label);
   // « Blancs de poulet » est déjà rangé sous « Poulet » : le morceau exact reste proposé aussi
-  return [...new Map([...labels, short].map((l) => [foodKey(l), l])).values()];
+  return [...labels.filter((l) => foodKey(l) !== foodKey(short)), short];
 }
 
 // Tous les aliments connus des recettes, avec le nombre de plats qui les utilisent
@@ -1505,20 +1511,55 @@ function suggestFoods(typed) {
     .slice(0, 5);
 }
 
-// Ce que ce plat prend dans le frigo
-function fridgeUsed(recipe) {
-  const names = recipe.ingredients.map((i) => i.name);
-  const keys = new Set(names.flatMap(foodLabels).map(foodKey));
-  return state.fridgeSelected.filter((item) => {
+// Mots trop larges pour cocher une course : avoir du poisson ne dit pas qu'on a du saumon
+const FOOD_VAGUE = ['Poisson', 'Haricots', 'Chou', 'Tomates', 'Nouilles'].map(foodKey);
+
+// L'ingrédient du frigo qui correspond à celui de la recette, s'il y en a un
+function fridgeMatch(name, exact = false) {
+  const keys = foodLabels(name).map(foodKey);
+  const own = keys[keys.length - 1]; // le nom précis, après les noms de famille
+  return state.fridgeSelected.find((item) => {
     const key = foodKey(item);
-    if (keys.has(key)) return true;
+    if (exact && (FOOD_VAGUE.includes(key) || (key === 'riz' && /risotto/.test(searchText(name))))) return own === key;
+    if (keys.includes(key)) return true;
     // Mot inconnu des recettes : on le cherche tel quel au début des mots
-    return !knownFoods().some((f) => f.key === key) && names.some((n) => ` ${foodKey(n)}`.includes(` ${key}`));
+    return !knownFoods().some((f) => f.key === key) && ` ${foodKey(name)}`.includes(` ${key}`);
   });
 }
 
-function fridgeDishCount() {
-  return allRecipes().filter((r) => !r.course && fridgeUsed(r).some((f) => !isStaple(f))).length;
+// Ce que ce plat prend dans le frigo
+function fridgeUsed(recipe) {
+  return [...new Set(recipe.ingredients.map((i) => fridgeMatch(i.name)).filter(Boolean))];
+}
+
+// L'ingrédient sans lequel ce n'est plus ce plat : la viande ou le poisson, sinon celui du titre
+const FOOD_MAIN = /poulet|boeuf|rumsteck|bavette|paleron|agneau|\bveau\b|canard|dinde|merguez|saumon|cabillaud|\bthon\b|crevette/;
+function mainIngredient(recipe) {
+  const real = recipe.ingredients.filter((i) => !isStaple(i.name) && !FOOD_PREPARED.test(searchText(i.name)));
+  const title = ` ${foodKey(recipe.title)} `;
+  return real.find((i) => FOOD_MAIN.test(searchText(i.name)))
+    || real.find((i) => foodLabels(i.name).some((l) => title.includes(` ${foodKey(l)} `)))
+    || real[0];
+}
+
+// Les plats proches du frigo, du plus complet au moins complet
+function fridgeDishes() {
+  return allRecipes().filter((r) => !r.course).map((r) => {
+    const used = fridgeUsed(r).filter((f) => !isStaple(f));
+    const lacking = r.ingredients.filter((i) => !fridgeMatch(i.name) && !FOOD_IGNORED.test(searchText(i.name)));
+    const missing = lacking.filter((i) => !isStaple(i.name)).map((i) => shortFood(i.name));
+    const unsure = r.ingredients.filter((i) => fridgeMatch(i.name) && !fridgeMatch(i.name, true));
+    const main = mainIngredient(r);
+    return {
+      recipe: r,
+      used,
+      missing,
+      toCheck: [...unsure, ...lacking.filter((i) => isStaple(i.name))].map((i) => shortFood(i.name)),
+      hasMain: !main || !!fridgeMatch(main.name),
+      closeness: used.length / (used.length + missing.length)
+    };
+  }).filter((d) => d.used.length)
+    .sort((a, b) => Number(b.hasMain) - Number(a.hasMain) || b.closeness - a.closeness || b.used.length - a.used.length || a.toCheck.length - b.toCheck.length);
 }
 
 function toggleFridge() {
@@ -1534,6 +1575,8 @@ function addFridgeItem(text) {
   const known = knownFoods().find((f) => f.key === key);
   const label = known ? known.label : text.trim().charAt(0).toUpperCase() + text.trim().slice(1);
   if (!state.fridgeSelected.some((f) => foodKey(f) === key)) state.fridgeSelected.push(label);
+  // Noté de nouveau : il compte à nouveau dans les courses
+  getConsolidatedGroceries().filter((i) => fridgeMatch(i.name, true) === label).forEach((i) => delete state.fridgeUnchecked[i.key]);
   saveState();
   const input = document.getElementById('fridge-input');
   input.value = '';
@@ -1547,6 +1590,18 @@ function removeFridgeItem(idx) {
   state.fridgeSelected.splice(idx, 1);
   saveState();
   renderFridgeItems();
+}
+
+function emptyFridge() {
+  const previous = state.fridgeSelected;
+  const apply = (items) => {
+    state.fridgeSelected = items;
+    saveState();
+    if (document.getElementById('fridge-items')) renderFridgeItems();
+    updateCoursesBadges();
+  };
+  apply([]);
+  showToast('Frigo vidé', { label: 'Annuler', run: () => apply(previous) });
 }
 
 let fridgePick = -1; // suggestion choisie aux flèches du clavier
@@ -1571,6 +1626,11 @@ function onFridgeKey(e) {
   if (e.key === 'Enter') {
     e.preventDefault();
     const typed = e.target.value;
+    if (!typed.trim()) { // champ vide : la liste est finie
+      e.target.blur();
+      openFridgeDishes();
+      return;
+    }
     const exact = knownFoods().some((f) => f.key === foodKey(typed));
     const choice = list[fridgePick] || (exact ? null : list[0]);
     addFridgeItem(choice ? choice.label : typed);
@@ -1605,12 +1665,18 @@ function renderFridgeSuggestions() {
 
 function renderFridgeItems() {
   const box = document.getElementById('fridge-items');
-  const dishes = fridgeDishCount();
+  const dishes = fridgeDishes();
+  const ready = dishes.filter((d) => d.hasMain).length;
   box.innerHTML = state.fridgeSelected.map((f, i) => `
-    <button type="button" class="fridge-item" onclick="removeFridgeItem(${i})" aria-label="Retirer ${escapeHtml(f)}">${escapeHtml(f)}${icon('close', 14)}</button>`).join('');
-  document.getElementById('fridge-says').textContent = !state.fridgeSelected.length
-    ? 'Qu’est-ce qu’il y a dans le frigo ?'
-    : dishes ? `${dishes} plat${dishes > 1 ? 's' : ''} possible${dishes > 1 ? 's' : ''} avec ça !` : 'Il me faut un ingrédient principal : viande, poisson, légume…';
+    <button type="button" class="fridge-item" onclick="removeFridgeItem(${i})" aria-label="Retirer ${escapeHtml(f)}">${escapeHtml(f)}${icon('close', 14)}</button>`).join('')
+    + (state.fridgeSelected.length > 1 ? '<button type="button" class="btn-link" onclick="emptyFridge()">Tout enlever</button>' : '');
+  document.getElementById('fridge-says').textContent = !state.fridgeSelected.length ? 'Qu’est-ce qu’il y a dans le frigo ?'
+    : ready ? `${ready} plat${ready > 1 ? 's' : ''} possible${ready > 1 ? 's' : ''} avec ça !`
+      : dishes.length ? 'Il me manque l’ingrédient principal, mais j’ai des pistes.' : 'Pas de dîner avec ça. Ajoutez une viande, un poisson ou un légume.';
+  const go = document.getElementById('fridge-go');
+  go.disabled = !dishes.length;
+  go.textContent = ready ? `Terminé, voir ${ready > 1 ? `les ${ready} plats` : 'le plat'}` : 'Terminé, voir les plats';
+  updateCoursesBadges();
 }
 
 function renderFridgePanel() {
@@ -1627,10 +1693,87 @@ function renderFridgePanel() {
         <div id="fridge-suggest" class="suggest-list" role="listbox" aria-label="Ingrédients proposés"></div>
       </div>
       <div id="fridge-items" class="row-wrap"></div>
-      <button type="button" class="btn btn-go" onclick="autoProposeWeek()">Proposer lundi à vendredi</button>
-      <p class="muted">Remplace les cinq dîners de la semaine.</p>
+      <button type="button" id="fridge-go" class="btn btn-go" onclick="openFridgeDishes()"></button>
+      <div>
+        <button type="button" class="btn" onclick="autoProposeWeek()">Proposer lundi à vendredi</button>
+        <p class="muted fridge-auto">Sans choisir : remplace les cinq dîners de la semaine.</p>
+      </div>
     </div>
   `;
+}
+
+/* ---------- Les plats proches du frigo, à poser soi-même sur un jour ---------- */
+let fridgeShowAll = false; // montrer aussi ceux où manque l'ingrédient principal
+
+function openFridgeDishes() {
+  const dishes = fridgeDishes();
+  if (!dishes.length) return;
+  fridgeShowAll = !dishes[0].hasMain;
+  renderFridgeDishes();
+  openModal('modal-fridge');
+}
+
+function renderFridgeWeek() {
+  document.getElementById('fridge-week').innerHTML = DAYS_SHORT.map((d, i) => {
+    const r = getRecipeById(state.weeklyPlan[i]);
+    return `
+      <span class="day-tile ${i === getTodayIndex() ? 'is-today' : ''}" role="img" aria-label="${DAYS[i]} : ${escapeHtml(r ? r.title : 'libre')}">
+        <span class="day-plate">${r ? renderPhoto(r) : mascot('sleep', 60)}</span>
+        <span class="day-name">${d}</span>
+      </span>`;
+  }).join('');
+  document.querySelectorAll('#fridge-dishes [data-dish]').forEach((btn) => {
+    const on = state.weeklyPlan[btn.dataset.day] === btn.dataset.dish;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function renderFridgeDish({ recipe: r, used, missing, toCheck }) {
+  return `
+    <article class="fridge-dish">
+      <button type="button" class="fridge-dish-open" onclick="openRecipeDetail('${escapeAttr(r.id)}')" aria-label="Voir la fiche : ${escapeHtml(r.title)}">
+        <span class="fridge-dish-photo">${renderPhoto(r)}</span>
+        <span class="fridge-dish-text">
+          <span class="week-title">${escapeHtml(r.title)}</span>
+          <span class="muted tabular">${timeLabel(r)}</span>
+        </span>
+      </button>
+      <div class="fridge-dish-list">
+        <p class="have">${icon('check', 17)}<span><b>Au frigo :</b> ${escapeHtml(used.join(', '))}</span></p>
+        <p class="lack">${icon(missing.length ? 'basket' : 'check', 17)}<span>${missing.length ? `<b>Il manque :</b> ${escapeHtml(missing.join(', '))}` : '<b>Il ne manque rien</b> d’essentiel'}</span></p>
+        ${toCheck.length ? `<p class="muted">À vérifier chez vous : ${escapeHtml(toCheck.join(', '))}</p>` : ''}
+      </div>
+      <div class="plan-days-row" aria-label="Mettre au menu">
+        ${DAYS_SHORT.map((d, i) => `<button type="button" class="pill" data-dish="${escapeHtml(r.id)}" data-day="${i}" onclick="planFromFridge(${i}, this.dataset.dish)" aria-label="${DAYS[i]}">${d}</button>`).join('')}
+      </div>
+    </article>
+  `;
+}
+
+function renderFridgeDishes() {
+  const dishes = fridgeDishes();
+  const ready = dishes.filter((d) => d.hasMain);
+  const others = dishes.filter((d) => !d.hasMain);
+  document.getElementById('fridge-dishes').innerHTML = `
+    ${ready.length ? `${says('hungry', 'Touchez un jour pour y mettre le plat.')}${ready.map(renderFridgeDish).join('')}` : ''}
+    ${!others.length ? '' : fridgeShowAll ? `
+      <h3 class="block-title">Il manque l’ingrédient principal</h3>
+      ${others.map(renderFridgeDish).join('')}
+    ` : `<button type="button" class="btn btn-full btn-wrap" onclick="fridgeShowAll=true;renderFridgeDishes()">${others.length} autre${others.length > 1 ? 's' : ''}, sans l’ingrédient principal</button>`}
+  `;
+  renderFridgeWeek();
+}
+
+// Toucher le jour pose le plat ; le toucher encore le retire
+function planFromFridge(dayIdx, recipeId) {
+  planRecipe(dayIdx, state.weeklyPlan[dayIdx] === recipeId ? REST_ID : recipeId);
+}
+
+function leaveFridgeDishes(tab) {
+  closeModal('modal-fridge');
+  state.fridgeOpen = false;
+  switchTab(tab);
 }
 
 function autoProposeWeek() {
@@ -1685,6 +1828,7 @@ function planRecipe(dayIdx, recipeId) {
     saveState();
     renderActiveTab();
     renderNavigation();
+    if (!document.getElementById('modal-fridge').classList.contains('hidden')) renderFridgeWeek();
   };
   apply(recipeId);
   showToast(`${DAYS[dayIdx]} mis à jour`, previous === recipeId ? null : { label: 'Annuler', run: () => apply(previous) });
@@ -2446,7 +2590,13 @@ function normalizeNameKey(name) {
 }
 
 // Déjà acheté, et en quantité suffisante pour le menu actuel
+// Déjà au frigo : coché d'office, sauf si on l'a décoché à la main
+function isInFridge(item) {
+  return !item.isExtra && !state.fridgeUnchecked[item.key] && !!fridgeMatch(item.name, true);
+}
+
 function isCourseChecked(item) {
+  if (isInFridge(item)) return true;
   const bought = state.checkedIngredients[item.key];
   if (typeof bought === 'number') return item.qty <= bought + 0.001;
   return !!bought;
@@ -2529,6 +2679,16 @@ function groceryQtyText(item) {
 function toggleCourseCheck(key, inputEl) {
   const item = getConsolidatedGroceries().find((i) => i.key === key);
   const nowChecked = item ? !isCourseChecked(item) : false;
+  if (item && !item.isExtra && fridgeMatch(item.name, true)) {
+    // L'article change de liste : « à acheter » ou « déjà au frigo »
+    if (nowChecked) delete state.fridgeUnchecked[key];
+    else state.fridgeUnchecked[key] = true;
+    delete state.checkedIngredients[key];
+    saveState();
+    renderCourses();
+    updateCoursesBadges();
+    return;
+  }
   if (nowChecked) state.checkedIngredients[key] = item.qty || true;
   else delete state.checkedIngredients[key];
   saveState();
@@ -2555,6 +2715,7 @@ function updateCoursesProgressOnly() {
 }
 
 function uncheckAllCourses() {
+  getConsolidatedGroceries().filter(isInFridge).forEach((i) => { state.fridgeUnchecked[i.key] = true; });
   state.checkedIngredients = {};
   saveState();
   renderCourses();
@@ -2614,28 +2775,36 @@ function renderCourses() {
   const done = items.filter((i) => isCourseChecked(i)).length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
-  const listHtml = items.length ? `
-      <div class="card grocery-list">
-          ${items.map((item) => {
-            const checked = isCourseChecked(item);
-            return `
-              <div class="ing-row">
-                <label class="ing-check">
-                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseCheck('${escapeAttr(item.key)}', this)" />
-                  <div style="min-width:0;">
-                    <div class="ing-name ${checked ? 'done' : ''}">${escapeHtml(item.name)}</div>
-                    <div class="ing-sub">${item.days.join(', ')}</div>
-                  </div>
-                </label>
-                <div class="row" style="gap:6px;">
-                  <span class="for-dishes" aria-hidden="true">${item.recipeIds.slice(0, 3).map((id) => `<span>${renderPhoto(getRecipeById(id))}</span>`).join('')}</span>
-                  <span class="ing-qty">${escapeHtml(groceryQtyText(item))}</span>
-                  ${item.isExtra && item.extraId ? `<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:0.82rem;" onclick="removeExtraCourse('${escapeAttr(item.extraId)}')" aria-label="Supprimer">✕</button>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')}
+  const row = (item) => {
+    const checked = isCourseChecked(item);
+    return `
+      <div class="ing-row">
+        <label class="ing-check">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseCheck('${escapeAttr(item.key)}', this)" />
+          <div style="min-width:0;">
+            <div class="ing-name ${checked ? 'done' : ''}">${escapeHtml(item.name)}</div>
+            <div class="ing-sub">${item.days.join(', ')}</div>
+          </div>
+        </label>
+        <div class="row" style="gap:6px;">
+          <span class="for-dishes" aria-hidden="true">${item.recipeIds.slice(0, 3).map((id) => `<span>${renderPhoto(getRecipeById(id))}</span>`).join('')}</span>
+          <span class="ing-qty">${escapeHtml(groceryQtyText(item))}</span>
+          ${item.isExtra && item.extraId ? `<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:0.82rem;" onclick="removeExtraCourse('${escapeAttr(item.extraId)}')" aria-label="Supprimer">✕</button>` : ''}
+        </div>
       </div>
+    `;
+  };
+  const atHome = items.filter(isInFridge);
+  const toBuy = items.filter((i) => !isInFridge(i));
+  const listHtml = items.length ? `
+    ${toBuy.length ? `<div class="card grocery-list">${toBuy.map(row).join('')}</div>` : says('happy', 'Tout est déjà au frigo !')}
+    ${atHome.length ? `
+      <section>
+        <h3 class="block-title">Déjà au frigo</h3>
+        <p class="muted at-home-note">Décochez ce qu’il faut quand même acheter.</p>
+        <div class="card grocery-list">${atHome.map(row).join('')}</div>
+      </section>
+    ` : ''}
   ` : says('sleep', 'Rien à acheter : ajoutez un plat à la semaine.');
 
   el.innerHTML = `

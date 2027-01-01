@@ -525,6 +525,36 @@ body.is-cooking::before { background: repeating-conic-gradient(from 0deg at 50% 
 .fridge-item { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; }
 .from-fridge { display: flex; align-items: center; gap: 5px; font-size: 0.88rem; font-weight: 700; color: var(--red); }
 
+.fridge-auto { margin-top: 8px; }
+.fridge-sheet { height: 94dvh; max-height: 94dvh; }
+.fridge-sheet .modal-head { margin-bottom: 0; border-bottom: none; }
+.fridge-week { margin: 0; padding: 0 var(--gutter) 12px; background: var(--surface); border-bottom: var(--line); }
+.fridge-week .day-plate { aspect-ratio: 5 / 4; }
+.fridge-week .day-name { font-size: 0.78rem; }
+#fridge-dishes { flex: 1; padding-top: 16px; }
+.fridge-foot { display: flex; gap: 8px; padding: 12px var(--gutter) calc(16px + env(safe-area-inset-bottom)); background: var(--surface); border-top: var(--line); }
+.fridge-foot .btn-go { flex: 1; min-width: 0; padding: 0 10px; }
+.fridge-dish { flex: none; background: var(--surface); border: var(--line); border-radius: var(--radius); overflow: hidden; }
+.fridge-dish-open { display: flex; width: 100%; padding: 0; border: none; border-bottom: var(--line); background: none; text-align: left; }
+.fridge-dish-photo { --cut: 18px; flex: none; width: 46%; max-width: 260px; aspect-ratio: 4 / 3; background: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.fridge-dish-photo > :first-child { width: calc(100% - 3px); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.fridge-dish-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 12px 10px 4px; }
+.fridge-dish-list { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 4px; font-size: 0.94rem; }
+.fridge-dish-list p { display: flex; gap: 8px; }
+.fridge-dish-list svg { flex: none; margin-top: 2px; }
+.fridge-dish-list b { font-weight: 800; }
+.fridge-dish-list .have svg { color: var(--tm6); }
+.fridge-dish-list .lack { padding: 8px 10px; border: 2px solid var(--ink); border-radius: 8px; background: #FFF3C4; }
+.fridge-dish .plan-days-row { padding: 8px 12px 14px; }
+.fridge-dish .pill.active { background: var(--go); color: var(--text); }
+#fridge-go, .fridge-foot .btn-go { font-size: clamp(0.98rem, 4.6vw, 1.3rem); line-height: 1.2; }
+.btn-wrap { white-space: normal; height: auto; }
+/* Le message passe en haut : les jours à toucher restent libres */
+body:has(#modal-fridge:not(.hidden)) .toast { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
+.fridge-foot .btn-lg { padding: 0 12px; font-size: 1rem; }
+@media (max-width: 335px) { .fridge-foot .btn-go { font-size: 0.9rem; padding: 0 4px; } }
+.at-home-note { margin: -6px 0 10px; }
+
 .week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 14px; scroll-margin-top: 80px; }
 .week-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .week-card.is-today { grid-column: 1 / -1; }
